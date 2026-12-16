@@ -42,3 +42,15 @@ test-results/
 # Local planning & tracking docs
 DevisMatch-Implementation-Plan-VI.md
 DevisMatch-Tracker.xlsx
+
+# ML artifacts, model weights, and generated synthetic datasets
+artifacts/
+ml/.venv/
+ml/data/datasets/generated/
+*.onnx
+*.onnx.data
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.crfsuite

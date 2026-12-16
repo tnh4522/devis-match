@@ -11,6 +11,18 @@ FORBIDDEN_RUNTIME_TOKENS = (
     "expected_test",
     "ground_truth",
     "rfq_test",
+    "gold_test_manual",
+    "test_synth_ood",
+    "google.genai",
+    "google_genai",
+    "gemini_api_key",
+    "gemini",
+)
+
+FORBIDDEN_RUNTIME_IMPORTS = (
+    "torch",
+    "transformers",
+    "google.genai",
 )
 
 FORBIDDEN_OPENPYXL_PACKAGES = ("catalog", "extraction", "matching")
@@ -26,6 +38,9 @@ def test_runtime_code_never_references_expected_or_raw_workbook() -> None:
                 violations.append(f"{py_file.relative_to(REPO_ROOT)} contains {token!r}")
         if rel.parts and rel.parts[0] in FORBIDDEN_OPENPYXL_PACKAGES and "openpyxl" in content:
             violations.append(f"{py_file.relative_to(REPO_ROOT)} imports forbidden 'openpyxl'")
+        for mod in FORBIDDEN_RUNTIME_IMPORTS:
+            if f"import {mod}" in content or f"from {mod}" in content:
+                violations.append(f"{py_file.relative_to(REPO_ROOT)} imports forbidden {mod!r}")
     assert violations == []
 
 
@@ -47,6 +62,8 @@ def test_docker_compose_does_not_mount_ground_truth_or_raw_workbook() -> None:
         assert "ground_truth" not in stripped
         assert "expected" not in stripped.lower()
         assert "rfq_test" not in stripped
+        assert "gold_test_manual" not in stripped
+        assert "gemini" not in stripped.lower()
 
 
 def test_eval_runner_never_reads_ground_truth() -> None:

@@ -19,8 +19,8 @@ AICallStatus = Literal[
 ]
 
 
-class GeminiExtractionPayload(BaseModel):
-    """Strict flat schema returned by Gemini for a single French RFQ line.
+class AIExtractionPayload(BaseModel):
+    """Strict flat schema returned by an AI extractor for a single French RFQ line.
 
     Flat nullable fields avoid `$defs`/`$ref` complexity and reject any
     unexpected fields such as `sku`, `price`, `route`, or `customer`.
@@ -100,7 +100,7 @@ class UnverifiedAISuggestion(BaseModel):
 
 class AIExtractionCallResult(BaseModel):
     status: AICallStatus
-    payload: GeminiExtractionPayload | None = None
+    payload: AIExtractionPayload | None = None
     model: str | None = None
     prompt_version: str = PROMPT_VERSION
     is_real_call: bool = False

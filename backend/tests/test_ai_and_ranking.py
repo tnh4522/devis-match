@@ -10,9 +10,9 @@ from app.catalog.ingest import ingest_catalog
 from app.catalog.models import Product
 from app.core.config import Settings
 from app.db.session import build_session_factory, get_db
-from app.extraction.ai_schemas import GeminiExtractionPayload
+from app.extraction.ai_extractor import MockAIExtractor
+from app.extraction.ai_schemas import AIExtractionPayload
 from app.extraction.ai_verifier import merge_verified_ai_extraction, should_invoke_ai
-from app.extraction.gemini_client import MockAIExtractor
 from app.extraction.rules import extract_line_attributes
 from app.main import create_app
 from app.matching.engine import match_text_line
@@ -130,7 +130,7 @@ def test_verifier_accepts_reordered_canonical_head_and_rejects_typo_or_hallucina
     )
     merged, sugg, verified = merge_verified_ai_extraction(
         base_ok,
-        GeminiExtractionPayload(head="CHC", head_quote="tête six pans creux cylindrique"),
+        AIExtractionPayload(head="CHC", head_quote="tête six pans creux cylindrique"),
     )
     assert merged.head is not None and merged.head.value == "CHC"
     assert merged.head.method == "ai_verified"
@@ -143,7 +143,7 @@ def test_verifier_accepts_reordered_canonical_head_and_rejects_typo_or_hallucina
     )
     merged_t, sugg_t, verified_t = merge_verified_ai_extraction(
         base_typo,
-        GeminiExtractionPayload(head="CHC", head_quote="tête cylindriqe à six pans creux"),
+        AIExtractionPayload(head="CHC", head_quote="tête cylindriqe à six pans creux"),
     )
     assert merged_t.head is None
     assert verified_t == []
@@ -156,14 +156,14 @@ def test_verifier_accepts_reordered_canonical_head_and_rejects_typo_or_hallucina
     )
     merged_g, sugg_g, _ = merge_verified_ai_extraction(
         base_inox,
-        GeminiExtractionPayload(grade="A2", grade_quote="inox"),
+        AIExtractionPayload(grade="A2", grade_quote="inox"),
     )
     assert merged_g.grade is None
     assert sugg_g[0].rejection_reason == "quote_does_not_explicitly_state_A2"
 
     merged_fab, sugg_fab, _ = merge_verified_ai_extraction(
         base_inox,
-        GeminiExtractionPayload(grade="A2", grade_quote="inox A2"),
+        AIExtractionPayload(grade="A2", grade_quote="inox A2"),
     )
     assert merged_fab.grade is None
     assert sugg_fab[0].rejection_reason == "quote_not_found_in_source_text"
@@ -224,7 +224,7 @@ def test_q09_ai_failures_and_schema_errors_fail_closed(
 def test_q09_prompt_injection_and_budget_cap(seeded_session: Session) -> None:
     # Even if an adversarial mock tries to inject grade A2 + fabricated quantity 9999:
     rogue = MockAIExtractor(
-        lambda _t: GeminiExtractionPayload(
+        lambda _t: AIExtractionPayload(
             grade="A2",
             grade_quote="inox A2",
             head="CHC",
@@ -243,7 +243,7 @@ def test_q09_prompt_injection_and_budget_cap(seeded_session: Session) -> None:
     assert len(res.ai_suggestions) == 2
 
     # Budget cap prevents extra calls.
-    capped = MockAIExtractor(lambda _t: GeminiExtractionPayload(), max_calls=0)
+    capped = MockAIExtractor(lambda _t: AIExtractionPayload(), max_calls=0)
     res_cap = match_text_line(
         seeded_session,
         customer_id="cust_atelier_sud",
@@ -271,7 +271,7 @@ def test_api_analyze_config_c_persists_ai_telemetry_and_recovers_ch003(
         )
     )
     app.state.ai_extractor = MockAIExtractor(
-        lambda _t: GeminiExtractionPayload(
+        lambda _t: AIExtractionPayload(
             head="CHC", head_quote="tête six pans creux cylindrique"
         )
     )
@@ -310,7 +310,8 @@ def test_api_analyze_config_c_persists_ai_telemetry_and_recovers_ch003(
         assert run_c["decisions"][0]["total_cents"] == 2400
 
 
-def test_settings_hides_gemini_key_and_reads_single_fallback() -> None:
-    s = Settings(gemini_api_key="", gemini_api_key_1="fake-secret-value-123")
-    assert s.resolved_gemini_api_key() == "fake-secret-value-123"
+def test_settings_hides_odoo_key_and_exposes_local_ai_defaults() -> None:
+    s = Settings(_env_file=None, odoo_api_key="fake-secret-value-123")
+    assert s.ai_mode == "off"
+    assert s.model_bundle_dir == ""
     assert "fake-secret-value-123" not in repr(s)

@@ -16,7 +16,7 @@ export interface HealthResponse {
   status: string;
   database: string;
   erp_mode: "mock" | "odoo";
-  ai_mode: "off" | "mock" | "gemini";
+  ai_mode: "off" | "mock" | "local";
 }
 
 export interface Customer {

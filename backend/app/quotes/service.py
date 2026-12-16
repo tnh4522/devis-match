@@ -11,9 +11,8 @@ from app.catalog.models import Product, utcnow
 from app.catalog.repository import get_active_catalog_version
 from app.core.auth import Actor
 from app.core.config import MatchConfigName, Settings, get_settings
-from app.extraction.ai_extractor import build_ai_extractor
+from app.extraction.ai_extractor import AIExtractor, build_ai_extractor
 from app.extraction.ai_schemas import PROMPT_VERSION
-from app.extraction.gemini_client import AIExtractor
 from app.intake.models import LineDecision, MatchRun, Rfq, RfqLine
 from app.intake.schemas import RfqDetailResponse
 from app.intake.service import (
@@ -216,7 +215,7 @@ def review_line(
     if chosen_config == "config_c" and forced_sku is None:
         extractor = ai_extractor if ai_extractor is not None else build_ai_extractor(app_settings)
         effective_ai_mode = (
-            "gemini"
+            "local"
             if extractor.is_real
             else ("mock" if app_settings.ai_mode == "mock" or ai_extractor is not None else "off")
         )

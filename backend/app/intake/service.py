@@ -8,9 +8,8 @@ from sqlalchemy.orm import Session, selectinload
 from app.catalog.models import Product
 from app.catalog.repository import get_active_catalog_version, get_customer_by_id
 from app.core.config import MatchConfigName, Settings, get_settings
-from app.extraction.ai_extractor import build_ai_extractor
+from app.extraction.ai_extractor import AIExtractor, build_ai_extractor
 from app.extraction.ai_schemas import PROMPT_VERSION
-from app.extraction.gemini_client import AIExtractor
 from app.intake.models import LineDecision, MatchRun, Rfq, RfqLine
 from app.intake.schemas import (
     CreateRfqRequest,
@@ -438,11 +437,11 @@ def analyze_rfq(
     if chosen_config == "config_c":
         if ai_extractor is not None:
             extractor = ai_extractor
-            effective_ai_mode = "gemini" if ai_extractor.is_real else "mock"
+            effective_ai_mode = "local" if ai_extractor.is_real else "mock"
         else:
             extractor = build_ai_extractor(app_settings)
             effective_ai_mode = (
-                "gemini"
+                "local"
                 if extractor.is_real
                 else ("mock" if app_settings.ai_mode == "mock" else "off")
             )

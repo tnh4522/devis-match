@@ -209,7 +209,6 @@ def run_eval(
     base_url: str | None,
     database_url: str | None,
     ai_mode: str = "off",
-    gemini_model: str | None = None,
 ) -> dict[str, Any]:
     # Capture git state BEFORE writing output files so dirty flag reflects code state accurately.
     git_state = _git_info()
@@ -298,8 +297,6 @@ def run_eval(
             "erp_mode": "mock",
             "ai_mode": ai_mode,
         }
-        if gemini_model:
-            overrides["gemini_model"] = gemini_model
         eval_settings = base_settings.model_copy(update=overrides)
 
         engine = build_engine(db_url)
@@ -381,8 +378,7 @@ def main() -> int:
     parser.add_argument(
         "--config", choices=("baseline_a", "config_b", "config_c"), default="baseline_a"
     )
-    parser.add_argument("--ai-mode", choices=("off", "mock", "gemini"), default="off")
-    parser.add_argument("--gemini-model", type=str, default=None)
+    parser.add_argument("--ai-mode", choices=("off", "mock", "local"), default="off")
     parser.add_argument(
         "--output", type=Path, default=REPO_ROOT / "evaluation/runs/baseline-dev.jsonl"
     )
@@ -404,7 +400,6 @@ def main() -> int:
         base_url=args.base_url,
         database_url=args.database_url,
         ai_mode=args.ai_mode,
-        gemini_model=args.gemini_model,
     )
     print(json.dumps(meta, indent=2, ensure_ascii=False))
     return 0

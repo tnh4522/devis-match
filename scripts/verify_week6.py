@@ -198,8 +198,6 @@ def _run_q17(predictions_path: Path, reference_report_path: Path, pg_admin_url: 
                     default_match_config="config_b",
                     ai_mode="off",
                     erp_mode="mock",
-                    gemini_api_key=SecretStr(""),
-                    gemini_api_key_1=SecretStr(""),
                     odoo_url="",
                     odoo_api_key=SecretStr(""),
                 )

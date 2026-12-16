@@ -12,7 +12,7 @@ import re
 from typing import Any
 
 from app.catalog.normalize import normalize_client_ref
-from app.extraction.ai_schemas import GeminiExtractionPayload, UnverifiedAISuggestion
+from app.extraction.ai_schemas import AIExtractionPayload, UnverifiedAISuggestion
 from app.extraction.normalize import normalize_french_text
 from app.extraction.schemas import ExtractedField, ExtractionResult
 
@@ -181,7 +181,7 @@ def _verify_semantic(field: str, value: Any, quote: str) -> tuple[bool, str]:
 
 def merge_verified_ai_extraction(
     base: ExtractionResult,
-    payload: GeminiExtractionPayload,
+    payload: AIExtractionPayload,
 ) -> tuple[ExtractionResult, list[UnverifiedAISuggestion], list[str]]:
     """Verify each non-null AI field and merge only newly grounded values.
 

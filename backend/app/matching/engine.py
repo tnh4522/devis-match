@@ -16,9 +16,9 @@ from app.catalog.repository import (
     get_customer_by_id,
 )
 from app.core.config import MatchConfigName
+from app.extraction.ai_extractor import AIExtractor
 from app.extraction.ai_schemas import PROMPT_VERSION
 from app.extraction.ai_verifier import merge_verified_ai_extraction, should_invoke_ai
-from app.extraction.gemini_client import AIExtractor
 from app.extraction.rules import extract_line_attributes
 from app.extraction.schemas import ExtractedField, ExtractionResult, InvalidQuantity
 from app.matching.pricing import compute_box_pricing

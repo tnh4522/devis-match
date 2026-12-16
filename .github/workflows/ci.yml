@@ -45,12 +45,15 @@ jobs:
           pip install -e ".[dev]"
 
       - name: Lint with ruff
-        run: ruff check app tests alembic ../scripts ../evaluation
+        run: ruff check app tests alembic ../scripts ../evaluation ../ml
 
       - name: Run Alembic migrations against PostgreSQL
         env:
           DATABASE_URL: postgresql+psycopg://devismatch:devismatch_ci@localhost:5432/devismatch_test
         run: alembic upgrade head
+
+      - name: Run ML stdlib schema tests
+        run: PYTHONPATH=.. pytest -v ../ml/tests/test_schema.py
 
       - name: Run pytest (including DB connectivity check)
         env:
