@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     # Matching & external integrations (offline/mocked by default)
     default_match_config: MatchConfigName = "config_b"
     erp_mode: Literal["mock", "odoo"] = "mock"
+    odoo_url: str = ""
+    odoo_db: str = "odoo_sandbox"
+    odoo_api_key: SecretStr = SecretStr("")
+    odoo_timeout_seconds: float = 10.0
     ai_mode: AIMode = "off"
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173"
 

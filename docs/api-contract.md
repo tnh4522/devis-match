@@ -1,4 +1,4 @@
-# API Contract (Weeks 1–5)
+# API Contract (Weeks 1–6)
 
 All JSON endpoints return `application/json` encoded as `UTF-8`. Monetary values are exact **integer cents in EUR excluding tax (HT)**. External integrations default to offline/mocked (`DEFAULT_MATCH_CONFIG=config_b`, `AI_MODE=off`, `ERP_MODE=mock`).
 
@@ -128,9 +128,9 @@ Download the French quote spreadsheet (`application/vnd.openxmlformats-officedoc
 
 ---
 
-## 5. ERP Draft Export & Reconciliation (Week 5)
+## 5. ERP Draft Export & Reconciliation (Weeks 5–6)
 
-ERP integration is tested against a database-backed **mock adapter** (`ERP_MODE=mock`). Every exported line is sent strictly in **box** units (`quantity = boxes`, `uom = "box"`, `unit_price_cents_box`) — never raw pieces against a per-box price — and verified by read-back before marking `SUCCEEDED`.
+Default ERP mode uses a database-backed **mock adapter** (`ERP_MODE=mock`). An optional **Odoo 19 External JSON-2 adapter** (`ERP_MODE=odoo`, `POST /json/2/<model>/<method>` with `Authorization: bearer <ODOO_API_KEY>` and `X-Odoo-Database: <ODOO_DB>`) implements the exact same contract and creates **draft quotations only** (`state = "draft"`) in a single atomic `sale.order/create` call with inline `order_line` commands. Standard Odoo 19 `sale.order.client_order_ref` does not enforce a server-side `UNIQUE` constraint without a custom module; duplicate protection relies on DevisMatch's local `erp_exports` unique constraints plus `POST /erp-exports/{export_id}/reconcile`. Every exported line is sent strictly in **box** units (`quantity = boxes`, `uom = "box"`, `unit_price_cents_box`) — never raw pieces against a per-box price — and verified by read-back before marking `SUCCEEDED`.
 
 ### `GET /quotes/{quote_id}/erp-exports` *(Role: `sales` or `approver`)*
 Returns all persisted `erp_exports` ledger rows for the quote, newest first.

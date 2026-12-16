@@ -19,12 +19,12 @@ dependencies = [
     "google-genai>=3.8.0",
     "openpyxl>=3.1.5,<4.0.0",
     "python-multipart>=0.0.20,<1.0.0",
+    "httpx>=0.28.0,<1.0.0",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8.3.0,<10.0.0",
-    "httpx>=0.28.0,<1.0.0",
     "ruff>=0.8.0,<1.0.0",
 ]
 

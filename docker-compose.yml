@@ -26,6 +26,10 @@ services:
       CATALOG_DATA_DIR: /data/catalog
       DEFAULT_MATCH_CONFIG: ${DEFAULT_MATCH_CONFIG:-config_b}
       ERP_MODE: ${ERP_MODE:-mock}
+      ODOO_URL: ${ODOO_URL:-http://odoo:8069}
+      ODOO_DB: ${ODOO_DB:-odoo_sandbox}
+      ODOO_API_KEY: ${ODOO_API_KEY:-}
+      ODOO_TIMEOUT_SECONDS: ${ODOO_TIMEOUT_SECONDS:-10.0}
       AI_MODE: ${AI_MODE:-off}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_API_KEY_1: ${GEMINI_API_KEY_1:-}
@@ -59,5 +63,44 @@ services:
       api:
         condition: service_healthy
 
+  # Optional local Odoo 19 Community sandbox (start with: docker compose --profile odoo up -d)
+  odoo-db:
+    image: postgres:16-alpine
+    profiles: ["odoo"]
+    environment:
+      POSTGRES_USER: ${ODOO_PG_USER:-odoo}
+      POSTGRES_PASSWORD: ${ODOO_PG_PASSWORD:-odoo_sandbox_local}
+      POSTGRES_DB: postgres
+    volumes:
+      - devismatch_odoo_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${ODOO_PG_USER:-odoo} -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  odoo:
+    image: odoo:19
+    profiles: ["odoo"]
+    environment:
+      HOST: odoo-db
+      PORT: 5432
+      USER: ${ODOO_PG_USER:-odoo}
+      PASSWORD: ${ODOO_PG_PASSWORD:-odoo_sandbox_local}
+    ports:
+      - "${ODOO_PORT:-8069}:8069"
+    volumes:
+      - devismatch_odoo_data:/var/lib/odoo
+    depends_on:
+      odoo-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8069/web/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
 volumes:
   devismatch_pgdata:
+  devismatch_odoo_pgdata:
+  devismatch_odoo_data:

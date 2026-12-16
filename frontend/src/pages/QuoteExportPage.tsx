@@ -589,7 +589,7 @@ export function QuoteExportPage({
             <div className="card-title">
               <span>ERP Draft Export</span>
               <span className="badge badge-slate">
-                {erpMode === "mock" ? "Mock ERP adapter" : "Odoo 19 (unconfigured)"}
+                {erpMode === "mock" ? "Mock ERP adapter" : "Odoo 19 (JSON-2)"}
               </span>
             </div>
             <p className="field-hint" style={{ marginTop: 0 }}>

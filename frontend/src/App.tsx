@@ -165,8 +165,10 @@ export function App() {
       </main>
 
       <footer className="footer-note">
-        DevisMatch prototype · All customers, SKUs, and prices are synthetic (EUR excl. tax / HT) ·
-        ERP integration tested against a mock adapter.
+        DevisMatch prototype · All customers, SKUs, and prices are synthetic (EUR excl. tax / HT) ·{" "}
+        {health?.erp_mode === "odoo"
+          ? "Connected to Odoo 19 External JSON-2 API (draft quotations only)."
+          : "Default ERP mode uses a local mock adapter (optional Odoo 19 sandbox supported)."}
       </footer>
     </div>
   );

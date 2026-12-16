@@ -80,7 +80,7 @@ def _serialize_export(row: ErpExport, *, replayed: bool = False) -> ErpExportRes
 def build_erp_adapter(session: Session, settings: Settings | None = None) -> ErpAdapter:
     cfg = settings or get_settings()
     if cfg.erp_mode == "odoo":
-        return OdooErpAdapter()
+        return OdooErpAdapter.from_settings(cfg)
     bind = session.get_bind()
     engine = bind if isinstance(bind, Engine) else bind.engine
     return MockErpAdapter(engine)
