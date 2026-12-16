@@ -1,0 +1,25 @@
+{
+  "case": "Q11",
+  "passed": true,
+  "environment": {
+    "timestamp_utc": "2026-12-16T05:05:33.958209+00:00",
+    "git": {
+      "commit": "42436d3",
+      "dirty": false
+    },
+    "database_dialect": "postgresql"
+  },
+  "actual": {
+    "after_reject": "REJECTED",
+    "after_accept": {
+      "status": "ACCEPTED",
+      "requested": 250,
+      "proposed": 300,
+      "consented_qty": 300
+    },
+    "after_price_change": {
+      "status": "INVALIDATED",
+      "ready_for_quote": false
+    }
+  }
+}

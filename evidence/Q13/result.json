@@ -1,0 +1,23 @@
+{
+  "case": "Q13",
+  "passed": true,
+  "environment": {
+    "timestamp_utc": "2026-12-16T05:05:33.958209+00:00",
+    "git": {
+      "commit": "42436d3",
+      "dirty": false
+    },
+    "database_dialect": "postgresql"
+  },
+  "actual": {
+    "export_before_approval_status": 409,
+    "export_after_approval_status": 200,
+    "line1_total_eur": "36",
+    "line2_total_eur": "24",
+    "total_boxes": 5,
+    "total_pieces": 500,
+    "total_eur": "60",
+    "export_after_price_drift_status": 409,
+    "sample_xlsx": "evidence/Q13/quote_sample.xlsx"
+  }
+}
