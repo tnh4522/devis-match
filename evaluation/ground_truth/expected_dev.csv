@@ -1,0 +1,41 @@
+rfq_id,split,route,sku,requested,pack_qty,boxes,proposed,total_eur,reason_vi
+DM-001,dev,PACK_REVIEW,CHC-06-020-A2,250,100,3,300,36.00,"Mã V-17 của Atelier Nord. Đề xuất thêm 50 chiếc, chờ khách duyệt."
+DM-002,dev,DRAFT,CHC-06-020-A4,250,50,5,250,45.00,Mã V-17 của Atelier Sud. Đủ hộp nguyên.
+DM-003,dev,CONFLICT,,250,,,,,"V-17 của Atelier Nord là A2, yêu cầu ghi A4."
+DM-004,dev,DRAFT,CHC-06-020-A4,250,50,5,250,45.00,Mã V-17 của Atelier Sud. Đủ hộp nguyên.
+DM-005,dev,CLARIFY,,250,,,,,Còn hai loại inox A2 và A4.
+DM-006,dev,CLARIFY,,250,,,,,Còn hai loại inox A2 và A4.
+DM-007,dev,NO_MATCH,,250,,,,,Không có chiều dài 22 mm.
+DM-008,dev,NO_MATCH,,250,,,,,Không có chiều dài 22 mm.
+DM-009,dev,DRAFT,CHC-06-020-A2,200,100,2,200,24.00,"Khớp đủ loại đầu, cỡ ren, chiều dài và vật liệu. Đủ hộp nguyên."
+DM-010,dev,DRAFT,CHC-06-020-A2,200,100,2,200,24.00,"Khớp đủ loại đầu, cỡ ren, chiều dài và vật liệu. Đủ hộp nguyên."
+DM-011,dev,DRAFT,TH-08-025-A4,150,50,3,150,33.54,Mã B-04 của Atelier Nord. Đủ hộp nguyên.
+DM-012,dev,DRAFT,TH-08-030-A4,150,50,3,150,35.79,Mã B-04 của Atelier Sud. Đủ hộp nguyên.
+DM-013,dev,CONFLICT,,100,,,,,"B-04 của Atelier Nord dài 25 mm, khách ghi 30 mm."
+DM-014,dev,CONFLICT,,100,,,,,"B-04 của Atelier Sud dài 30 mm, khách ghi 25 mm."
+DM-015,dev,PACK_REVIEW,FHC-05-016-A2,120,100,2,200,21.40,"Mã K-12 của Atelier Nord. Đề xuất thêm 80 chiếc, chờ khách duyệt."
+DM-016,dev,PACK_REVIEW,CHC-05-016-A2,120,100,2,200,20.00,"Mã K-12 của Atelier Sud. Đề xuất thêm 80 chiếc, chờ khách duyệt."
+DM-017,dev,DRAFT,CHC-04-012-A4,200,50,4,200,24.00,4 hộp × 50 chiếc. Đủ hộp nguyên.
+DM-018,dev,DRAFT,TH-06-020-A2,200,100,2,200,23.00,2 hộp × 100 chiếc. Đủ hộp nguyên.
+DM-019,dev,PACK_REVIEW,FHC-05-025-A4,80,50,2,100,18.76,"Khớp đủ loại đầu, cỡ ren, chiều dài và vật liệu. Đề xuất thêm 20 chiếc, chờ khách duyệt."
+DM-020,dev,PACK_REVIEW,CHC-08-030-A2,180,100,2,200,32.80,"Khớp đủ loại đầu, cỡ ren, chiều dài và vật liệu. Đề xuất thêm 20 chiếc, chờ khách duyệt."
+DM-021,dev,DRAFT,TH-08-016-A2,300,100,3,300,39.30,"Khớp đủ loại đầu, cỡ ren, chiều dài và vật liệu. Đủ hộp nguyên."
+DM-022,dev,DRAFT,FHC-04-016-A4,50,50,1,50,7.13,"Khớp đủ loại đầu, cỡ ren, chiều dài và vật liệu. Đủ hộp nguyên."
+DM-023,dev,CLARIFY,,100,,,,,"Thiếu loại đầu vít. Có CHC, TH và FHC."
+DM-024,dev,CLARIFY,,100,,,,,Thiếu chiều dài.
+DM-025,dev,CLARIFY,,200,,,,,Thiếu cỡ ren.
+DM-026,dev,NO_MATCH,,400,,,,,Mã Z-91 chưa có trong danh sách của khách.
+DM-027,dev,NO_MATCH,,25,,,,,Cỡ M10 nằm ngoài danh mục.
+DM-028,dev,NO_MATCH,,250,,,,,Không có chiều dài 18 mm.
+DM-029,dev,DRAFT,TH-06-030-A2,600,100,6,600,81.00,"Khớp đủ loại đầu, cỡ ren, chiều dài và vật liệu. Đủ hộp nguyên."
+DM-030,dev,DRAFT,CHC-06-020-A4,50,50,1,50,9.00,"Khớp đủ loại đầu, cỡ ren, chiều dài và vật liệu. Đủ hộp nguyên."
+DM-031,dev,DRAFT,CHC-06-020-A2,1000,100,10,1000,120.00,"Khớp đủ loại đầu, cỡ ren, chiều dài và vật liệu. Đủ hộp nguyên."
+DM-032,dev,PACK_REVIEW,FHC-08-030-A2,325,100,4,400,68.40,"Khớp đủ loại đầu, cỡ ren, chiều dài và vật liệu. Đề xuất thêm 75 chiếc, chờ khách duyệt."
+DM-033,dev,CONFLICT,,200,,,,,"K-12 của Atelier Nord là FHC, mô tả là CHC."
+DM-034,dev,CONFLICT,,200,,,,,"K-12 của Atelier Sud là CHC, mô tả là FHC."
+DM-035,dev,DRAFT,CHC-06-020-A4,100,50,2,100,18.00,2 hộp × 50 chiếc. Đủ hộp nguyên.
+DM-036,dev,CLARIFY,,150,,,,,Thiếu loại inox A2 hay A4.
+DM-037,dev,PACK_REVIEW,FHC-06-025-A2,450,100,5,500,68.50,"Khớp đủ loại đầu, cỡ ren, chiều dài và vật liệu. Đề xuất thêm 50 chiếc, chờ khách duyệt."
+DM-038,dev,DRAFT,TH-06-012-A4,50,50,1,50,7.43,1 hộp × 50 chiếc. Đủ hộp nguyên.
+DM-039,dev,PACK_REVIEW,TH-05-020-A2,350,100,4,400,41.20,"Khớp đủ loại đầu, cỡ ren, chiều dài và vật liệu. Đề xuất thêm 50 chiếc, chờ khách duyệt."
+DM-040,dev,DRAFT,TH-08-020-A4,300,50,6,300,62.58,"Khớp đủ loại đầu, cỡ ren, chiều dài và vật liệu. Đủ hộp nguyên."

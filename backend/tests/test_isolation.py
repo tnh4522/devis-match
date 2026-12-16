@@ -1,0 +1,45 @@
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+APP_DIR = REPO_ROOT / "backend" / "app"
+CATALOG_DATA_DIR = REPO_ROOT / "data" / "catalog"
+COMPOSE_FILE = REPO_ROOT / "docker-compose.yml"
+
+FORBIDDEN_RUNTIME_TOKENS = (
+    "devismatch-data-kit",
+    "expected_dev",
+    "expected_test",
+    "ground_truth",
+    "rfq_test",
+    "openpyxl",
+)
+
+
+def test_runtime_code_never_references_expected_or_raw_workbook() -> None:
+    violations: list[str] = []
+    for py_file in sorted(APP_DIR.rglob("*.py")):
+        content = py_file.read_text(encoding="utf-8").lower()
+        for token in FORBIDDEN_RUNTIME_TOKENS:
+            if token in content:
+                violations.append(f"{py_file.relative_to(REPO_ROOT)} contains {token!r}")
+    assert violations == []
+
+
+def test_catalog_data_dir_contains_only_runtime_catalog_artifacts() -> None:
+    if not CATALOG_DATA_DIR.is_dir():
+        raise AssertionError(f"Expected split catalog dir at {CATALOG_DATA_DIR}")
+    actual = sorted(p.name for p in CATALOG_DATA_DIR.iterdir() if p.is_file())
+    assert actual == ["aliases.csv", "catalog.csv", "customers.csv", "manifest.json"]
+
+
+def test_docker_compose_does_not_mount_ground_truth_or_raw_workbook() -> None:
+    content = COMPOSE_FILE.read_text(encoding="utf-8")
+    assert "./data/catalog:/data/catalog:ro" in content
+    for line in content.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("#"):
+            continue
+        assert "data-prep" not in stripped
+        assert "ground_truth" not in stripped
+        assert "expected" not in stripped.lower()
+        assert "rfq_test" not in stripped

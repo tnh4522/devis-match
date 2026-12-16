@@ -1,0 +1,21 @@
+rfq_id,split,route,sku,requested,pack_qty,boxes,proposed,total_eur,reason_vi
+DM-041,test,DRAFT,CHC-04-012-A4,150,50,3,150,18.00,Mã D-21 của Atelier Nord. Đủ hộp nguyên.
+DM-042,test,DRAFT,FHC-04-012-A4,150,50,3,150,19.59,Mã D-21 của Atelier Sud. Đủ hộp nguyên.
+DM-043,test,CONFLICT,,80,,,,,"D-21 của Atelier Nord là CHC, mô tả là FHC."
+DM-044,test,CONFLICT,,50,,,,,"D-21 của Atelier Sud là FHC, mô tả là CHC."
+DM-045,test,PACK_REVIEW,TH-06-030-A2,150,100,2,200,27.00,"Mã R-08 của Atelier Nord. Đề xuất thêm 50 chiếc, chờ khách duyệt."
+DM-046,test,DRAFT,TH-05-020-A4,150,50,3,150,23.19,Mã R-08 của Atelier Sud. Đủ hộp nguyên.
+DM-047,test,CONFLICT,,300,,,,,"R-08 của Atelier Nord là M6, mô tả là M5."
+DM-048,test,PACK_REVIEW,FHC-08-025-A4,225,50,5,250,60.40,"Mã S-34 của Atelier Sud. Đề xuất thêm 25 chiếc, chờ khách duyệt."
+DM-049,test,PACK_REVIEW,FHC-08-025-A2,225,100,3,300,48.30,"Mã S-34 của Atelier Nord. Đề xuất thêm 75 chiếc, chờ khách duyệt."
+DM-050,test,DRAFT,FHC-08-025-A4,150,50,3,150,36.24,3 hộp × 50 chiếc. Đủ hộp nguyên.
+DM-051,test,DRAFT,TH-04-012-A2,1200,100,12,1200,90.00,"Khớp đủ loại đầu, cỡ ren, chiều dài và vật liệu. Đủ hộp nguyên."
+DM-052,test,CLARIFY,,120,,,,,Thiếu cỡ ren.
+DM-053,test,CLARIFY,,300,,,,,Thiếu loại đầu vít.
+DM-054,test,CLARIFY,,500,,,,,Cần xác nhận A2 hay A4.
+DM-055,test,NO_MATCH,,350,,,,,Không có chiều dài 35 mm.
+DM-056,test,NO_MATCH,,50,,,,,X-999 chưa được ánh xạ.
+DM-057,test,PACK_REVIEW,FHC-05-030-A2,340,100,4,400,54.00,"Khớp đủ loại đầu, cỡ ren, chiều dài và vật liệu. Đề xuất thêm 60 chiếc, chờ khách duyệt."
+DM-058,test,DRAFT,TH-08-020-A2,1000,100,10,1000,139.00,10 hộp × 100 chiếc. Đủ hộp nguyên.
+DM-059,test,DRAFT,CHC-05-025-A2,400,100,4,400,47.20,"Khớp đủ loại đầu, cỡ ren, chiều dài và vật liệu. Đủ hộp nguyên."
+DM-060,test,PACK_REVIEW,CHC-04-025-A4,90,50,2,100,15.90,"Khớp đủ loại đầu, cỡ ren, chiều dài và vật liệu. Đề xuất thêm 10 chiếc, chờ khách duyệt."

@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-devismatch}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-devismatch_local}
+      POSTGRES_DB: ${POSTGRES_DB:-devismatch}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - devismatch_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-devismatch} -d ${POSTGRES_DB:-devismatch}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-devismatch}:${POSTGRES_PASSWORD:-devismatch_local}@db:5432/${POSTGRES_DB:-devismatch}
+      CATALOG_DATA_DIR: /data/catalog
+      ERP_MODE: ${ERP_MODE:-mock}
+      AI_MODE: ${AI_MODE:-off}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      # Mount only split catalog inputs; never mount data-prep/ or evaluation/ground_truth/
+      - ./data/catalog:/data/catalog:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  devismatch_pgdata:

@@ -1,0 +1,41 @@
+rfq_id,split,customer_id,customer,request_fr
+DM-001,dev,cust_atelier_nord,Atelier Nord,"Bonjour, merci de chiffrer 250 vis réf. V-17."
+DM-002,dev,cust_atelier_sud,Atelier Sud,"Bonjour, merci de chiffrer 250 vis réf. V-17."
+DM-003,dev,cust_atelier_nord,Atelier Nord,"Devis pour 250 vis réf. V-17 en inox A4, svp."
+DM-004,dev,cust_atelier_sud,Atelier Sud,"Devis pour 250 vis réf. V-17 en inox A4, svp."
+DM-005,dev,cust_atelier_nord,Atelier Nord,Pouvez-vous chiffrer 250 vis CHC M6 × 20 en inox ?
+DM-006,dev,cust_atelier_sud,Atelier Sud,Pouvez-vous chiffrer 250 vis CHC M6 × 20 en inox ?
+DM-007,dev,cust_atelier_nord,Atelier Nord,Merci de chiffrer 250 vis CHC M6 × 22 en inox A2.
+DM-008,dev,cust_atelier_sud,Atelier Sud,Merci de chiffrer 250 vis CHC M6 × 22 en inox A2.
+DM-009,dev,cust_atelier_nord,Atelier Nord,Merci de chiffrer 200 vis CHC M6 × 20 en inox A2.
+DM-010,dev,cust_atelier_sud,Atelier Sud,Merci de chiffrer 200 vis CHC M6 × 20 en inox A2.
+DM-011,dev,cust_atelier_nord,Atelier Nord,"Réf. B-04, 150 pièces. Merci de nous indiquer le tarif."
+DM-012,dev,cust_atelier_sud,Atelier Sud,"Réf. B-04, 150 pièces. Merci de nous indiquer le tarif."
+DM-013,dev,cust_atelier_nord,Atelier Nord,"B-04, M8 x 30 en inox A4, quantité 100."
+DM-014,dev,cust_atelier_sud,Atelier Sud,"100 pièces, code B-04, longueur 25 mm."
+DM-015,dev,cust_atelier_nord,Atelier Nord,Tarif demandé pour 120 vis K-12.
+DM-016,dev,cust_atelier_sud,Atelier Sud,Tarif demandé pour 120 vis K-12.
+DM-017,dev,cust_atelier_nord,Atelier Nord,Merci de me faire une offre pour 4 boîtes de 50 vis CHC M4x12 A4.
+DM-018,dev,cust_atelier_sud,Atelier Sud,Besoin de 2 boîtes de 100 vis à tête hexagonale M6 x 20 inox A2.
+DM-019,dev,cust_atelier_sud,Atelier Sud,"Vis inox A4 tête fraisée à six pans creux M5-25, 80 pcs."
+DM-020,dev,cust_atelier_nord,Atelier Nord,Il nous faut 180 pièces de vis à tête cylindrique à six pans creux M8 x 30 mm en inox A2.
+DM-021,dev,cust_atelier_sud,Atelier Sud,TH M8×16 inox A2 — 300 pces.
+DM-022,dev,cust_atelier_nord,Atelier Nord,"Prix pour 50 vis FHC, M4 x 16, inox A4 ?"
+DM-023,dev,cust_atelier_sud,Atelier Sud,"100 vis en inox A4 M6x20, quelle est votre offre ?"
+DM-024,dev,cust_atelier_nord,Atelier Nord,"CHC M5 en A2, quantité 100."
+DM-025,dev,cust_atelier_nord,Atelier Nord,"Vis FHC, longueur 20 mm, inox A2. Besoin de 200 pièces."
+DM-026,dev,cust_atelier_sud,Atelier Sud,"Prière de chiffrer la réf. Z-91, 400 unités."
+DM-027,dev,cust_atelier_nord,Atelier Nord,25 pièces TH M10x20 A2.
+DM-028,dev,cust_atelier_sud,Atelier Sud,Pouvez-vous proposer un prix pour 250 vis CHC M5×18 A4 ?
+DM-029,dev,cust_atelier_nord,Atelier Nord,"Offre souhaitée pour 600 vis TH M6x30, A2."
+DM-030,dev,cust_atelier_sud,Atelier Sud,"50 vis chc m6 x 20 a4, svp."
+DM-031,dev,cust_atelier_nord,Atelier Nord,"CHC M6 × 20 mm en inox A2, 1 000 pièces."
+DM-032,dev,cust_atelier_sud,Atelier Sud,"Vis FHC M8x30 A2, pour 325 pièces."
+DM-033,dev,cust_atelier_nord,Atelier Nord,"Notre code K-12, impérativement tête cylindrique à six pans creux. 200 unités."
+DM-034,dev,cust_atelier_sud,Atelier Sud,"200 vis K-12, tête fraisée à six pans creux."
+DM-035,dev,cust_atelier_nord,Atelier Nord,"Vis CHC M6x20 A4, 2 boîtes de 50."
+DM-036,dev,cust_atelier_sud,Atelier Sud,150 vis TH M5 x 25 inox.
+DM-037,dev,cust_atelier_nord,Atelier Nord,450 vis FHC M6x25 inox A2.
+DM-038,dev,cust_atelier_sud,Atelier Sud,Demande de prix pour 1 boîte de 50 vis TH M6x12 inox A4.
+DM-039,dev,cust_atelier_sud,Atelier Sud,Offre pour 350 vis TH M5 x 20 inox A2.
+DM-040,dev,cust_atelier_nord,Atelier Nord,Merci de chiffrer 300 vis à tête hexagonale M8x20 inox A4.

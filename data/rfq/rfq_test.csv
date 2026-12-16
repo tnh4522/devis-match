@@ -1,0 +1,21 @@
+rfq_id,split,customer_id,customer,request_fr
+DM-041,test,cust_atelier_nord,Atelier Nord,"Pour la référence D-21, votre meilleure offre sur 150 pcs ?"
+DM-042,test,cust_atelier_sud,Atelier Sud,"Pour la référence D-21, votre meilleure offre sur 150 pcs ?"
+DM-043,test,cust_atelier_nord,Atelier Nord,"Besoin de 80 vis D-21, tête fraisée à six pans creux."
+DM-044,test,cust_atelier_sud,Atelier Sud,"D-21 en tête cylindrique à six pans creux, 50 unités."
+DM-045,test,cust_atelier_nord,Atelier Nord,R-08 / offre souhaitée pour 150 pièces.
+DM-046,test,cust_atelier_sud,Atelier Sud,R-08 / offre souhaitée pour 150 pièces.
+DM-047,test,cust_atelier_nord,Atelier Nord,"Réf. R-08 avec filetage M5, 300 unités."
+DM-048,test,cust_atelier_sud,Atelier Sud,Prix par lot demandé pour 225 pièces de notre S-34.
+DM-049,test,cust_atelier_nord,Atelier Nord,Prix par lot demandé pour 225 pièces de notre S-34.
+DM-050,test,cust_atelier_sud,Atelier Sud,"Nous chiffrer 3 boîtes de 50 vis FHC inox A4, M8 x 25."
+DM-051,test,cust_atelier_nord,Atelier Nord,"Quel prix pour 1 200 vis inox A2, tête hexagonale, M4 × 12 mm ?"
+DM-052,test,cust_atelier_sud,Atelier Sud,"Pourriez-vous faire une offre pour des vis CHC de 25 mm, A4, 120 pièces ?"
+DM-053,test,cust_atelier_nord,Atelier Nord,M6x16 / inox A4 / 300 pièces. Votre tarif ?
+DM-054,test,cust_atelier_sud,Atelier Sud,"Vis à tête hexagonale M4 × 16, inox, par 500 pièces."
+DM-055,test,cust_atelier_sud,Atelier Sud,Pouvez-vous me chiffrer 350 vis FHC inox A4 en M8x35 ?
+DM-056,test,cust_atelier_nord,Atelier Nord,"Notre article X-999, demande de prix pour 50 pièces."
+DM-057,test,cust_atelier_nord,Atelier Nord,"M5 × 30 mm, tête fraisée à six pans creux, inox A2. Offre pour 340 unités."
+DM-058,test,cust_atelier_sud,Atelier Sud,Merci de chiffrer nos 10 boîtes de 100 vis M8×20 A2 à tête hexagonale.
+DM-059,test,cust_atelier_nord,Atelier Nord,"400 vis M5 x 25 inox a2, type chc, s.v.p."
+DM-060,test,cust_atelier_sud,Atelier Sud,"Tarif pour 90 vis à tête cylindrique à six pans creux, M4x25, inox A4 ?"

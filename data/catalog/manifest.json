@@ -1,0 +1,19 @@
+{
+  "generated_at_utc": "2026-12-16T03:59:22.551342+00:00",
+  "source_workbook": "DevisMatch-Data-Kit.xlsx",
+  "source_workbook_sha256": "a784c449082ea7945873f44fa086e06d0913b311f189ea53bb2b2ebd27729124",
+  "files": {
+    "customers.csv": {
+      "rows": 2,
+      "sha256": "a414c43941f30d931585c12212d3b30c809b86e8bc36fe264be6865d7a361786"
+    },
+    "catalog.csv": {
+      "rows": 120,
+      "sha256": "7d6c3738d074ab6aba01e682662b1dec6d335c33b87aeaab62acc5529427f847"
+    },
+    "aliases.csv": {
+      "rows": 12,
+      "sha256": "fed6986c14eb80825c35f9aa195df97741f3707809d4a1fbe085c22441543dbf"
+    }
+  }
+}
