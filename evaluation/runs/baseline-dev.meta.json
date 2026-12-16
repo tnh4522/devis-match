@@ -1,0 +1,23 @@
+{
+  "timestamp_utc": "2026-12-16T04:23:18.907131+00:00",
+  "split": "dev",
+  "config_name": "baseline_a",
+  "config_version": "2.0.0",
+  "catalog_version": "v1",
+  "source_workbook_sha256": "a784c449082ea7945873f44fa086e06d0913b311f189ea53bb2b2ebd27729124",
+  "transport_mode": "http",
+  "ai_mode": "off",
+  "real_ai_calls": 0,
+  "total_tokens": 0,
+  "cost_usd": null,
+  "git": {
+    "commit": "471db36",
+    "dirty": true
+  },
+  "total_rows": 40,
+  "unique_ids": 40,
+  "errors_count": 0,
+  "latency_ms_p50": 84.196,
+  "latency_ms_p95": 167.974,
+  "output_jsonl": "evaluation\\runs\\baseline-dev.jsonl"
+}
