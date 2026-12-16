@@ -53,3 +53,18 @@ def test_eval_runner_never_reads_ground_truth() -> None:
     runner = (REPO_ROOT / "evaluation" / "run_eval.py").read_text(encoding="utf-8").lower()
     assert "ground_truth" not in runner
     assert "expected_" not in runner
+
+
+def test_frontend_never_references_ground_truth_or_holdout() -> None:
+    fe_src = REPO_ROOT / "frontend" / "src"
+    if not fe_src.is_dir():
+        return
+    violations: list[str] = []
+    for path in sorted(fe_src.rglob("*")):
+        if not path.is_file():
+            continue
+        content = path.read_text(encoding="utf-8").lower()
+        for token in FORBIDDEN_RUNTIME_TOKENS:
+            if token in content:
+                violations.append(f"{path.relative_to(REPO_ROOT)} contains {token!r}")
+    assert violations == []

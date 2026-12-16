@@ -94,8 +94,9 @@ All CSV files are `UTF-8` (no BOM), `LF` line endings, comma-delimited.
 - `quote_lines`: `UNIQUE(quote_id, line_no)`, `rfq_line_id`, `source_decision_id`, snapshotted `sku`, `name_fr`, `client_ref`, `requested_qty`, `pack_qty`, `boxes`, `delivered_qty`, `price_cents_box`, `total_cents`, `pack_consent_event_id`. Never merges source lines with the same SKU.
 - `review_events`: strictly append-only audit log for line reviews, manual SKU overrides, pack consents (`ACCEPTED`/`REJECTED`/`INVALIDATED`), and quote lifecycle transitions (`QUOTE_CREATED`, `QUOTE_APPROVED`, `QUOTE_SUPERSEDED`).
 
-### Planned (Week 5)
-- `erp_exports`: target, quote version, idempotency key, payload hash, status, remote record ID, error.
+### Migration `0005_erp_exports` (Week 5)
+- `erp_exports`: idempotent outbound ERP draft-quote ledger (`UNIQUE(target, idempotency_key)`, partial unique index on `(target, quote_id)` where `status IN ('PENDING', 'SUCCEEDED', 'UNKNOWN')`, `target` in `mock_erp`/`odoo`, SHA-256 `payload_hash`, canonical `payload_json`, `status`, `remote_id`, `remote_state`, `remote_snapshot_json`, `reconciled_at`, `error_code`, `error_message`, `created_by`, timestamps).
+- `mock_erp_records`: local simulated remote ERP draft store (`UNIQUE(remote_id)`, `UNIQUE(idempotency_key)`, `currency = 'EUR'`, `state = 'draft'`, `total_cents > 0`, `payload_json`). Used strictly when `ERP_MODE=mock` so lost-response outcomes persist across requests and restarts for reconciliation.
 
 ## 5. PostgreSQL vs SQLite Testing Note
 

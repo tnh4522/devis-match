@@ -1,0 +1,498 @@
+import { useEffect, useState } from "react";
+import {
+  analyzeRfq,
+  ApiError,
+  createRfq,
+  getRfqTemplateUrl,
+  importRfqXlsx,
+  listCustomers,
+  listRfqs,
+  previewRfqXlsx,
+} from "../api";
+import { formatTimestamp } from "../format";
+import type {
+  Customer,
+  RfqListItem,
+  ValidationRowError,
+  XlsxPreviewResponse,
+} from "../types";
+
+interface NewRequestPageProps {
+  onOpenRfq: (rfqId: number) => void;
+}
+
+const PRESETS: Array<{ label: string; customerId: string; text: string }> = [
+  {
+    label: "V-17 (Nord pack review)",
+    customerId: "cust_atelier_nord",
+    text: "Bonjour, merci de chiffrer 250 vis réf. V-17.",
+  },
+  {
+    label: "V-17 (Sud exact draft)",
+    customerId: "cust_atelier_sud",
+    text: "Bonjour, merci de chiffrer 250 vis réf. V-17.",
+  },
+  {
+    label: "V-17 + A4 (Nord conflict)",
+    customerId: "cust_atelier_nord",
+    text: "Devis pour 250 vis réf. V-17 en inox A4, svp.",
+  },
+  {
+    label: "Nord 2-line quote (60 EUR)",
+    customerId: "cust_atelier_nord",
+    text: [
+      "Bonjour, merci de chiffrer 250 vis réf. V-17.",
+      "Merci de chiffrer 200 vis CHC M6 × 20 en inox A2.",
+    ].join("\n"),
+  },
+  {
+    label: "4-line mixed RFQ (1 blocked)",
+    customerId: "cust_atelier_nord",
+    text: [
+      "Merci de chiffrer 200 vis CHC M6 × 20 en inox A2.",
+      "Pouvez-vous chiffrer 250 vis CHC M6 × 20 en inox ?",
+      "Merci de chiffrer 200 vis CHC M4x12 A4.",
+      "Merci de chiffrer 100 vis TH M6x20 inox A2.",
+    ].join("\n"),
+  },
+];
+
+function splitPreviewLines(raw: string): string[] {
+  return raw
+    .split(/\r\n|\r|\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+}
+
+export function NewRequestPage({ onOpenRfq }: NewRequestPageProps) {
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [recentRfqs, setRecentRfqs] = useState<RfqListItem[]>([]);
+  const [customerId, setCustomerId] = useState<string>("");
+  const [mode, setMode] = useState<"text" | "xlsx">("text");
+  const [rawText, setRawText] = useState<string>("");
+  const [notes, setNotes] = useState<string>("");
+
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [xlsxPreview, setXlsxPreview] = useState<XlsxPreviewResponse | null>(null);
+  const [xlsxBusy, setXlsxBusy] = useState(false);
+
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [rowErrors, setRowErrors] = useState<ValidationRowError[]>([]);
+
+  useEffect(() => {
+    listCustomers()
+      .then((list) => {
+        setCustomers(list);
+        if (list.length > 0) {
+          setCustomerId((prev) => prev || list[0].id);
+        }
+      })
+      .catch((err: unknown) => {
+        setErrorMsg(err instanceof Error ? err.message : "Failed to load customers.");
+      });
+    listRfqs()
+      .then(setRecentRfqs)
+      .catch(() => setRecentRfqs([]));
+  }, []);
+
+  const previewLines = splitPreviewLines(rawText);
+
+  const handleUpdatePreviewLine = (index: number, nextValue: string) => {
+    const next = [...previewLines];
+    next[index] = nextValue;
+    setRawText(next.join("\n"));
+  };
+
+  const handleFileSelected = async (file: File | null) => {
+    setSelectedFile(file);
+    setXlsxPreview(null);
+    setErrorMsg(null);
+    setRowErrors([]);
+    if (!file || !customerId) return;
+
+    setXlsxBusy(true);
+    try {
+      const preview = await previewRfqXlsx(customerId, file);
+      setXlsxPreview(preview);
+    } catch (err: unknown) {
+      if (err instanceof ApiError) {
+        setErrorMsg(err.message);
+        setRowErrors(err.errors ?? []);
+      } else {
+        setErrorMsg("Unable to validate the uploaded XLSX file.");
+      }
+    } finally {
+      setXlsxBusy(false);
+    }
+  };
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setErrorMsg(null);
+    setRowErrors([]);
+    if (!customerId) {
+      setErrorMsg("Please select a customer before analyzing.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      let createdId: number;
+      if (mode === "text") {
+        if (previewLines.length === 0) {
+          setErrorMsg("Paste at least one French request line.");
+          setSubmitting(false);
+          return;
+        }
+        const rfq = await createRfq({
+          customer_id: customerId,
+          lines: previewLines,
+          source: "text",
+          notes: notes.trim() ? notes.trim() : null,
+        });
+        createdId = rfq.id;
+      } else {
+        if (!selectedFile) {
+          setErrorMsg("Select an .xlsx file matching the template first.");
+          setSubmitting(false);
+          return;
+        }
+        const rfq = await importRfqXlsx(customerId, selectedFile, notes);
+        createdId = rfq.id;
+      }
+
+      await analyzeRfq(createdId);
+      onOpenRfq(createdId);
+    } catch (err: unknown) {
+      if (err instanceof ApiError) {
+        setErrorMsg(err.message);
+        setRowErrors(err.errors ?? []);
+      } else {
+        setErrorMsg("Unexpected error while submitting the request.");
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">New Request (Intake)</h1>
+          <p className="page-subtitle">
+            Scope each request to one customer. Paste French email lines or upload the two-column
+            XLSX template, review the split, and run deterministic matching.
+          </p>
+        </div>
+      </div>
+
+      <div className="grid-intake">
+        <form className="card" onSubmit={handleSubmit}>
+          <div className="card-title">
+            <span>Request details</span>
+            <div className="segmented" role="tablist" aria-label="Input mode">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "text"}
+                className={mode === "text" ? "active" : ""}
+                onClick={() => {
+                  setMode("text");
+                  setErrorMsg(null);
+                  setRowErrors([]);
+                }}
+              >
+                Paste French Text
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "xlsx"}
+                className={mode === "xlsx" ? "active" : ""}
+                onClick={() => {
+                  setMode("xlsx");
+                  setErrorMsg(null);
+                  setRowErrors([]);
+                }}
+              >
+                Upload XLSX Template
+              </button>
+            </div>
+          </div>
+
+          <div className="field-group">
+            <label className="field-label" htmlFor="customer-select">
+              Customer (required)
+            </label>
+            <select
+              id="customer-select"
+              value={customerId}
+              onChange={(e) => setCustomerId(e.target.value)}
+              required
+            >
+              {customers.length === 0 && <option value="">Loading customers...</option>}
+              {customers.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.display_name} ({c.id})
+                </option>
+              ))}
+            </select>
+            <span className="field-hint">
+              Customer-specific references (such as V-17) are strictly scoped to the selected
+              customer and never reused across buyers.
+            </span>
+          </div>
+
+          {errorMsg && (
+            <div className="alert alert-error" role="alert" data-testid="intake-error">
+              <div>
+                <strong>Validation or submission error:</strong> {errorMsg}
+                {rowErrors.length > 0 && (
+                  <div className="table-wrap" style={{ marginTop: 8 }}>
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Row / Line</th>
+                          <th>Column / Token</th>
+                          <th>Details</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rowErrors.map((err, idx) => (
+                          <tr key={idx}>
+                            <td className="mono">
+                              {err.row !== undefined && err.row !== null
+                                ? `Row ${err.row}`
+                                : err.line_no !== undefined && err.line_no !== null
+                                  ? `Line ${err.line_no}`
+                                  : "File"}
+                            </td>
+                            <td className="mono">{err.column || err.source_text || "—"}</td>
+                            <td>{err.message || err.reason || "Invalid value"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {mode === "text" ? (
+            <>
+              <div className="field-group">
+                <span className="field-label">Quick demo examples (synthetic)</span>
+                <div className="preset-row">
+                  {PRESETS.map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      className="btn btn-sm"
+                      onClick={() => {
+                        setCustomerId(preset.customerId);
+                        setRawText(preset.text);
+                        setErrorMsg(null);
+                        setRowErrors([]);
+                      }}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="field-group">
+                <label className="field-label" htmlFor="rfq-raw-text">
+                  French request text (one item per line, max 50 lines)
+                </label>
+                <textarea
+                  id="rfq-raw-text"
+                  placeholder="Bonjour, merci de chiffrer 250 vis réf. V-17."
+                  value={rawText}
+                  onChange={(e) => setRawText(e.target.value)}
+                />
+                <span className="field-hint">
+                  Blank lines are ignored. Difficult lines are preserved verbatim and flagged during
+                  review instead of being silently dropped.
+                </span>
+              </div>
+
+              {previewLines.length > 0 && (
+                <div className="field-group">
+                  <span className="field-label">
+                    Line-split preview ({previewLines.length} line
+                    {previewLines.length === 1 ? "" : "s"})
+                  </span>
+                  <div className="table-wrap">
+                    <table data-testid="text-preview-table">
+                      <thead>
+                        <tr>
+                          <th style={{ width: 70 }}>Line #</th>
+                          <th>Verbatim French text (editable before analysis)</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {previewLines.map((line, idx) => (
+                          <tr key={idx}>
+                            <td className="mono">{idx + 1}</td>
+                            <td>
+                              <input
+                                type="text"
+                                aria-label={`Preview line ${idx + 1}`}
+                                value={line}
+                                onChange={(e) => handleUpdatePreviewLine(idx, e.target.value)}
+                                style={{ width: "100%" }}
+                              />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="field-group">
+              <div className="btn-row" style={{ marginBottom: 8 }}>
+                <a className="btn btn-sm" href={getRfqTemplateUrl()} download>
+                  Download XLSX Template
+                </a>
+                <span className="field-hint">
+                  Required headers: <code className="mono">line_no</code>,{" "}
+                  <code className="mono">request_fr</code> · Max 1 MB · Max 50 rows · Formula cells
+                  rejected.
+                </span>
+              </div>
+              <label className="field-label" htmlFor="rfq-xlsx-input">
+                Select .xlsx file
+              </label>
+              <input
+                id="rfq-xlsx-input"
+                type="file"
+                accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                onChange={(e) => {
+                  const file = e.target.files?.[0] ?? null;
+                  void handleFileSelected(file);
+                }}
+              />
+              {xlsxBusy && <span className="field-hint">Validating workbook...</span>}
+              {xlsxPreview && (
+                <div style={{ marginTop: 10 }}>
+                  <div className="alert alert-success">
+                    <span>
+                      Validated <strong>{xlsxPreview.filename}</strong> ({xlsxPreview.lines_count}{" "}
+                      line{xlsxPreview.lines_count === 1 ? "" : "s"}, original line numbers
+                      preserved).
+                    </span>
+                  </div>
+                  <div className="table-wrap">
+                    <table data-testid="xlsx-preview-table">
+                      <thead>
+                        <tr>
+                          <th style={{ width: 90 }}>Excel Row</th>
+                          <th style={{ width: 80 }}>line_no</th>
+                          <th>request_fr</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {xlsxPreview.lines.map((ln) => (
+                          <tr key={ln.line_no}>
+                            <td className="mono">{ln.excel_row}</td>
+                            <td className="mono">{ln.line_no}</td>
+                            <td>{ln.request_fr}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="field-group">
+            <label className="field-label" htmlFor="rfq-notes">
+              Internal RFQ notes (optional — greetings, delivery terms, never exported)
+            </label>
+            <input
+              id="rfq-notes"
+              type="text"
+              placeholder="Internal context only; excluded from Excel quote exports"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+            />
+          </div>
+
+          <div className="btn-row">
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={
+                submitting ||
+                !customerId ||
+                (mode === "text" ? previewLines.length === 0 : !xlsxPreview || xlsxBusy)
+              }
+            >
+              {submitting ? "Analyzing..." : "Analyze Request"}
+            </button>
+          </div>
+        </form>
+
+        <aside className="card">
+          <div className="card-title">
+            <span>Recent requests</span>
+            <span className="badge badge-slate">{recentRfqs.length}</span>
+          </div>
+          {recentRfqs.length === 0 ? (
+            <p className="muted" style={{ margin: 0 }}>
+              No RFQs recorded yet. Pick a quick demo preset or paste a French request to begin.
+            </p>
+          ) : (
+            <div>
+              {recentRfqs.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="recent-item"
+                  onClick={() => onOpenRfq(item.id)}
+                >
+                  <div className="line-item-top">
+                    <strong>
+                      RFQ #{item.id} · {item.customer}
+                    </strong>
+                    <span
+                      className={`badge ${
+                        item.latest_quote_status === "APPROVED"
+                          ? "badge-emerald"
+                          : item.ready_for_quote
+                            ? "badge-sky"
+                            : "badge-amber"
+                      }`}
+                    >
+                      {item.latest_quote_status === "APPROVED"
+                        ? "APPROVED"
+                        : item.ready_for_quote
+                          ? "READY"
+                          : `${item.blocked_lines_count} BLOCKED`}
+                    </span>
+                  </div>
+                  <div className="line-item-meta">
+                    <span>
+                      {item.lines_count} line{item.lines_count === 1 ? "" : "s"} · v{item.version} ·{" "}
+                      {item.source}
+                    </span>
+                    <span>{formatTimestamp(item.created_at).slice(0, 16)}</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </aside>
+      </div>
+    </div>
+  );
+}

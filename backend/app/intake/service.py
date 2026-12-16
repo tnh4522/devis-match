@@ -16,10 +16,13 @@ from app.intake.schemas import (
     CreateRfqRequest,
     LineDecisionResponse,
     MatchRunResponse,
+    ProductSummaryResponse,
     RfqDetailResponse,
     RfqLineResponse,
+    RfqListItemResponse,
 )
 from app.intake.splitter import split_raw_text
+from app.intake.xlsx_import import ParsedXlsxLine
 from app.matching.engine import (
     CONFIG_VERSIONS,
     InvalidQuantityError,
@@ -290,6 +293,121 @@ def create_rfq(session: Session, payload: CreateRfqRequest) -> RfqDetailResponse
 
 def get_rfq(session: Session, rfq_id: int) -> RfqDetailResponse:
     return serialize_rfq(session, load_rfq(session, rfq_id))
+
+
+def create_rfq_from_xlsx_lines(
+    session: Session,
+    *,
+    customer_id: str,
+    parsed_lines: list[ParsedXlsxLine],
+    notes: str | None = None,
+) -> RfqDetailResponse:
+    """Create an RFQ from validated XLSX lines, preserving original `line_no` values."""
+    customer = get_customer_by_id(session, customer_id)
+    if customer is None:
+        raise NotFoundError(f"Unknown customer_id: {customer_id!r}")
+
+    version = get_active_catalog_version(session)
+    if version is None:
+        raise LookupError("No active catalog version found; ingest a catalog first.")
+
+    raw_text = "\n".join(item.request_fr for item in parsed_lines)
+    rfq = Rfq(
+        customer_id=customer.id,
+        catalog_version_id=version.id,
+        source="xlsx",
+        raw_text=raw_text,
+        notes=notes,
+        version=1,
+    )
+    session.add(rfq)
+    session.flush()
+    session.add_all(
+        [
+            RfqLine(
+                rfq_id=rfq.id,
+                line_no=item.line_no,
+                request_fr=item.request_fr,
+                version=1,
+            )
+            for item in parsed_lines
+        ]
+    )
+    session.commit()
+    return serialize_rfq(session, load_rfq(session, rfq.id))
+
+
+def list_rfqs(session: Session, *, limit: int = 50) -> list[RfqListItemResponse]:
+    """Return recent RFQs with readiness and latest quote status summaries."""
+    stmt = (
+        select(Rfq)
+        .options(
+            selectinload(Rfq.customer),
+            selectinload(Rfq.catalog_version),
+            selectinload(Rfq.lines)
+            .selectinload(RfqLine.effective_decision)
+            .selectinload(LineDecision.match_run)
+            .selectinload(MatchRun.catalog_version),
+            selectinload(Rfq.match_runs).selectinload(MatchRun.decisions),
+            selectinload(Rfq.match_runs).selectinload(MatchRun.catalog_version),
+            selectinload(Rfq.quotes).selectinload(Quote.lines),
+        )
+        .order_by(Rfq.id.desc())
+        .limit(limit)
+    )
+    rfqs = list(session.scalars(stmt).all())
+    items: list[RfqListItemResponse] = []
+    for rfq in rfqs:
+        detail = serialize_rfq(session, rfq)
+        latest_q = detail.quotes[-1] if detail.quotes else None
+        items.append(
+            RfqListItemResponse(
+                id=detail.id,
+                customer_id=detail.customer_id,
+                customer=detail.customer,
+                catalog_version=detail.catalog_version,
+                source=detail.source,
+                version=detail.version,
+                lines_count=len(detail.lines),
+                blocked_lines_count=detail.blocked_lines_count,
+                ready_for_quote=detail.ready_for_quote,
+                can_export=detail.can_export,
+                latest_quote_status=latest_q.status if latest_q else None,
+                created_at=detail.created_at,
+            )
+        )
+    return items
+
+
+def list_active_products(
+    session: Session, *, query: str | None = None
+) -> list[ProductSummaryResponse]:
+    """Return active catalog SKUs, optionally filtered by substring on SKU or French name."""
+    active_version, active_products = load_active_product_map(session)
+    if active_version is None:
+        return []
+    needle = (query or "").strip().lower()
+    products = sorted(active_products.values(), key=lambda p: p.sku)
+    if needle:
+        products = [
+            p
+            for p in products
+            if needle in p.sku.lower() or needle in p.name_fr.lower()
+        ]
+    return [
+        ProductSummaryResponse(
+            sku=p.sku,
+            name_fr=p.name_fr,
+            head=p.head,
+            thread_mm=p.thread_mm,
+            length_mm=p.length_mm,
+            grade=p.grade,
+            pack_qty=p.pack_qty,
+            price_cents_box=p.price_cents_box,
+            currency=p.currency,
+        )
+        for p in products
+    ]
 
 
 def split_stored_overrides(

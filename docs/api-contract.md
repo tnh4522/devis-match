@@ -1,4 +1,4 @@
-# API Contract (Weeks 1–4)
+# API Contract (Weeks 1–5)
 
 All JSON endpoints return `application/json` encoded as `UTF-8`. Monetary values are exact **integer cents in EUR excluding tax (HT)**. External integrations default to offline/mocked (`DEFAULT_MATCH_CONFIG=config_b`, `AI_MODE=off`, `ERP_MODE=mock`).
 
@@ -21,9 +21,26 @@ Mutating review, consent, quote creation, approval, and export endpoints read de
 ### `GET /customers`
 - `200 OK`: list of `{"id": "cust_atelier_nord", "display_name": "Atelier Nord"}`.
 
+### `GET /products`
+- Optional query: `q` (case-insensitive substring match against `sku` or `name_fr`).
+- `200 OK`: active-catalog SKU list (`sku`, `name_fr`, `head`, `thread_mm`, `length_mm`, `grade`, `pack_qty`, `price_cents_box`, `currency`).
+
 ---
 
 ## 2. RFQ Intake & Analysis
+
+### `GET /rfqs`
+- Optional query: `limit` (1–100, default 50).
+- `200 OK`: recent RFQs ordered newest-first with line counts, `blocked_lines_count`, `ready_for_quote`, `can_export`, and `latest_quote_status`.
+
+### `GET /rfqs/xlsx-template`
+- `200 OK`: downloads a two-column `.xlsx` template (`line_no`, `request_fr`) with two synthetic sample rows.
+
+### `POST /rfqs/import-xlsx`
+Upload an `.xlsx` RFQ workbook via `multipart/form-data` (`customer_id`, optional `notes`, optional `dry_run` boolean default `false`, `file`).
+
+- **Guardrails:** max **1 MB**, max **50 rows**, exact row-1 headers `line_no` and `request_fr`, rejects Excel formulas and formula-like leading characters (`=`, `+`, `-`, `@`, `\t`, `\r`), rejects duplicate/non-positive/non-integer `line_no` and empty product rows. Preserves original `line_no` values.
+- **Responses:** `200 OK` (`XlsxPreviewResponse` when `dry_run=true`), `201 Created` (`RfqDetailResponse` with `source="xlsx"`), `404` (unknown customer), `422` (`code: "XLSX_VALIDATION_ERROR"` with exact `errors[]` containing `row`, `column`, `message`).
 
 ### `POST /rfqs`
 Create an RFQ scoped to a **single customer** and the currently active catalog version.
@@ -108,3 +125,39 @@ Download the French quote spreadsheet (`application/vnd.openxmlformats-officedoc
 - **Export guards (HTTP `409 Conflict` if violated):** quote must be `APPROVED`, `rfq.version == quote.rfq_version`, and every line must still match the current active catalog's SKU, `pack_qty`, and `price_cents_box`.
 - **Columns:** `Référence`, `Désignation`, `Conditionnement`, `Nb de boîtes`, `Quantité livrée`, `Prix HT / boîte`, `Total HT` (exact EUR amounts, plus totals row).
 - **Security:** All text cells starting with `=`, `+`, `-`, `@`, `\t`, or `\r` are escaped with a leading `'` and forced to string type (`data_type = "s"`). Internal notes, cost prices, audit reasons, and AI scores/suggestions are never included.
+
+---
+
+## 5. ERP Draft Export & Reconciliation (Week 5)
+
+ERP integration is tested against a database-backed **mock adapter** (`ERP_MODE=mock`). Every exported line is sent strictly in **box** units (`quantity = boxes`, `uom = "box"`, `unit_price_cents_box`) — never raw pieces against a per-box price — and verified by read-back before marking `SUCCEEDED`.
+
+### `GET /quotes/{quote_id}/erp-exports` *(Role: `sales` or `approver`)*
+Returns all persisted `erp_exports` ledger rows for the quote, newest first.
+
+### `POST /quotes/{quote_id}/erp-exports` *(Role: `sales` or `approver`)*
+Create or idempotently replay an ERP draft-quote export for an exportable (`APPROVED`, current RFQ version, zero catalog drift) quote.
+
+- **Optional body:**
+```json
+{
+  "idempotency_key": "quote-DM-Q-00001-V1",
+  "external_reference": "DM-Q-00001-V1",
+  "simulate": "success"
+}
+```
+  - `simulate` is permitted **only** when `ERP_MODE=mock` (`success`, `reject`, `lost_response`, `lost_before_write`, `unit_piece_only`).
+- **Responses:**
+  - `201 Created`: newly created and read-back-verified draft (`status: "SUCCEEDED"`, `remote_id`, `replayed: false`).
+  - `200 OK`: idempotent replay of an existing `SUCCEEDED` export with identical `idempotency_key` and `payload_hash` (`replayed: true`, same `remote_id`).
+  - `409 Conflict`: unapproved/drifted quote, `IDEMPOTENCY_PAYLOAD_MISMATCH` (same key, different payload hash), `QUOTE_ALREADY_EXPORTED`, `ERP_EXPORT_IN_PROGRESS`, `ERP_EXPORT_RECONCILE_REQUIRED` (`UNKNOWN`), or `ERP_EXPORT_KEY_FAILED`.
+  - `422 Unprocessable Content`: `ERP_UOM_MISMATCH` (piece-only ERP product rejected before write) or invalid `simulate` option.
+  - `502 Bad Gateway`: deterministic remote rejection (`FAILED`) or read-back mismatch (`ERP_READBACK_MISMATCH`).
+  - `503 Service Unavailable`: `ERP_MODE=odoo` selected without sandbox configuration.
+  - `504 Gateway Timeout`: uncertain outcome (`UNKNOWN`, e.g. `lost_response` after remote write); call `POST /erp-exports/{export_id}/reconcile` before retrying.
+
+### `POST /erp-exports/{export_id}/reconcile` *(Role: `sales` or `approver`)*
+Queries the remote ERP adapter by `idempotency_key` for an `UNKNOWN` export:
+- Remote draft found & read-back matches -> marks `SUCCEEDED` and returns `200 OK` (zero duplicates created).
+- Remote draft not found -> marks `FAILED` (`REMOTE_NOT_FOUND_ON_RECONCILE`) and returns `200 OK` (safe to retry with a new key).
+- Remote draft mismatched -> marks `FAILED` (`ERP_READBACK_MISMATCH`) and returns `409 Conflict`.

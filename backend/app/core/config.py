@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     default_match_config: MatchConfigName = "config_b"
     erp_mode: Literal["mock", "odoo"] = "mock"
     ai_mode: AIMode = "off"
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173"
 
     # Gemini structured extraction settings (never rotated across multiple keys)
     gemini_api_key: SecretStr = SecretStr("")
@@ -46,6 +47,9 @@ class Settings(BaseSettings):
         if primary:
             return primary
         return self.gemini_api_key_1.get_secret_value().strip()
+
+    def cors_origin_list(self) -> list[str]:
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
 
 
 @lru_cache(maxsize=1)

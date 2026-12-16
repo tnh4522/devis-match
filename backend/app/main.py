@@ -1,4 +1,5 @@
 from fastapi import Depends, FastAPI, status
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
@@ -13,8 +14,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app_settings = settings or get_settings()
     app = FastAPI(
         title=app_settings.app_name,
-        version="0.4.0",
+        version="0.5.0",
         description="French RFQ-to-ERP-SKU matching and quote approval API.",
+    )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=app_settings.cors_origin_list(),
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
+        expose_headers=["Content-Disposition"],
     )
     app.state.settings = app_settings
     app.state.ai_extractor = None

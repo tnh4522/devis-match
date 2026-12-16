@@ -22,6 +22,46 @@ class CustomerResponse(BaseModel):
     display_name: str
 
 
+class ProductSummaryResponse(BaseModel):
+    sku: str
+    name_fr: str
+    head: str
+    thread_mm: int
+    length_mm: int
+    grade: str
+    pack_qty: int
+    price_cents_box: int
+    currency: str = "EUR"
+
+
+class XlsxPreviewLineResponse(BaseModel):
+    line_no: int
+    request_fr: str
+    excel_row: int
+
+
+class XlsxPreviewResponse(BaseModel):
+    dry_run: bool = True
+    filename: str
+    lines_count: int
+    lines: list[XlsxPreviewLineResponse]
+
+
+class RfqListItemResponse(BaseModel):
+    id: int
+    customer_id: str
+    customer: str
+    catalog_version: str
+    source: str
+    version: int
+    lines_count: int
+    blocked_lines_count: int
+    ready_for_quote: bool
+    can_export: bool
+    latest_quote_status: str | None = None
+    created_at: datetime
+
+
 class CreateRfqRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
