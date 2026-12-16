@@ -1,0 +1,26 @@
+{
+  "case": "Q15",
+  "passed": true,
+  "environment": {
+    "timestamp_utc": "2026-12-16T05:21:25.102501+00:00",
+    "git": {
+      "commit": "5668dce",
+      "dirty": false
+    },
+    "database_dialect": "postgresql"
+  },
+  "actual": {
+    "first_export_status": 201,
+    "first_remote_id": "MOCK-SO-00007",
+    "first_line_uom": "box",
+    "first_line_qty_boxes": 3,
+    "replay_status": 200,
+    "replay_remote_id": "MOCK-SO-00007",
+    "payload_mismatch_status": 409,
+    "lost_response_status": 504,
+    "retry_while_unknown_status": 409,
+    "reconcile_status": 200,
+    "reconciled_remote_id": "MOCK-SO-00008",
+    "new_remote_records_created": 2
+  }
+}

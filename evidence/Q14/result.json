@@ -1,0 +1,25 @@
+{
+  "case": "Q14",
+  "passed": true,
+  "environment": {
+    "timestamp_utc": "2026-12-16T05:21:25.102501+00:00",
+    "git": {
+      "commit": "5668dce",
+      "dirty": false
+    },
+    "database_dialect": "postgresql"
+  },
+  "actual": {
+    "bad_columns_status": 422,
+    "formula_upload_status": 422,
+    "formula_flagged_rows": [
+      2,
+      3
+    ],
+    "valid_template_import_status": 201,
+    "xlsx_before_approval_status": 409,
+    "erp_before_approval_status": 409,
+    "xlsx_after_approval_status": 200,
+    "exported_total_eur": "60"
+  }
+}
