@@ -1,0 +1,71 @@
+{
+  "case": "Q18",
+  "priority": "P1",
+  "passed": true,
+  "environment": {
+    "timestamp_utc": "2026-12-16T05:55:22.357789+00:00",
+    "git": {
+      "commit": "8349c80",
+      "dirty": false
+    },
+    "database_dialect": "postgresql",
+    "odoo_deployment": "local Docker odoo:19 Community sandbox (non-production)",
+    "odoo_version": "19.0-20261215",
+    "odoo_database": "odoo_sandbox",
+    "api_protocol": "Odoo 19 External JSON-2 (/json/2/<model>/<method>)"
+  },
+  "verified_fields": {
+    "sale_order": [
+      "amount_untaxed",
+      "client_order_ref",
+      "origin",
+      "partner_id",
+      "state"
+    ],
+    "sale_order_line": [
+      "price_unit",
+      "product_id",
+      "product_uom_id",
+      "product_uom_qty"
+    ]
+  },
+  "actual": {
+    "first_status": 201,
+    "remote_id": "ODOO-2",
+    "odoo_order_name": "S00002",
+    "remote_state": "draft",
+    "partner_ref": "ERP-PARTNER-NORD",
+    "currency": "EUR",
+    "total_cents": 6000,
+    "lines": [
+      {
+        "sku": "CHC-06-020-A2",
+        "uom": "box",
+        "line_no": 1,
+        "pack_qty": 100,
+        "quantity": 3,
+        "odoo_uom_name": "Box of 100",
+        "line_total_cents": 3600,
+        "remote_product_id": "CHC-06-020-A2",
+        "unit_price_cents_box": 1200
+      },
+      {
+        "sku": "CHC-06-020-A2",
+        "uom": "box",
+        "line_no": 2,
+        "pack_qty": 100,
+        "quantity": 2,
+        "odoo_uom_name": "Box of 100",
+        "line_total_cents": 2400,
+        "remote_product_id": "CHC-06-020-A2",
+        "unit_price_cents_box": 1200
+      }
+    ],
+    "replay_status": 200,
+    "replay_remote_id": "ODOO-2",
+    "mismatch_status": 409,
+    "simulate_flag_rejected_status": 422,
+    "odoo_orders_found_for_key": 1
+  },
+  "caveat": "Standard Odoo 19 sale.order.client_order_ref does not enforce a server-side UNIQUE constraint without a custom module. Duplicate prevention relies on DevisMatch's local erp_exports unique constraints plus POST /erp-exports/{id}/reconcile."
+}
