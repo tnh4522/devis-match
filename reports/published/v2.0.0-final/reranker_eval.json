@@ -1,0 +1,187 @@
+{
+  "evaluated_at_utc": "2026-12-16T14:56:19.371069+00:00",
+  "bundle": "reranker_biencoder_v2",
+  "backbone": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "int8_size_mb": 112.762,
+  "splits": {
+    "dev_synth": {
+      "queries": 500,
+      "rapidfuzz": {
+        "model": "rapidfuzz",
+        "queries": 500,
+        "recall_at_1": 0.61,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.7633,
+        "ndcg_at_5": 0.8233,
+        "latency_ms_p95": 0.051
+      },
+      "biencoder_int8": {
+        "model": "biencoder_int8",
+        "queries": 500,
+        "recall_at_1": 0.998,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.999,
+        "ndcg_at_5": 0.9993,
+        "latency_ms_p95": 13.361
+      }
+    },
+    "test_synth_ood": {
+      "queries": 500,
+      "rapidfuzz": {
+        "model": "rapidfuzz",
+        "queries": 500,
+        "recall_at_1": 0.618,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.7723,
+        "ndcg_at_5": 0.8302,
+        "latency_ms_p95": 0.055
+      },
+      "biencoder_int8": {
+        "model": "biencoder_int8",
+        "queries": 500,
+        "recall_at_1": 0.952,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.972,
+        "ndcg_at_5": 0.9791,
+        "latency_ms_p95": 13.554
+      }
+    },
+    "gold_test_manual": {
+      "queries": 71,
+      "rapidfuzz": {
+        "model": "rapidfuzz",
+        "queries": 71,
+        "recall_at_1": 0.5352,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.7207,
+        "ndcg_at_5": 0.7916,
+        "latency_ms_p95": 0.044
+      },
+      "biencoder_int8": {
+        "model": "biencoder_int8",
+        "queries": 71,
+        "recall_at_1": 0.9577,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.9765,
+        "ndcg_at_5": 0.9826,
+        "latency_ms_p95": 10.188
+      }
+    }
+  },
+  "challenge_probes": [
+    {
+      "id": "CH-001",
+      "target_sku": "CHC-06-020-A2",
+      "rapidfuzz_top1": "CHC-06-020-A2",
+      "rapidfuzz_correct": true,
+      "biencoder_top1": "CHC-06-020-A2",
+      "biencoder_correct": true,
+      "rapidfuzz_ranking": [
+        {
+          "sku": "CHC-06-020-A2",
+          "score": 72.962
+        },
+        {
+          "sku": "FHC-06-020-A2",
+          "score": 63.571
+        },
+        {
+          "sku": "TH-06-020-A2",
+          "score": 55.769
+        }
+      ],
+      "biencoder_ranking": [
+        {
+          "sku": "CHC-06-020-A2",
+          "score": 0.9434
+        },
+        {
+          "sku": "TH-06-020-A2",
+          "score": 0.5764
+        },
+        {
+          "sku": "FHC-06-020-A2",
+          "score": 0.5625
+        }
+      ]
+    },
+    {
+      "id": "CH-002",
+      "target_sku": "CHC-06-020-A4",
+      "rapidfuzz_top1": "TH-06-020-A4",
+      "rapidfuzz_correct": false,
+      "biencoder_top1": "CHC-06-020-A4",
+      "biencoder_correct": true,
+      "rapidfuzz_ranking": [
+        {
+          "sku": "TH-06-020-A4",
+          "score": 48.101
+        },
+        {
+          "sku": "FHC-06-020-A4",
+          "score": 43.742
+        },
+        {
+          "sku": "CHC-06-020-A4",
+          "score": 42.917
+        }
+      ],
+      "biencoder_ranking": [
+        {
+          "sku": "CHC-06-020-A4",
+          "score": 0.9329
+        },
+        {
+          "sku": "TH-06-020-A4",
+          "score": 0.6482
+        },
+        {
+          "sku": "FHC-06-020-A4",
+          "score": 0.6212
+        }
+      ]
+    },
+    {
+      "id": "CH-003",
+      "target_sku": "TH-08-030-A2",
+      "rapidfuzz_top1": "TH-08-030-A2",
+      "rapidfuzz_correct": true,
+      "biencoder_top1": "TH-08-030-A2",
+      "biencoder_correct": true,
+      "rapidfuzz_ranking": [
+        {
+          "sku": "TH-08-030-A2",
+          "score": 47.619
+        },
+        {
+          "sku": "CHC-08-030-A2",
+          "score": 47.158
+        },
+        {
+          "sku": "FHC-08-030-A2",
+          "score": 47.062
+        }
+      ],
+      "biencoder_ranking": [
+        {
+          "sku": "TH-08-030-A2",
+          "score": 0.9344
+        },
+        {
+          "sku": "CHC-08-030-A2",
+          "score": 0.7246
+        },
+        {
+          "sku": "FHC-08-030-A2",
+          "score": 0.657
+        }
+      ]
+    }
+  ]
+}
