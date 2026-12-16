@@ -1,0 +1,53 @@
+{
+  "case": "Q06",
+  "passed": true,
+  "environment": {
+    "timestamp_utc": "2026-12-16T04:23:34.291791+00:00",
+    "git": {
+      "commit": "c3d456b",
+      "dirty": false
+    },
+    "base_url": "http://localhost:8000",
+    "config_name": "baseline_a",
+    "config_version": "2.0.0",
+    "catalog_version": "v1",
+    "predictions_file": "evaluation\\runs\\baseline-dev.jsonl",
+    "report_file": "evaluation\\reports\\baseline-dev-report.json"
+  },
+  "actual": {
+    "DM-007": {
+      "rfq_id": "DM-007",
+      "route": "NO_MATCH",
+      "reason_code": "NO_CATALOG_MATCH",
+      "sku": null,
+      "requested": 250,
+      "pack_qty": null,
+      "boxes": null,
+      "proposed": null,
+      "extra": null,
+      "price_cents_box": null,
+      "total_cents": null,
+      "candidate_skus": [],
+      "clarification_question_fr": null,
+      "error": null,
+      "latency_ms": 97.024
+    },
+    "DM-026": {
+      "rfq_id": "DM-026",
+      "route": "NO_MATCH",
+      "reason_code": "UNKNOWN_CLIENT_REF",
+      "sku": null,
+      "requested": 400,
+      "pack_qty": null,
+      "boxes": null,
+      "proposed": null,
+      "extra": null,
+      "price_cents_box": null,
+      "total_cents": null,
+      "candidate_skus": [],
+      "clarification_question_fr": null,
+      "error": null,
+      "latency_ms": 77.809
+    }
+  }
+}

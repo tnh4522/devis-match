@@ -1,0 +1,132 @@
+{
+  "case": "Q03",
+  "passed": true,
+  "environment": {
+    "timestamp_utc": "2026-12-16T04:23:34.291791+00:00",
+    "git": {
+      "commit": "c3d456b",
+      "dirty": false
+    },
+    "base_url": "http://localhost:8000",
+    "config_name": "baseline_a",
+    "config_version": "2.0.0",
+    "catalog_version": "v1",
+    "predictions_file": "evaluation\\runs\\baseline-dev.jsonl",
+    "report_file": "evaluation\\reports\\baseline-dev-report.json"
+  },
+  "actual": {
+    "DM-017": {
+      "rfq_id": "DM-017",
+      "route": "DRAFT",
+      "reason_code": "EXACT_BOX_MATCH",
+      "sku": "CHC-04-012-A4",
+      "requested": 200,
+      "pack_qty": 50,
+      "boxes": 4,
+      "proposed": 200,
+      "extra": 0,
+      "price_cents_box": 600,
+      "total_cents": 2400,
+      "candidate_skus": [
+        "CHC-04-012-A4"
+      ],
+      "clarification_question_fr": null,
+      "error": null,
+      "latency_ms": 135.227
+    },
+    "DM-018": {
+      "rfq_id": "DM-018",
+      "route": "DRAFT",
+      "reason_code": "EXACT_BOX_MATCH",
+      "sku": "TH-06-020-A2",
+      "requested": 200,
+      "pack_qty": 100,
+      "boxes": 2,
+      "proposed": 200,
+      "extra": 0,
+      "price_cents_box": 1150,
+      "total_cents": 2300,
+      "candidate_skus": [
+        "TH-06-020-A2"
+      ],
+      "clarification_question_fr": null,
+      "error": null,
+      "latency_ms": 136.482
+    },
+    "DM-031": {
+      "rfq_id": "DM-031",
+      "route": "DRAFT",
+      "reason_code": "EXACT_BOX_MATCH",
+      "sku": "CHC-06-020-A2",
+      "requested": 1000,
+      "pack_qty": 100,
+      "boxes": 10,
+      "proposed": 1000,
+      "extra": 0,
+      "price_cents_box": 1200,
+      "total_cents": 12000,
+      "candidate_skus": [
+        "CHC-06-020-A2"
+      ],
+      "clarification_question_fr": null,
+      "error": null,
+      "latency_ms": 80.323
+    },
+    "invalid_quantity_checks": [
+      {
+        "input": "0 vis réf. V-17.",
+        "create_status": 201,
+        "analyze_status": 422,
+        "body": {
+          "detail": "Invalid quantity detected in RFQ line(s).",
+          "errors": [
+            {
+              "line_no": 1,
+              "raw_value": 0,
+              "source_text": "0 vis",
+              "start": 0,
+              "end": 5,
+              "reason": "quantity_must_be_positive"
+            }
+          ]
+        }
+      },
+      {
+        "input": "-50 pièces réf. V-17.",
+        "create_status": 201,
+        "analyze_status": 422,
+        "body": {
+          "detail": "Invalid quantity detected in RFQ line(s).",
+          "errors": [
+            {
+              "line_no": 1,
+              "raw_value": -50,
+              "source_text": "-50 pièces",
+              "start": 0,
+              "end": 10,
+              "reason": "quantity_must_be_positive"
+            }
+          ]
+        }
+      },
+      {
+        "input": "B-04, quantité 0.",
+        "create_status": 201,
+        "analyze_status": 422,
+        "body": {
+          "detail": "Invalid quantity detected in RFQ line(s).",
+          "errors": [
+            {
+              "line_no": 1,
+              "raw_value": 0,
+              "source_text": "quantité 0",
+              "start": 6,
+              "end": 16,
+              "reason": "quantity_must_be_positive"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

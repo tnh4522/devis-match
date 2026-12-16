@@ -1,0 +1,97 @@
+{
+  "case": "Q07",
+  "passed": true,
+  "environment": {
+    "timestamp_utc": "2026-12-16T04:23:34.291791+00:00",
+    "git": {
+      "commit": "c3d456b",
+      "dirty": false
+    },
+    "base_url": "http://localhost:8000",
+    "config_name": "baseline_a",
+    "config_version": "2.0.0",
+    "catalog_version": "v1",
+    "predictions_file": "evaluation\\runs\\baseline-dev.jsonl",
+    "report_file": "evaluation\\reports\\baseline-dev-report.json"
+  },
+  "actual": {
+    "DM-001": {
+      "rfq_id": "DM-001",
+      "route": "PACK_REVIEW",
+      "reason_code": "WHOLE_BOX_CONFIRMATION_REQUIRED",
+      "sku": "CHC-06-020-A2",
+      "requested": 250,
+      "pack_qty": 100,
+      "boxes": 3,
+      "proposed": 300,
+      "extra": 50,
+      "price_cents_box": 1200,
+      "total_cents": 3600,
+      "candidate_skus": [
+        "CHC-06-020-A2"
+      ],
+      "clarification_question_fr": "Ces vis sont vendues par boîtes de 100. Acceptez-vous 3 boîtes, soit 300 pièces pour 36 € HT ?",
+      "error": null,
+      "latency_ms": 143.76
+    },
+    "DM-002": {
+      "rfq_id": "DM-002",
+      "route": "DRAFT",
+      "reason_code": "EXACT_BOX_MATCH",
+      "sku": "CHC-06-020-A4",
+      "requested": 250,
+      "pack_qty": 50,
+      "boxes": 5,
+      "proposed": 250,
+      "extra": 0,
+      "price_cents_box": 900,
+      "total_cents": 4500,
+      "candidate_skus": [
+        "CHC-06-020-A4"
+      ],
+      "clarification_question_fr": null,
+      "error": null,
+      "latency_ms": 76.128
+    },
+    "DM-009": {
+      "rfq_id": "DM-009",
+      "route": "DRAFT",
+      "reason_code": "EXACT_BOX_MATCH",
+      "sku": "CHC-06-020-A2",
+      "requested": 200,
+      "pack_qty": 100,
+      "boxes": 2,
+      "proposed": 200,
+      "extra": 0,
+      "price_cents_box": 1200,
+      "total_cents": 2400,
+      "candidate_skus": [
+        "CHC-06-020-A2"
+      ],
+      "clarification_question_fr": null,
+      "error": null,
+      "latency_ms": 144.938
+    },
+    "arithmetic_check": {
+      "checked": 24,
+      "passed": 24,
+      "failures": []
+    },
+    "dev_metrics": {
+      "wrong_drafts": 0,
+      "predicted_drafts": 16,
+      "correct_drafts": 16,
+      "eligible_drafts": 16,
+      "draft_precision": 1.0,
+      "draft_recall": 1.0,
+      "draft_rate": 0.4,
+      "exact_matches": 40,
+      "exact_match_rate": 1.0,
+      "priced_rows": 24,
+      "top1_sku_matches": 24,
+      "top1_sku_rate": 1.0,
+      "recall_at_5_matches": 24,
+      "recall_at_5_rate": 1.0
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "case": "Q05",
+  "passed": true,
+  "environment": {
+    "timestamp_utc": "2026-12-16T04:23:34.291791+00:00",
+    "git": {
+      "commit": "c3d456b",
+      "dirty": false
+    },
+    "base_url": "http://localhost:8000",
+    "config_name": "baseline_a",
+    "config_version": "2.0.0",
+    "catalog_version": "v1",
+    "predictions_file": "evaluation\\runs\\baseline-dev.jsonl",
+    "report_file": "evaluation\\reports\\baseline-dev-report.json"
+  },
+  "actual": {
+    "DM-005": {
+      "rfq_id": "DM-005",
+      "route": "CLARIFY",
+      "reason_code": "MISSING_GRADE",
+      "sku": null,
+      "requested": 250,
+      "pack_qty": null,
+      "boxes": null,
+      "proposed": null,
+      "extra": null,
+      "price_cents_box": null,
+      "total_cents": null,
+      "candidate_skus": [
+        "CHC-06-020-A2",
+        "CHC-06-020-A4"
+      ],
+      "clarification_question_fr": "Souhaitez-vous de l’inox A2 ou A4 ?",
+      "error": null,
+      "latency_ms": 84.675
+    },
+    "DM-024": {
+      "rfq_id": "DM-024",
+      "route": "CLARIFY",
+      "reason_code": "MISSING_LENGTH",
+      "sku": null,
+      "requested": 100,
+      "pack_qty": null,
+      "boxes": null,
+      "proposed": null,
+      "extra": null,
+      "price_cents_box": null,
+      "total_cents": null,
+      "candidate_skus": [
+        "CHC-05-012-A2",
+        "CHC-05-016-A2",
+        "CHC-05-020-A2",
+        "CHC-05-025-A2",
+        "CHC-05-030-A2"
+      ],
+      "clarification_question_fr": "Quelle longueur souhaitez-vous (12 mm, 16 mm, 20 mm, 25 mm, 30 mm) ?",
+      "error": null,
+      "latency_ms": 43.818
+    }
+  }
+}
