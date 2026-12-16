@@ -1,0 +1,230 @@
+{
+  "case": "Q02",
+  "environment": {
+    "timestamp_utc": "2026-12-16T04:03:42.767123+00:00",
+    "python_version": "3.14.5",
+    "database_dialect": "sqlite",
+    "database_target": "sqlite:///<temp_file>",
+    "postgresql_verified": false,
+    "erp_mode": "mock",
+    "ai_mode": "off",
+    "git": {
+      "commit": "270bc5f",
+      "dirty": true
+    },
+    "database_engine_version": "3.50.4"
+  },
+  "health_check": {
+    "status_code": 200,
+    "body": {
+      "status": "ok",
+      "database": "ok",
+      "erp_mode": "mock",
+      "ai_mode": "off"
+    }
+  },
+  "passed_on_tested_db": true,
+  "expected": {
+    "DM-001": {
+      "route": "PACK_REVIEW",
+      "sku": "CHC-06-020-A2",
+      "proposed": 300,
+      "total_cents": 3600
+    },
+    "DM-002": {
+      "route": "DRAFT",
+      "sku": "CHC-06-020-A4",
+      "proposed": 250,
+      "total_cents": 4500
+    }
+  },
+  "actual": {
+    "DM-001": {
+      "customer": "Atelier Nord",
+      "customer_id": "cust_atelier_nord",
+      "catalog_version": "v1",
+      "line_no": 1,
+      "route": "PACK_REVIEW",
+      "reason_code": "WHOLE_BOX_CONFIRMATION_REQUIRED",
+      "client_ref": "V-17",
+      "sku": "CHC-06-020-A2",
+      "requested": 250,
+      "pack_qty": 100,
+      "boxes": 3,
+      "proposed": 300,
+      "extra": 50,
+      "price_cents_box": 1200,
+      "total_cents": 3600,
+      "currency": "EUR",
+      "approval_required": true,
+      "can_export": false,
+      "conflicts": [],
+      "candidate_skus": []
+    },
+    "DM-002": {
+      "customer": "Atelier Sud",
+      "customer_id": "cust_atelier_sud",
+      "catalog_version": "v1",
+      "line_no": 1,
+      "route": "DRAFT",
+      "reason_code": "EXACT_BOX_MATCH",
+      "client_ref": "V-17",
+      "sku": "CHC-06-020-A4",
+      "requested": 250,
+      "pack_qty": 50,
+      "boxes": 5,
+      "proposed": 250,
+      "extra": 0,
+      "price_cents_box": 900,
+      "total_cents": 4500,
+      "currency": "EUR",
+      "approval_required": true,
+      "can_export": false,
+      "conflicts": [],
+      "candidate_skus": []
+    },
+    "DM-003": {
+      "customer": "Atelier Nord",
+      "customer_id": "cust_atelier_nord",
+      "catalog_version": "v1",
+      "line_no": 1,
+      "route": "CONFLICT",
+      "reason_code": "ALIAS_SPEC_CONFLICT",
+      "client_ref": "V-17",
+      "sku": null,
+      "requested": 250,
+      "pack_qty": null,
+      "boxes": null,
+      "proposed": null,
+      "extra": null,
+      "price_cents_box": null,
+      "total_cents": null,
+      "currency": "EUR",
+      "approval_required": true,
+      "can_export": false,
+      "conflicts": [
+        {
+          "field": "grade",
+          "requested": "A4",
+          "alias_value": "A2",
+          "alias_sku": "CHC-06-020-A2"
+        }
+      ],
+      "candidate_skus": []
+    },
+    "DM-004": {
+      "customer": "Atelier Sud",
+      "customer_id": "cust_atelier_sud",
+      "catalog_version": "v1",
+      "line_no": 1,
+      "route": "DRAFT",
+      "reason_code": "EXACT_BOX_MATCH",
+      "client_ref": "V-17",
+      "sku": "CHC-06-020-A4",
+      "requested": 250,
+      "pack_qty": 50,
+      "boxes": 5,
+      "proposed": 250,
+      "extra": 0,
+      "price_cents_box": 900,
+      "total_cents": 4500,
+      "currency": "EUR",
+      "approval_required": true,
+      "can_export": false,
+      "conflicts": [],
+      "candidate_skus": []
+    },
+    "DM-005": {
+      "customer": "Atelier Nord",
+      "customer_id": "cust_atelier_nord",
+      "catalog_version": "v1",
+      "line_no": 1,
+      "route": "CLARIFY",
+      "reason_code": "AMBIGUOUS_CANDIDATES",
+      "client_ref": null,
+      "sku": null,
+      "requested": 250,
+      "pack_qty": null,
+      "boxes": null,
+      "proposed": null,
+      "extra": null,
+      "price_cents_box": null,
+      "total_cents": null,
+      "currency": "EUR",
+      "approval_required": true,
+      "can_export": false,
+      "conflicts": [],
+      "candidate_skus": [
+        "CHC-06-020-A2",
+        "CHC-06-020-A4"
+      ]
+    },
+    "DM-007": {
+      "customer": "Atelier Nord",
+      "customer_id": "cust_atelier_nord",
+      "catalog_version": "v1",
+      "line_no": 1,
+      "route": "NO_MATCH",
+      "reason_code": "NO_CATALOG_MATCH",
+      "client_ref": null,
+      "sku": null,
+      "requested": 250,
+      "pack_qty": null,
+      "boxes": null,
+      "proposed": null,
+      "extra": null,
+      "price_cents_box": null,
+      "total_cents": null,
+      "currency": "EUR",
+      "approval_required": true,
+      "can_export": false,
+      "conflicts": [],
+      "candidate_skus": []
+    },
+    "DM-009": {
+      "customer": "Atelier Nord",
+      "customer_id": "cust_atelier_nord",
+      "catalog_version": "v1",
+      "line_no": 1,
+      "route": "DRAFT",
+      "reason_code": "EXACT_BOX_MATCH",
+      "client_ref": null,
+      "sku": "CHC-06-020-A2",
+      "requested": 200,
+      "pack_qty": 100,
+      "boxes": 2,
+      "proposed": 200,
+      "extra": 0,
+      "price_cents_box": 1200,
+      "total_cents": 2400,
+      "currency": "EUR",
+      "approval_required": true,
+      "can_export": false,
+      "conflicts": [],
+      "candidate_skus": []
+    }
+  },
+  "customer_switch_sequence": [
+    {
+      "customer_id": "cust_atelier_nord",
+      "client_ref": "V-17",
+      "sku": "CHC-06-020-A2",
+      "route": "PACK_REVIEW",
+      "total_cents": 3600
+    },
+    {
+      "customer_id": "cust_atelier_sud",
+      "client_ref": "V-17",
+      "sku": "CHC-06-020-A4",
+      "route": "DRAFT",
+      "total_cents": 4500
+    },
+    {
+      "customer_id": "cust_atelier_nord",
+      "client_ref": "v 17",
+      "sku": "CHC-06-020-A2",
+      "route": "PACK_REVIEW",
+      "total_cents": 3600
+    }
+  ]
+}

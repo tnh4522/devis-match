@@ -1,0 +1,98 @@
+{
+  "case": "Q01",
+  "environment": {
+    "timestamp_utc": "2026-12-16T04:03:42.767123+00:00",
+    "python_version": "3.14.5",
+    "database_dialect": "sqlite",
+    "database_target": "sqlite:///<temp_file>",
+    "postgresql_verified": false,
+    "erp_mode": "mock",
+    "ai_mode": "off",
+    "git": {
+      "commit": "270bc5f",
+      "dirty": true
+    },
+    "database_engine_version": "3.50.4"
+  },
+  "health_check": {
+    "status_code": 200,
+    "body": {
+      "status": "ok",
+      "database": "ok",
+      "erp_mode": "mock",
+      "ai_mode": "off"
+    }
+  },
+  "passed_on_tested_db": true,
+  "expected_counts": {
+    "catalog_versions": 1,
+    "customers": 2,
+    "products": 120,
+    "customer_aliases": 12
+  },
+  "run1": {
+    "status": "SUCCEEDED",
+    "source_hash": "22d8152834edb646cd01e6b79ed7968f6c07a03b57b5051ab38cdd2ca4ca5167",
+    "catalog_version_id": 1,
+    "version_code": "v1",
+    "customers_count": 2,
+    "products_count": 120,
+    "aliases_count": 12
+  },
+  "counts_after_run1": {
+    "catalog_versions": 1,
+    "customers": 2,
+    "products": 120,
+    "customer_aliases": 12
+  },
+  "run2": {
+    "status": "SKIPPED_NOOP",
+    "source_hash": "22d8152834edb646cd01e6b79ed7968f6c07a03b57b5051ab38cdd2ca4ca5167",
+    "catalog_version_id": 1,
+    "version_code": "v1",
+    "customers_count": 2,
+    "products_count": 120,
+    "aliases_count": 12
+  },
+  "counts_after_run2": {
+    "catalog_versions": 1,
+    "customers": 2,
+    "products": 120,
+    "customer_aliases": 12
+  },
+  "fault_injection": [
+    {
+      "case": "duplicate_sku",
+      "rejected": true,
+      "error": "catalog.csv row 122: duplicate sku 'CHC-06-020-A2'",
+      "counts_after": {
+        "catalog_versions": 1,
+        "customers": 2,
+        "products": 120,
+        "customer_aliases": 12
+      }
+    },
+    {
+      "case": "alias_missing_sku",
+      "rejected": true,
+      "error": "aliases.csv row 14: sku 'NONEXISTENT-SKU' does not exist in catalog.csv",
+      "counts_after": {
+        "catalog_versions": 1,
+        "customers": 2,
+        "products": 120,
+        "customer_aliases": 12
+      }
+    },
+    {
+      "case": "db_fk_rollback",
+      "rejected": true,
+      "error": "Database integrity error during catalog ingest: IntegrityError",
+      "counts_after": {
+        "catalog_versions": 1,
+        "customers": 2,
+        "products": 120,
+        "customer_aliases": 12
+      }
+    }
+  ]
+}
