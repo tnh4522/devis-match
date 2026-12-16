@@ -1,0 +1,40 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Local databases / scratch
+*.db
+*.sqlite
+*.sqlite3
+
+# Office lock/temp files
+~$*.xlsx
+~$*.docx
+.DS_Store
+Thumbs.db
+
+# Node / Frontend (Week 5)
+node_modules/
+frontend/dist/
+frontend/.vite/
+playwright-report/
+test-results/
+
+# Logs
+*.log
