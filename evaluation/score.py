@@ -43,7 +43,7 @@ class ExpectedRow:
     boxes: int | None
     proposed: int | None
     total_cents: int | None
-    reason_vi: str
+    reason: str
 
 
 def _opt_int(raw: str) -> int | None:
@@ -84,7 +84,7 @@ def load_expected(path: Path) -> dict[str, ExpectedRow]:
                 boxes=_opt_int(row["boxes"]),
                 proposed=_opt_int(row["proposed"]),
                 total_cents=_opt_cents(row["total_eur"]),
-                reason_vi=row["reason_vi"].strip(),
+                reason=(row.get("reason") or row.get("reason_vi") or "").strip(),
             )
     return rows
 
@@ -205,7 +205,7 @@ def score_predictions(
                     "error": p_err,
                     "reason_code": pred.get("reason_code"),
                     "mismatches": mismatches,
-                    "expected_reason_vi": exp.reason_vi,
+                    "expected_reason": exp.reason,
                 }
             )
 
@@ -309,7 +309,7 @@ def score_predictions(
 
 def _fmt_ratio(num: int, den: int) -> str:
     if den == 0:
-        return "chưa xác định"
+        return "undefined"
     return f"{num}/{den} ({100.0 * num / den:.1f}%)"
 
 
@@ -323,52 +323,52 @@ def render_markdown(
     m = result["metrics"]
     ar = result["arithmetic_check"]
     lines = [
-        f"# Báo cáo chấm điểm độc lập · `{split}`",
+        f"# Independent Evaluation Report · `{split}`",
         "",
-        f"- **Thời điểm chấm (UTC):** `{datetime.now(UTC).isoformat()}`",
-        f"- **Tệp dự đoán:** `{predictions_path.name}`",
+        f"- **Scored at (UTC):** `{datetime.now(UTC).isoformat()}`",
+        f"- **Predictions file:** `{predictions_path.name}`",
     ]
     if meta:
         lines += [
-            f"- **Cấu hình:** `{meta.get('config_name')}` (`{meta.get('config_version')}`)",
-            f"- **Phiên bản danh mục:** `{meta.get('catalog_version')}`",
+            f"- **Configuration:** `{meta.get('config_name')}` (`{meta.get('config_version')}`)",
+            f"- **Catalog version:** `{meta.get('catalog_version')}`",
             f"- **Git commit:** `{meta.get('git', {}).get('commit')}` "
             f"(dirty: `{meta.get('git', {}).get('dirty')}`)",
-            f"- **Chế độ gọi:** `{meta.get('transport_mode')}` · "
-            f"AI thật: `{meta.get('real_ai_calls')}`",
-            f"- **Độ trễ:** p50 = `{meta.get('latency_ms_p50')}` ms · "
+            f"- **Transport:** `{meta.get('transport_mode')}` · "
+            f"Real AI calls: `{meta.get('real_ai_calls')}`",
+            f"- **Latency:** p50 = `{meta.get('latency_ms_p50')}` ms · "
             f"p95 = `{meta.get('latency_ms_p95')}` ms",
         ]
     draft_recall_str = _fmt_ratio(m["correct_drafts"], m["eligible_drafts"])
     lines += [
         "",
-        "## Chỉ số tổng hợp",
+        "## Summary Metrics",
         "",
-        "| Chỉ số | Kết quả |",
+        "| Metric | Result |",
         "|---|---|",
-        f"| **Nháp sai (Wrong drafts)** | **`{m['wrong_drafts']}`** |",
-        f"| Độ chính xác của nháp | {_fmt_ratio(m['correct_drafts'], m['predicted_drafts'])} |",
-        f"| Khả năng xử lý dòng đủ điều kiện | {draft_recall_str} |",
-        f"| Tỷ lệ lập nháp | {_fmt_ratio(m['predicted_drafts'], result['total'])} |",
-        f"| Đúng cả dòng (5 trường) | {_fmt_ratio(m['exact_matches'], result['total'])} |",
-        f"| Đúng SKU Top-1 | {_fmt_ratio(m['top1_sku_matches'], m['priced_rows'])} |",
+        f"| **Wrong drafts** | **`{m['wrong_drafts']}`** |",
+        f"| Draft precision | {_fmt_ratio(m['correct_drafts'], m['predicted_drafts'])} |",
+        f"| Draft recall (eligible) | {draft_recall_str} |",
+        f"| Draft rate | {_fmt_ratio(m['predicted_drafts'], result['total'])} |",
+        f"| Exact row match (5 fields) | {_fmt_ratio(m['exact_matches'], result['total'])} |",
+        f"| Top-1 SKU accuracy | {_fmt_ratio(m['top1_sku_matches'], m['priced_rows'])} |",
         f"| Recall@5 | {_fmt_ratio(m['recall_at_5_matches'], m['priced_rows'])} |",
-        f"| Lỗi kỹ thuật / HTTP | `{result['technical_errors']}` |",
-        f"| Độ đúng số học (độc lập) | {_fmt_ratio(ar['passed'], ar['checked'])} |",
+        f"| Technical / HTTP errors | `{result['technical_errors']}` |",
+        f"| Standalone arithmetic | {_fmt_ratio(ar['passed'], ar['checked'])} |",
         "",
-        "## Phân bố quyết định (`route`)",
+        "## Route Distribution",
         "",
-        f"- Kỳ vọng: `{result['route_counts']['expected']}`",
-        f"- Dự đoán: `{result['route_counts']['predicted']}`",
+        f"- Expected: `{result['route_counts']['expected']}`",
+        f"- Predicted: `{result['route_counts']['predicted']}`",
         "",
-        f"## Danh sách ca sai ({len(result['errors'])})",
+        f"## Error List ({len(result['errors'])})",
         "",
     ]
     if not result["errors"]:
-        lines.append("Không có ca sai nào.")
+        lines.append("No errors.")
     else:
         lines += [
-            "| ID | Nháp sai? | `reason_code` | Sai lệch |",
+            "| ID | Wrong draft? | `reason_code` | Mismatches |",
             "|---|---|---|---|",
         ]
         for err in result["errors"]:

@@ -63,7 +63,7 @@
           "predicted": null
         }
       },
-      "expected_reason_vi": "Đủ toàn bộ từ chuẩn 'tête six pans creux cylindrique' đảo thứ tự; xác minh được CHC khi trích xuất xác thực."
+      "expected_reason": "Reordered canonical words 'tête six pans creux cylindrique'; verifiable CHC via grounded AI extraction."
     }
   ],
   "meta": {

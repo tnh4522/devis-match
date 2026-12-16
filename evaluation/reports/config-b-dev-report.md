@@ -1,32 +1,32 @@
-# Báo cáo chấm điểm độc lập · `dev`
+# Independent Evaluation Report · `dev`
 
-- **Thời điểm chấm (UTC):** `2026-12-16T04:47:32.045111+00:00`
-- **Tệp dự đoán:** `config-b-dev.jsonl`
-- **Cấu hình:** `config_b` (`3.0.0`)
-- **Phiên bản danh mục:** `v1`
+- **Scored at (UTC):** `2026-12-16T04:57:15.572265+00:00`
+- **Predictions file:** `config-b-dev.jsonl`
+- **Configuration:** `config_b` (`3.0.0`)
+- **Catalog version:** `v1`
 - **Git commit:** `0e36e9f` (dirty: `True`)
-- **Chế độ gọi:** `asgi_inprocess` · AI thật: `0`
-- **Độ trễ:** p50 = `50.823` ms · p95 = `80.006` ms
+- **Transport:** `asgi_inprocess` · Real AI calls: `0`
+- **Latency:** p50 = `50.823` ms · p95 = `80.006` ms
 
-## Chỉ số tổng hợp
+## Summary Metrics
 
-| Chỉ số | Kết quả |
+| Metric | Result |
 |---|---|
-| **Nháp sai (Wrong drafts)** | **`0`** |
-| Độ chính xác của nháp | 16/16 (100.0%) |
-| Khả năng xử lý dòng đủ điều kiện | 16/16 (100.0%) |
-| Tỷ lệ lập nháp | 16/40 (40.0%) |
-| Đúng cả dòng (5 trường) | 40/40 (100.0%) |
-| Đúng SKU Top-1 | 24/24 (100.0%) |
+| **Wrong drafts** | **`0`** |
+| Draft precision | 16/16 (100.0%) |
+| Draft recall (eligible) | 16/16 (100.0%) |
+| Draft rate | 16/40 (40.0%) |
+| Exact row match (5 fields) | 40/40 (100.0%) |
+| Top-1 SKU accuracy | 24/24 (100.0%) |
 | Recall@5 | 24/24 (100.0%) |
-| Lỗi kỹ thuật / HTTP | `0` |
-| Độ đúng số học (độc lập) | 24/24 (100.0%) |
+| Technical / HTTP errors | `0` |
+| Standalone arithmetic | 24/24 (100.0%) |
 
-## Phân bố quyết định (`route`)
+## Route Distribution
 
-- Kỳ vọng: `{'CLARIFY': 6, 'CONFLICT': 5, 'DRAFT': 16, 'NO_MATCH': 5, 'PACK_REVIEW': 8}`
-- Dự đoán: `{'CLARIFY': 6, 'CONFLICT': 5, 'DRAFT': 16, 'NO_MATCH': 5, 'PACK_REVIEW': 8}`
+- Expected: `{'CLARIFY': 6, 'CONFLICT': 5, 'DRAFT': 16, 'NO_MATCH': 5, 'PACK_REVIEW': 8}`
+- Predicted: `{'CLARIFY': 6, 'CONFLICT': 5, 'DRAFT': 16, 'NO_MATCH': 5, 'PACK_REVIEW': 8}`
 
-## Danh sách ca sai (0)
+## Error List (0)
 
-Không có ca sai nào.
+No errors.

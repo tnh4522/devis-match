@@ -1,103 +1,103 @@
-# Hợp đồng dữ liệu (Data Contract)
+# Data Contract
 
-Tài liệu này mô tả nguồn dữ liệu, ranh giới cách ly đáp án, định dạng tệp CSV đã tách và lược đồ cơ sở dữ liệu PostgreSQL của DevisMatch (Tuần 1: các bảng nền tảng danh mục).
+This document specifies data sources, ground-truth isolation boundaries, split CSV formats, and the PostgreSQL schema for DevisMatch.
 
-## 1. Ranh giới cách ly dữ liệu
+## 1. Data Isolation Boundary
 
 ```text
-data-prep/DevisMatch-Data-Kit.xlsx   (chỉ script chuẩn bị dữ liệu đọc, không mount vào API)
-        │
-        ▼  scripts/prepare_data.py
-├── data/catalog/                    (MOUNT :ro vào API / bộ nạp)
-│   ├── customers.csv                (2 khách hàng, ID ổn định)
-│   ├── catalog.csv                  (120 SKU, đơn giá 2 chữ số thập phân EUR)
-│   ├── aliases.csv                  (12 ánh xạ mã riêng theo khách)
-│   └── manifest.json                (SHA-256 & số dòng của riêng 3 tệp trên)
-├── data/rfq/                        (chỉ bộ chạy thí nghiệm đọc)
-│   ├── rfq_dev.csv                  (40 dòng DM-001..DM-040)
-│   └── rfq_test.csv                 (20 dòng DM-041..DM-060 — khóa cho tới S32)
-└── evaluation/ground_truth/         (CHỈ bộ chấm độc lập đọc, không mount vào API)
-    ├── expected_dev.csv             (40 dòng đáp án dev)
-    └── expected_test.csv            (20 dòng đáp án test — blind holdout)
+data-prep/DevisMatch-Data-Kit.xlsx   (prep script only; never mounted into API)
+        |
+        v  scripts/prepare_data.py
+├── data/catalog/                    (MOUNT :ro into API / ingester)
+│   ├── customers.csv                (2 customers, stable IDs)
+│   ├── catalog.csv                  (120 SKUs, exact 2-decimal EUR box prices)
+│   ├── aliases.csv                  (12 customer-specific alias mappings)
+│   └── manifest.json                (SHA-256 & row counts for the 3 catalog CSVs only)
+├── data/rfq/                        (evaluation runner only)
+│   ├── rfq_dev.csv                  (40 rows DM-001..DM-040)
+│   └── rfq_test.csv                 (20 rows DM-041..DM-060 — sealed until S32)
+└── evaluation/ground_truth/         (independent scorer only; never mounted into API)
+    ├── expected_dev.csv             (40 dev reference answers)
+    └── expected_test.csv            (20 test reference answers — blind holdout)
 ```
 
-- `backend/app/` **không bao giờ** đọc `DevisMatch-Data-Kit.xlsx`, `evaluation/ground_truth/`, hay `Expected`.
-- `docker-compose.yml` chỉ mount `./data/catalog:/data/catalog:ro`.
-- `backend/tests/test_isolation.py` kiểm tra tĩnh rằng mã nguồn runtime không tham chiếu `Expected` hay workbook gốc.
+- `backend/app/` **never** reads `DevisMatch-Data-Kit.xlsx`, `evaluation/ground_truth/`, or `Expected`.
+- `docker-compose.yml` mounts only `./data/catalog:/data/catalog:ro`.
+- `backend/tests/test_isolation.py` statically verifies runtime code and `evaluation/run_eval.py` against leakage tokens.
 
-## 2. Định dạng các tệp CSV đầu vào cho bộ nạp (`data/catalog/`)
+## 2. Catalog CSV Contracts (`data/catalog/`)
 
-Mọi tệp dùng mã hóa `UTF-8` (không BOM), kết thúc dòng `LF`, dấu phân cách `,`.
+All CSV files are `UTF-8` (no BOM), `LF` line endings, comma-delimited.
 
 ### `customers.csv`
-| Cột | Kiểu | Bắt buộc | Quy tắc |
+| Column | Type | Required | Rule |
 |---|---|---|---|
-| `customer_id` | string | Có | Khóa ổn định dạng `cust_<slug>`, duy nhất, không dùng tên hiển thị làm khóa ngoại. |
-| `display_name` | string | Có | Tên hiển thị duy nhất (VD: `Atelier Nord`). |
+| `customer_id` | string | Yes | Stable slug key `cust_<slug>`, unique. |
+| `display_name` | string | Yes | Unique display name (e.g. `Atelier Nord`). |
 
 ### `catalog.csv`
-| Cột | Kiểu | Bắt buộc | Quy tắc |
+| Column | Type | Required | Rule |
 |---|---|---|---|
-| `sku` | string | Có | Duy nhất trong phiên bản danh mục. |
-| `name_fr` | string | Có | Không rỗng. |
-| `head` | enum | Có | Một trong `CHC`, `TH`, `FHC`. |
-| `thread_mm` | int | Có | `> 0`. |
-| `length_mm` | int | Có | `> 0`. |
-| `grade` | enum | Có | Một trong `A2`, `A4`. |
-| `pack_qty` | int | Có | `> 0` (số chiếc/hộp nguyên). |
-| `price_eur_box` | decimal string | Có | `> 0`, biểu diễn được chính xác đến **1 cent** (tối đa 2 chữ số thập phân, VD `8.80`, `12.00`). Giá trị như `12.345`, `0`, `-5` hoặc rỗng làm hỏng cả lô. |
+| `sku` | string | Yes | Unique per catalog version. |
+| `name_fr` | string | Yes | Non-empty French product designation. |
+| `head` | enum | Yes | One of `CHC`, `TH`, `FHC`. |
+| `thread_mm` | int | Yes | `> 0`. |
+| `length_mm` | int | Yes | `> 0`. |
+| `grade` | enum | Yes | One of `A2`, `A4`. |
+| `pack_qty` | int | Yes | `> 0` (pieces per whole box). |
+| `price_eur_box` | decimal string | Yes | `> 0`, representable in **exact cents** (max 2 decimal places, e.g. `8.80`, `12.00`). Blank, zero, negative, or sub-cent values (`12.345`) abort the entire batch. |
 
-- Ràng buộc cấu hình duy nhất: không được tồn tại hai SKU có cùng `(head, thread_mm, length_mm, grade)` trong cùng một phiên bản danh mục.
-- Xử lý sai số Excel XML: trong `DevisMatch-Data-Kit.xlsx`, 13 ô số thực mang đuôi IEEE-754 (VD `8.800000000000001`). `scripts/prepare_data.py` dùng `Decimal(str(float_value))` (biểu diễn thập phân ngắn nhất) rồi kiểm tra chia hết cho `0.01`, nên làm sạch nhiễu nhị phân mà vẫn từ chối các giá trị thực sự lẻ dưới 1 cent như `12.345`.
+- Uniqueness per version: no two SKUs may share `(head, thread_mm, length_mm, grade)`.
+- Excel XML IEEE-754 note: 13 numeric cells in `DevisMatch-Data-Kit.xlsx` contain IEEE-754 tails (e.g. `8.800000000000001`). `scripts/prepare_data.py` uses `Decimal(str(float_value))` and checks exact divisibility by `0.01`, eliminating binary float noise while still rejecting genuine sub-cent values like `12.345`.
 
 ### `aliases.csv`
-| Cột | Kiểu | Bắt buộc | Quy tắc |
+| Column | Type | Required | Rule |
 |---|---|---|---|
-| `customer_id` | string | Có | Phải tồn tại trong `customers.csv` (hoặc bảng `customers`). |
-| `customer` | string | Có | Phải khớp `display_name` tương ứng của `customer_id`. |
-| `client_ref` | string | Có | Lưu nguyên văn vào `raw_ref`. |
-| `sku` | string | Có | Phải tồn tại trong `catalog.csv` của **cùng phiên bản**. |
+| `customer_id` | string | Yes | Must exist in `customers.csv`. |
+| `customer` | string | Yes | Must match `display_name` for `customer_id`. |
+| `client_ref` | string | Yes | Stored verbatim in `raw_ref`. |
+| `sku` | string | Yes | Must exist in `catalog.csv` of the **same version**. |
 
-- Chuẩn hóa `normalized_ref`: chuẩn hóa Unicode `NFKC` + bỏ dấu, cắt khoảng trắng, chuyển chữ hoa, loại bỏ khoảng trắng và các dấu gạch (`-`, `–`, `—`, `−`, `_`). Ví dụ: `V-17`, `v 17`, `V17` → `V17`.
-- Duy nhất theo `(catalog_version_id, customer_id, normalized_ref)`. Hai khách **khác nhau** được phép dùng cùng `normalized_ref` trỏ tới hai SKU khác nhau.
+- `normalized_ref` normalization: Unicode `NFKC` + `NFKD` accent stripping, trim, uppercase, strip spaces, underscores, and dash variants (`-`, `–`, `—`, `−`, `_`). Example: `V-17`, `v 17`, `V17` -> `V17`.
+- Unique per `(catalog_version_id, customer_id, normalized_ref)`. Different customers may reuse the same reference pointing to different SKUs.
 
-## 3. Tính `source_hash` và tính lũy đẳng (Idempotency)
+## 3. `source_hash` and Idempotency
 
-Bộ nạp (`python -m app.catalog.ingest`) tính `source_hash` = SHA-256 trên nội dung chuẩn hóa (`customers.csv`, `catalog.csv`, `aliases.csv` theo thứ tự khóa) của lô nạp:
-- Nếu `source_hash` trùng với phiên bản đang `is_active = true`: trả `SKIPPED_NOOP`, **không** tăng số bản ghi trong `catalog_versions`, `customers`, `products`, `customer_aliases`.
-- Nếu `source_hash` trùng với một phiên bản cũ đang không kích hoạt: chuyển `is_active` về phiên bản đó trong một giao dịch, trả `REACTIVATED`, không nhân bản dữ liệu.
-- Nếu `source_hash` mới: trong **một giao dịch duy nhất**, upsert khách hàng mới, tạo `catalog_versions` (`is_active = false`), chèn toàn bộ `products`, chèn toàn bộ `customer_aliases`, sau đó deactivate bản cũ và kích hoạt bản mới (`is_active = true`).
-- Nếu bất kỳ bước nào lỗi (thiếu cột, sai kiểu, giá lẻ dưới 1 cent, trùng SKU, trùng cấu hình, trùng `(customer, normalized_ref)`, SKU không tồn tại, vi phạm ràng buộc DB): **rollback toàn bộ giao dịch**, giữ nguyên 100% dữ liệu cũ và phiên bản active cũ.
-- Bảng `catalog_import_runs` là nhật ký kiểm toán chỉ thêm (append-only), ghi lại mọi lần nạp (`SUCCEEDED`, `SKIPPED_NOOP`, `REACTIVATED`, `FAILED`) trong giao dịch riêng sau khi lô chính kết thúc hoặc rollback.
+`python -m app.catalog.ingest` hashes canonical JSON of the sorted catalog rows (order- and line-ending-independent):
+- Matching the currently active `source_hash` -> `SKIPPED_NOOP` (zero rows added to `catalog_versions`, `customers`, `products`, `customer_aliases`).
+- Matching an older inactive `source_hash` -> atomically reactivates that version (`REACTIVATED`) without duplicating rows.
+- New `source_hash` -> inserts new customers, an inactive `catalog_versions` row, all `products`, and all `customer_aliases`, then swaps `is_active` inside a **single atomic transaction**.
+- Any validation or DB constraint failure rolls back the entire transaction and records a `FAILED` row in the append-only `catalog_import_runs` audit table in a separate transaction.
 
-## 4. Lược đồ cơ sở dữ liệu (Migration `0001_initial_catalog_schema`)
+## 4. Database Schema (Alembic Migrations)
 
-### Đã triển khai trong Tuần 1
-| Bảng | Khóa chính | Ràng buộc chính |
-|---|---|---|
-| `catalog_versions` | `id` (int) | `UNIQUE(version_code)`, `UNIQUE(source_hash)`, partial unique index đảm bảo tối đa 1 dòng `is_active = true`. |
-| `catalog_import_runs` | `id` (int) | `CHECK(status IN ('SUCCEEDED','SKIPPED_NOOP','REACTIVATED','FAILED'))`, FK `catalog_version_id` (nullable). |
-| `customers` | `id` (string) | `UNIQUE(display_name)`. |
-| `products` | `id` (int) | `UNIQUE(catalog_version_id, sku)`, `UNIQUE(catalog_version_id, head, thread_mm, length_mm, grade)`, `CHECK` miền giá trị `head`, `grade`, `currency='EUR'`, số dương cho `thread_mm`, `length_mm`, `pack_qty`, `price_cents_box`. |
-| `customer_aliases` | `id` (int) | `UNIQUE(catalog_version_id, customer_id, normalized_ref)`, FK ghép `(catalog_version_id, sku) -> products(catalog_version_id, sku)`, FK `customer_id -> customers(id)`. |
+### Migration `0001_initial_catalog_schema` (Week 1)
+- `catalog_versions`: `UNIQUE(version_code)`, `UNIQUE(source_hash)`, partial unique index enforcing at most one row with `is_active = true`.
+- `catalog_import_runs`: append-only audit log (`SUCCEEDED`, `SKIPPED_NOOP`, `REACTIVATED`, `FAILED`).
+- `customers`: `id` PK, `UNIQUE(display_name)`.
+- `products`: `UNIQUE(catalog_version_id, sku)`, `UNIQUE(catalog_version_id, head, thread_mm, length_mm, grade)`, `CHECK` constraints for enums, positive integers, and `currency = 'EUR'`.
+- `customer_aliases`: `UNIQUE(catalog_version_id, customer_id, normalized_ref)`, composite FK `(catalog_version_id, sku) -> products(catalog_version_id, sku)`.
 
-### Đã bổ sung trong Tuần 2 (`0002_rfq_and_match_tables`)
-| Bảng | Khóa chính | Ràng buộc chính |
-|---|---|---|
-| `rfqs` | `id` (int) | FK `customer_id`, FK `catalog_version_id`, `CHECK(source IN ('text','xlsx','api'))`, `CHECK(version >= 1)`. |
-| `rfq_lines` | `id` (int) | FK `rfq_id` (`CASCADE`), `UNIQUE(rfq_id, line_no)`, `CHECK(line_no >= 1)`. |
-| `match_runs` | `id` (int) | FK `rfq_id` (`CASCADE`), FK `catalog_version_id`, `config_name`, `config_version`, `is_initial` (lưu riêng lần chạy đầu). |
-| `line_decisions` | `id` (int) | FK `match_run_id` (`CASCADE`), FK `rfq_line_id` (`CASCADE`), `UNIQUE(match_run_id, rfq_line_id)`, `CHECK(route IN (...))`, lưu `evidence_json`, `candidates_json`, `conflicts_json`, `missing_fields_json` (`JSONB` trên PostgreSQL). |
+### Migration `0002_rfq_and_match_tables` (Week 2)
+- `rfqs`: FK `customer_id`, FK `catalog_version_id`, `source` (`text`/`xlsx`/`api`), `raw_text`, `notes`, `version >= 1`.
+- `rfq_lines`: `UNIQUE(rfq_id, line_no)`, `request_fr` (verbatim).
+- `match_runs`: `config_name`, `config_version`, `is_initial` (preserves first pre-review run).
+- `line_decisions`: `UNIQUE(match_run_id, rfq_line_id)`, `route`, `reason_code`, pricing/quantity columns, and `JSONB` (PostgreSQL) / `JSON` (SQLite) evidence, candidates, conflicts, and missing fields.
 
-### Đã bổ sung trong Tuần 3 (`0003_ai_telemetry_and_ranking`)
-- **`match_runs`:** thêm `ai_mode`, `model_name`, `prompt_version`, `ai_calls_count`, `ai_real_calls_count`, `ai_errors_count`, `ai_input_tokens`, `ai_output_tokens`, `ai_total_tokens`, `ai_estimated_cost_usd`.
-- **`line_decisions`:** thêm `rejected_candidates_json`, `ai_suggestions_json`, `ai_trace_json` (`JSONB` trên PostgreSQL).
+### Migration `0003_ai_telemetry_and_ranking` (Week 3)
+- `match_runs`: adds `ai_mode`, `model_name`, `prompt_version`, `ai_calls_count`, `ai_real_calls_count`, `ai_errors_count`, `ai_input_tokens`, `ai_output_tokens`, `ai_total_tokens`, `ai_estimated_cost_usd`.
+- `line_decisions`: adds `rejected_candidates_json`, `ai_suggestions_json`, `ai_trace_json`.
 
-### Dự kiến bổ sung ở các tuần sau (theo mục 4.3 kế hoạch)
-- **Tuần 4:** `review_events`, `quotes`, `quote_lines`.
-- **Tuần 5:** `erp_exports`.
+### Migration `0004_reviews_consents_and_quotes` (Week 4)
+- `rfq_lines`: adds `version >= 1`, `overrides_json`, and `effective_decision_id` FK -> `line_decisions.id`.
+- `quotes`: immutable quote snapshots (`UNIQUE(rfq_id, version)`, `quote_number`, `rfq_version`, snapshotted customer/catalog version, `status` in `PENDING_APPROVAL`/`APPROVED`/`SUPERSEDED`/`REJECTED`, totals in integer cents, `created_by`, `approved_by`, `approved_at`, internal `notes`).
+- `quote_lines`: `UNIQUE(quote_id, line_no)`, `rfq_line_id`, `source_decision_id`, snapshotted `sku`, `name_fr`, `client_ref`, `requested_qty`, `pack_qty`, `boxes`, `delivered_qty`, `price_cents_box`, `total_cents`, `pack_consent_event_id`. Never merges source lines with the same SKU.
+- `review_events`: strictly append-only audit log for line reviews, manual SKU overrides, pack consents (`ACCEPTED`/`REJECTED`/`INVALIDATED`), and quote lifecycle transitions (`QUOTE_CREATED`, `QUOTE_APPROVED`, `QUOTE_SUPERSEDED`).
 
-## 5. Khác biệt PostgreSQL vs SQLite trong kiểm thử cục bộ
+### Planned (Week 5)
+- `erp_exports`: target, quote version, idempotency key, payload hash, status, remote record ID, error.
 
-- **Môi trường chính (Docker Compose & CI):** PostgreSQL 16 (`psycopg` v3).
-- **Kiểm thử cục bộ khi không bật Docker:** SQLite tự động bật `PRAGMA foreign_keys=ON` trên mọi kết nối để thực thi cả khóa ngoại ghép, `UNIQUE`, `CHECK` và partial unique index (`sqlite_where`). Mọi bằng chứng nghiệm thu môi trường sạch đều phải ghi rõ loại DB đã chạy.
+## 5. PostgreSQL vs SQLite Testing Note
+
+- **Primary target (Docker Compose & CI):** PostgreSQL 16 (`psycopg` v3).
+- **Local fallback:** SQLite automatically enables `PRAGMA foreign_keys=ON` on every connection so composite FKs, `UNIQUE`, `CHECK`, and partial unique indexes are enforced identically. Acceptance evidence always records the exact database dialect and engine version.

@@ -1,106 +1,110 @@
-# Hợp đồng API (Tuần 2 · Bản A)
+# API Contract (Weeks 1–4)
 
-Tất cả endpoint trả `application/json`, mã hóa `UTF-8`. Toàn bộ số tiền tính bằng **số cent nguyên EUR trước thuế (HT)**. Không yêu cầu khóa API ngoài (`ERP_MODE=mock`, `AI_MODE=off`).
+All JSON endpoints return `application/json` encoded as `UTF-8`. Monetary values are exact **integer cents in EUR excluding tax (HT)**. External integrations default to offline/mocked (`DEFAULT_MATCH_CONFIG=config_b`, `AI_MODE=off`, `ERP_MODE=mock`).
 
-## 1. Hệ thống & danh mục
+## Demo Role Headers
+
+Mutating review, consent, quote creation, approval, and export endpoints read demo identity headers enforced strictly on the backend:
+
+- `X-Actor-Id`: actor identifier (e.g. `alice.sales`, `bob.approver`). Defaults to `sales.demo` on sales-only endpoints if omitted; required on approval.
+- `X-Actor-Role`: `sales` or `approver`. Defaults to `sales` on sales-only endpoints; **never** defaults to `approver`.
+- Approval (`POST /quotes/{quote_id}/approve`) requires `X-Actor-Role: approver` **and** `X-Actor-Id != quote.created_by` (separation of duties; HTTP `403 Forbidden` otherwise).
+
+---
+
+## 1. System & Catalog
 
 ### `GET /health`
 - `200 OK`: `{"status": "ok", "database": "ok", "erp_mode": "mock", "ai_mode": "off"}`
-- `503 Service Unavailable`: `{"status": "degraded", "database": "error", ...}` (không lộ chuỗi kết nối).
+- `503 Service Unavailable`: `{"status": "degraded", "database": "error", ...}` (never leaks credentials).
 
 ### `GET /customers`
-- `200 OK`:
-```json
-[
-  {"id": "cust_atelier_nord", "display_name": "Atelier Nord"},
-  {"id": "cust_atelier_sud", "display_name": "Atelier Sud"}
-]
-```
+- `200 OK`: list of `{"id": "cust_atelier_nord", "display_name": "Atelier Nord"}`.
 
-## 2. Tiếp nhận và phân tích RFQ
+---
+
+## 2. RFQ Intake & Analysis
 
 ### `POST /rfqs`
-Tạo phiếu RFQ mới gắn với **đúng một khách hàng** và phiên bản danh mục đang `is_active = true`.
+Create an RFQ scoped to a **single customer** and the currently active catalog version.
 
-- **Body:** Truyền **đúng một** trong hai trường `raw_text` (tách theo xuống dòng, bỏ dòng trống, không tự bỏ câu khó) hoặc `lines` (mảng chuỗi). Tối đa **50 dòng**.
-```json
-{
-  "customer_id": "cust_atelier_nord",
-  "raw_text": "Bonjour, merci de chiffrer 250 vis réf. V-17.",
-  "source": "text",
-  "notes": null
-}
-```
-- **Phản hồi:**
-  - `201 Created`: `RfqDetailResponse` (`latest_run: null`, `can_export: false`).
-  - `404 Not Found`: `customer_id` không tồn tại.
-  - `422 Unprocessable Content`: thiếu/trùng cả `raw_text` và `lines`, dòng rỗng, hoặc vượt 50 dòng.
-  - `503 Service Unavailable`: chưa có phiên bản danh mục nào được kích hoạt.
+- **Body:** Supply **exactly one** of `raw_text` (split on newlines, skipping blank lines, never dropping difficult lines) or `lines` (array of non-empty strings). Max **50 lines**. Optional `source` (`text` | `xlsx` | `api`) and internal `notes`.
+- **Responses:** `201 Created` (`RfqDetailResponse`), `404` (unknown customer), `422` (invalid/empty/>50 lines), `503` (no active catalog).
 
 ### `POST /rfqs/{rfq_id}/analyze`
-Chạy bộ ghép mã cho toàn bộ dòng của RFQ, lưu `match_runs` (`is_initial = true` cho lần chạy đầu tiên) và `line_decisions`.
+Run matching across all lines of the RFQ, persisting a `match_runs` row (`is_initial = true` on the first run) and `line_decisions`, and updating each line's `effective_decision_id`.
 
-- **Tùy chọn cấu hình (body hoặc query param `config_name`):**
-  - Mặc định theo `DEFAULT_MATCH_CONFIG` (`config_b` sau S17).
-  - Giá trị hợp lệ: `baseline_a` (quy tắc thuần), `config_b` (`baseline_a` + RapidFuzz xếp tối đa 5 ứng viên hợp lệ), `config_c` (`config_b` + Gemini có gating & xác minh nguồn khi máy chủ bật `AI_MODE=gemini` hoặc `mock`).
-  - Ví dụ body: `{"config_name": "config_b"}`.
-- **Trường bổ sung trong `MatchRunResponse` (từ Tuần 3):** `ai_mode`, `model_name`, `prompt_version`, `ai_calls_count`, `ai_real_calls_count`, `ai_errors_count`, `ai_input_tokens`, `ai_output_tokens`, `ai_total_tokens`, `ai_estimated_cost_usd`.
-- **Trường bổ sung trong từng `decisions[]` (từ Tuần 3):** `candidates[].score`, `candidates[].score_source` (`rule_filter` | `rapidfuzz`), `rejected_candidates[]` (tối đa 3 SKU gần nhất bị loại kèm thuộc tính gây loại), `ai_suggestions[]` (gợi ý AI chưa xác minh chỉ để người duyệt xem), `ai_trace`, `error_code`, `error_message`.
-
-- **Phản hồi:**
-  - `200 OK`: `MatchRunResponse` gồm `decisions[]` theo thứ tự `line_no`, `blocked_lines_count`, và `can_export: false` (chỉ mở sau khi phê duyệt ở Tuần 4).
-  - `404 Not Found`: không tìm thấy `rfq_id`.
-  - `422 Unprocessable Content`: phát hiện số lượng `0` hoặc số âm (không gán thành `NO_MATCH`):
-    ```json
-    {
-      "detail": "Invalid quantity detected in RFQ line(s).",
-      "errors": [
-        {
-          "line_no": 1,
-          "raw_value": 0,
-          "source_text": "0 vis",
-          "start": 0,
-          "end": 5,
-          "reason": "quantity_must_be_positive"
-        }
-      ]
-    }
-    ```
-
-#### Ví dụ một phần tử `decisions[0]` (DM-001 · Atelier Nord)
-```json
-{
-  "id": 1,
-  "rfq_line_id": 1,
-  "line_no": 1,
-  "request_fr": "Bonjour, merci de chiffrer 250 vis réf. V-17.",
-  "customer": "Atelier Nord",
-  "customer_id": "cust_atelier_nord",
-  "catalog_version": "v1",
-  "route": "PACK_REVIEW",
-  "reason_code": "WHOLE_BOX_CONFIRMATION_REQUIRED",
-  "client_ref": "V-17",
-  "sku": "CHC-06-020-A2",
-  "requested": 250,
-  "pack_qty": 100,
-  "boxes": 3,
-  "proposed": 300,
-  "extra": 50,
-  "price_cents_box": 1200,
-  "total_cents": 3600,
-  "currency": "EUR",
-  "approval_required": true,
-  "can_export": false,
-  "clarification_question_fr": "Ces vis sont vendues par boîtes de 100. Acceptez-vous 3 boîtes, soit 300 pièces pour 36 € HT ?",
-  "evidence": [
-    {"field": "client_ref", "value": "V-17", "source_text": "V-17", "start": 40, "end": 44, "method": "regex"},
-    {"field": "requested", "value": 250, "source_text": "250 vis", "start": 27, "end": 34, "method": "regex"}
-  ],
-  "candidates": [{"sku": "CHC-06-020-A2", "...": "..."}],
-  "conflicts": [],
-  "missing_fields": []
-}
-```
+- **Optional body / query:** `{"config_name": "baseline_a" | "config_b" | "config_c", "refresh_catalog": false}`.
+  - Defaults to `DEFAULT_MATCH_CONFIG` (`config_b`).
+  - When `refresh_catalog: true`, updates the RFQ to the currently active catalog version (and invalidates any stale pack consents whose price/pack changed).
+- **Responses:** `200 OK` (`MatchRunResponse`), `404`, `422` (zero or negative quantity detected, with `errors[]` containing `line_no`, `raw_value`, `source_text`, `start`, `end`, `reason`).
 
 ### `GET /rfqs/{rfq_id}`
-Trả lại thông tin RFQ, danh sách `lines` gốc và `latest_run` gần nhất (nếu đã phân tích).
+Returns the RFQ header, `version`, `lines` (each with verbatim `request_fr`, `version`, `overrides`, `consent_status`, `consented_qty`, `effective_decision`), `latest_run`, `ready_for_quote`, `can_export`, and `quotes` summary list.
+
+### `GET /rfqs/{rfq_id}/events`
+Returns the strictly append-only audit trail (`review_events`) ordered chronologically.
+
+---
+
+## 3. Exception Review & Pack Consent (Week 4)
+
+### `POST /lines/{line_id}/reviews` *(Role: `sales`)*
+Record a sourced attribute override or manual SKU selection on an RFQ line. Preserves verbatim `request_fr`, original requested quantity, and the initial `MatchRun` (`is_initial=true`). Does **not** modify `customer_aliases`.
+
+- **Body:**
+```json
+{
+  "expected_version": 1,
+  "reason": "Customer confirmed stainless grade A4 by email.",
+  "overrides": {"grade": "A4"},
+  "forced_sku": null,
+  "config_name": "config_b"
+}
+```
+- **Responses:**
+  - `200 OK`: updated `RfqDetailResponse` (`rfq.version` and `line.version` incremented by 1; any prior `PENDING_APPROVAL` quote marked `SUPERSEDED`; prior pack consent invalidated if SKU/qty/price/route changed).
+  - `403` (wrong role), `404` (line not found), `409` (stale `expected_version`), `422` (missing reason, invalid override, unknown `forced_sku`, or non-positive quantity).
+
+### `POST /lines/{line_id}/pack-consents` *(Role: `sales`)*
+Record customer acceptance or rejection of a whole-box rounding proposal for a `PACK_REVIEW` line.
+
+- **Body:**
+```json
+{
+  "expected_version": 1,
+  "accepted": true,
+  "consented_qty": 300,
+  "consent_source": "Customer email 2026-12-16 14:20",
+  "reason": "Customer agreed to 3 boxes of 100 (300 pcs, 36.00 EUR HT)."
+}
+```
+- If `accepted: true`, `consented_qty` must equal `effective_decision.proposed`, `consent_source` must be non-empty, and the line's price/pack must still match the current active catalog.
+- If `accepted: false`, the line remains blocked (`REJECTED`), `rfq.version` increments, and any `PENDING_APPROVAL` quote is superseded.
+- **Responses:** `200 OK` (`RfqDetailResponse`), `403`, `404`, `409` (stale `expected_version`, line is not `PACK_REVIEW`, or `CATALOG_PRICE_CHANGED`), `422` (qty mismatch or blank source/reason).
+
+---
+
+## 4. Quote Snapshots, Approval & Excel Export (Week 4)
+
+### `POST /rfqs/{rfq_id}/quotes` *(Role: `sales`)*
+Create an immutable quote snapshot (`PENDING_APPROVAL`) when **every** line is `DRAFT` or `PACK_REVIEW` with a valid accepted consent and matches the current active catalog price/pack. Preserves each source line separately (never merges duplicate SKUs).
+
+- **Body:** `{"expected_version": 2, "notes": "Internal note — never exported"}`
+- **Responses:** `201 Created` (`QuoteDetailResponse`), `403`, `404`, `409` (stale `expected_version`, blocked lines with `blocked_lines[]`, or `CATALOG_PRICE_CHANGED`).
+
+### `GET /quotes/{quote_id}`
+Return full snapshotted quote details, including `lines`, `status`, `rfq_version`, `created_by`, `approved_by`, `catalog_drift` (list of any price/pack differences vs active catalog), and `can_export`.
+
+### `POST /quotes/{quote_id}/approve` *(Role: `approver`, `X-Actor-Id != created_by`)*
+Atomically approve a `PENDING_APPROVAL` quote snapshot.
+
+- **Body:** `{"expected_version": 2, "reason": "Verified pricing and customer pack consent."}`
+- **Responses:** `200 OK` (`QuoteDetailResponse`), `403` (not approver or self-approval), `404`, `409` (stale `expected_version`, RFQ modified after snapshot, quote not `PENDING_APPROVAL`, or `CATALOG_PRICE_CHANGED`).
+
+### `GET /quotes/{quote_id}/xlsx` *(Role: `sales` or `approver`)*
+Download the French quote spreadsheet (`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, sheet `Devis`).
+
+- **Export guards (HTTP `409 Conflict` if violated):** quote must be `APPROVED`, `rfq.version == quote.rfq_version`, and every line must still match the current active catalog's SKU, `pack_qty`, and `price_cents_box`.
+- **Columns:** `Référence`, `Désignation`, `Conditionnement`, `Nb de boîtes`, `Quantité livrée`, `Prix HT / boîte`, `Total HT` (exact EUR amounts, plus totals row).
+- **Security:** All text cells starting with `=`, `+`, `-`, `@`, `\t`, or `\r` are escaped with a leading `'` and forced to string type (`data_type = "s"`). Internal notes, cost prices, audit reasons, and AI scores/suggestions are never included.

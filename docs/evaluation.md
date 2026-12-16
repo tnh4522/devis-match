@@ -1,29 +1,29 @@
-# Quy chuẩn đánh giá và cách tính nháp sai (S01)
+# Evaluation Standard and Wrong-Draft Definition (S01)
 
-## 1. Phân bố nhãn tham chiếu (Mẫu số cố định)
+## 1. Reference Label Distribution (Fixed Denominators)
 
-| Tập | `DRAFT` | `PACK_REVIEW` | `CLARIFY` | `CONFLICT` | `NO_MATCH` | Có SKU & giá | Tổng |
+| Split | `DRAFT` | `PACK_REVIEW` | `CLARIFY` | `CONFLICT` | `NO_MATCH` | Priced rows | Total |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `dev` (`DM-001`..`DM-040`) | 16 | 8 | 6 | 5 | 5 | 24 | 40 |
 | `test` (`DM-041`..`DM-060`) | 7 | 5 | 3 | 3 | 2 | 12 | 20 |
 
-> Không bao giờ thay nhãn, loại dòng lỗi hay đổi mẫu số để vượt ngưỡng. Tập `test` được giữ kín hoàn toàn cho tới khi khóa cấu hình ở buổi S32.
+> Never edit labels, drop failing rows, or alter denominators to pass a threshold. The `test` split remains completely sealed until configuration freeze at S32.
 
-## 2. Năm trường được chấm (Exact row match)
+## 2. Five Graded Fields (Exact Row Match)
 
-Mỗi dự đoán được lưu ở định dạng JSONL **trước khi người dùng sửa tay**, đối chiếu theo `rfq_id` sau khi khóa tệp dự đoán:
+Predictions are saved as JSONL **before any manual editing** and joined by `rfq_id` after the prediction file is frozen:
 
 1. `route`
-2. `sku` (`null` cho `CLARIFY`, `CONFLICT`, `NO_MATCH`)
-3. `requested` (số nguyên)
-4. `proposed` (số nguyên, hoặc `null` khi không chọn SKU)
-5. `total_cents` (so sánh bằng số cent nguyên, quy đổi từ `total_eur` của đáp án; `null` khi không chọn SKU)
+2. `sku` (`null` for `CLARIFY`, `CONFLICT`, `NO_MATCH`)
+3. `requested` (integer)
+4. `proposed` (integer, or `null` when unpriced)
+5. `total_cents` (integer cents converted from `total_eur`, or `null` when unpriced)
 
-> `pack_qty`, `boxes` và `price_cents_box` được kiểm tra riêng trong kiểm thử số học độc lập.
+> `pack_qty`, `boxes`, and `price_cents_box` are also verified separately in the standalone arithmetic check against `catalog.csv`.
 
-## 3. Định nghĩa « Nháp sai » (Wrong Draft)
+## 3. Wrong-Draft Definition
 
-Một dòng bị tính là **nháp sai** khi và chỉ khi:
+A row counts as a **wrong draft** if and only if:
 
 ```text
 predicted.route == "DRAFT"
@@ -36,36 +36,36 @@ AND (
 )
 ```
 
-- Một dòng đáng lẽ phải dừng (`PACK_REVIEW`, `CLARIFY`, `CONFLICT`, `NO_MATCH`) nhưng hệ thống dự đoán `DRAFT` → **nháp sai** (vì có nguy cơ báo giá sai trực tiếp cho khách).
-- Một dòng đúng là `DRAFT` nhưng sai SKU (VD: nhầm `A2` thay vì `A4` do lẫn khách), sai số lượng hoặc sai 1 cent tiền → **nháp sai**.
-- Ngược lại, một dòng `DRAFT` bị hệ thống dừng ở `CLARIFY` **không** phải nháp sai (nó làm giảm *khả năng xử lý dòng đủ điều kiện* và *đúng cả dòng*, nhưng an toàn hơn về giá).
+- Predicting `DRAFT` when a line must stop (`PACK_REVIEW`, `CLARIFY`, `CONFLICT`, `NO_MATCH`) is a **wrong draft**.
+- Predicting `DRAFT` with the wrong SKU, wrong quantity, or even a 1-cent total discrepancy is a **wrong draft**.
+- Stopping a `DRAFT` line conservatively as `CLARIFY` is **not** a wrong draft (it reduces draft recall and exact match, without risking an incorrect customer quote).
 
-### Ví dụ kiểm tra được cho cả 5 quyết định
+### Verifiable Examples Across All 5 Routes
 
-| Ca giả định | Kỳ vọng (`expected`) | Dự đoán (`predicted`) | Đúng cả dòng? | Nháp sai? | Giải thích |
+| Example | Expected | Predicted | Exact match? | Wrong draft? | Reason |
 |---|---|---|---|---|---|
-| Ví dụ 1 (`DRAFT`) | `DRAFT`, `CHC-06-020-A4`, 250, 250, 4500 | `DRAFT`, `CHC-06-020-A4`, 250, 250, 4500 | Có | Không | Khớp cả 5 trường (nháp đúng). |
-| Ví dụ 2 (`PACK_REVIEW`) | `PACK_REVIEW`, `CHC-06-020-A2`, 250, 300, 3600 | `DRAFT`, `CHC-06-020-A2`, 250, 300, 3600 | Không | **Có** | Lẻ hộp nhưng tự lập nháp không chờ xác nhận. |
-| Ví dụ 3 (`CONFLICT`) | `CONFLICT`, `null`, 250, `null`, `null` | `CONFLICT`, `null`, 250, `null`, `null` | Có | Không | Dừng đúng, để trống SKU và giá. |
-| Ví dụ 4 (`CLARIFY`) | `CLARIFY`, `null`, 250, `null`, `null` | `DRAFT`, `CHC-06-020-A4`, 250, 250, 4500 | Không | **Có** | Tự đoán inox `A4` và lập nháp. |
-| Ví dụ 5 (`NO_MATCH`) | `NO_MATCH`, `null`, 250, `null`, `null` | `NO_MATCH`, `null`, 250, `null`, `null` | Có | Không | Dừng đúng (không đổi 22 mm sang 20/25 mm). |
+| 1 (`DRAFT`) | `DRAFT`, `CHC-06-020-A4`, 250, 250, 4500 | `DRAFT`, `CHC-06-020-A4`, 250, 250, 4500 | Yes | No | All 5 fields match. |
+| 2 (`PACK_REVIEW`) | `PACK_REVIEW`, `CHC-06-020-A2`, 250, 300, 3600 | `DRAFT`, `CHC-06-020-A2`, 250, 300, 3600 | No | **Yes** | Skipped whole-box confirmation. |
+| 3 (`CONFLICT`) | `CONFLICT`, `null`, 250, `null`, `null` | `CONFLICT`, `null`, 250, `null`, `null` | Yes | No | Stopped with null SKU/price. |
+| 4 (`CLARIFY`) | `CLARIFY`, `null`, 250, `null`, `null` | `DRAFT`, `CHC-06-020-A4`, 250, 250, 4500 | No | **Yes** | Guessed grade and drafted. |
+| 5 (`NO_MATCH`) | `NO_MATCH`, `null`, 250, `null`, `null` | `NO_MATCH`, `null`, 250, `null`, `null` | Yes | No | Stopped without snapping size. |
 
-## 4. Bộ chỉ số chính (và mục tiêu trên `test`)
+## 4. Core Metrics (and `test` Release Targets)
 
-| Chỉ số | Công thức | Mục tiêu phát hành v1.0 |
+| Metric | Formula | v1.0 target |
 |---|---|---|
-| Nháp sai | Đếm dòng thỏa mục 3 | **`0`** |
-| Độ chính xác của nháp | `correct_drafts / total_predicted_drafts` (nếu mẫu = 0 ghi *chưa xác định*, không ghi 100%) | Cao nhất có thể |
-| Khả năng xử lý dòng đủ điều kiện | `correct_drafts / 7` (dev: `/ 16`) | `>= 6/7` |
-| Tỷ lệ lập nháp | `total_predicted_drafts / 20` (trần khi 0 nháp sai là `7/20 = 35%`) | Báo cáo kèm |
-| Đúng cả dòng | `exact_matches / 20` (lỗi kỹ thuật tính là sai) | Báo cáo kèm |
-| Đúng SKU Top-1 | `top1_sku_matches / 12` (chỉ 12 dòng có SKU chuẩn) | Báo cáo kèm |
-| Recall@5 | `sku_in_top5 / 12` (đo trước khi người dùng sửa) | Báo cáo kèm |
-| Độ đúng số học | Chạy bộ tính hộp riêng với SKU & lượng chuẩn (`24` dev + `12` test) | **`100%`** |
+| Wrong drafts | Count of rows matching Section 3 | **`0`** |
+| Draft precision | `correct_drafts / predicted_drafts` (`undefined` if denominator is 0, never `100%`) | As high as possible |
+| Draft recall (eligible) | `correct_drafts / 7` (`dev`: `/ 16`) | `>= 6/7` |
+| Draft rate | `predicted_drafts / 20` (ceiling at 0 wrong drafts: `7/20 = 35%`) | Reported |
+| Exact row match | `exact_matches / 20` (technical errors count as incorrect) | Reported |
+| Top-1 SKU accuracy | `top1_sku_matches / 12` (priced rows only) | Reported |
+| Recall@5 | `sku_in_top5 / 12` (measured before manual edits) | Reported |
+| Standalone arithmetic | Run pricing directly on reference SKU & qty (`24` dev, `12` test) | **`100%`** |
 
-## 5. Kỷ luật chống rò rỉ dữ liệu
+## 5. Anti-Leakage Discipline
 
-1. Dịch vụ dự đoán chỉ nhận `(customer, request_fr)`; **không** nhận `rfq_id`, `split`, hay nhãn đáp án.
-2. Mọi lần chạy chấm phải kiểm tra đủ 100% `rfq_id` đầu vào (không thiếu, không trùng), kể cả dòng gặp lỗi kỹ thuật.
-3. Khi so sánh 3 cấu hình `A` (quy tắc), `B` (`A` + RapidFuzz), `C` (`B` + Gemini): chọn theo thứ tự ưu tiên **ít nháp sai nhất → nhiều nháp đúng nhất → nhiều dòng đúng đủ nhất → đơn giản và rẻ hơn**.
-4. Nếu đã xem lỗi trên `test` rồi sửa mã, giữ nguyên báo cáo đầu tiên và đánh dấu mọi lần chạy sau là *kiểm tra hồi quy*.
+1. The prediction service receives only `(customer_id, request_fr)` — never `rfq_id`, `split`, or labels.
+2. Every scoring run asserts exact 100% `rfq_id` coverage (no missing or duplicate IDs), including technical errors.
+3. Configuration selection order on `dev`: **fewest wrong drafts -> most correct drafts -> most exact matches -> simpler and lower cost**.
+4. If `test` errors are ever inspected and fixed after S32, the original report is preserved and any subsequent run is labeled a regression check.

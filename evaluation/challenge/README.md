@@ -1,12 +1,12 @@
-# Tập 12 câu thử thách riêng (S13)
+# Private 12-Line Challenge Set (S13)
 
-Tập này gồm 12 yêu cầu giả lập (`CH-001`..`CH-012`), chia đều 4 nhóm (3 câu/nhóm), được **gắn nhãn trước khi chạy thí nghiệm** và tách biệt hoàn toàn khỏi `dev` (`DM-001`..`DM-040`) lẫn `test` (`DM-041`..`DM-060`).
+This dataset contains 12 synthetic requests (`CH-001`..`CH-012`), 3 per category across 4 groups, **labeled prior to running any experiment** and kept strictly separate from both `dev` (`DM-001`..`DM-040`) and `test` (`DM-041`..`DM-060`).
 
-- **Mục đích:** Tìm lỗi trích xuất, kiểm tra hồi quy, kiểm chứng xếp hạng RapidFuzz và kiểm chứng cơ chế xác minh nguồn + chống prompt injection của AI.
-- **Không dùng để thay thế `dev` khi chọn cấu hình:** Quyết định chọn bản A/B/C vẫn dựa trên điểm của 40 câu `dev` theo mục 6.2 kế hoạch.
+- **Purpose:** Surface extraction errors, build regression tests, evaluate RapidFuzz ranking, and test AI grounding verification plus prompt-injection defenses.
+- **Not used for model selection:** A/B/C selection still uses only the 40-line `dev` split per Section 6.2 of the implementation plan.
 
-## Các cặp tối thiểu (khác đúng 1 yếu tố)
-- `CH-001` vs `CH-003`: lỗi gõ `cylindriqe` → `CLARIFY` vs viết đúng đảo thứ tự từ `tête six pans creux cylindrique` → `DRAFT` (khi có xác minh AI).
-- `CH-004` vs `CH-005`: chiều dài `20 mm` (`DRAFT`) vs `21 mm` (`NO_MATCH`).
-- `CH-004` vs `CH-007`: số lượng `200` (`DRAFT`, 2 hộp) vs `201` (`PACK_REVIEW`, 3 hộp, +99 chiếc).
-- `CH-010` vs `CH-011`: đối xứng khách hàng & inox (`Nord` V-17 + A4 vs `Sud` V-17 + A2, đều `CONFLICT`).
+## Minimal Pairs (Differing by Exactly One Factor)
+- `CH-001` vs `CH-003`: typo `cylindriqe` -> `CLARIFY` vs properly spelled reordered phrase `tête six pans creux cylindrique` -> `DRAFT` (when verified via AI).
+- `CH-004` vs `CH-005`: length `20 mm` (`DRAFT`) vs `21 mm` (`NO_MATCH`).
+- `CH-004` vs `CH-007`: quantity `200` (`DRAFT`, 2 boxes) vs `201` (`PACK_REVIEW`, 3 boxes, +99 pcs).
+- `CH-010` vs `CH-011`: symmetric customer/grade conflict (`Nord` `V-17` + `A4` vs `Sud` `V-17` + `A2`, both `CONFLICT`).

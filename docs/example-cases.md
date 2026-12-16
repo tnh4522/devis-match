@@ -1,119 +1,94 @@
-# Tính tay các ca mẫu (S01)
+# Manual Example Cases (S01)
 
-Tài liệu này tính tay 6 ca cốt lõi (`DM-001`, `DM-002`, `DM-003`, `DM-005`, `DM-007`, `DM-009`) và đối chiếu khi đổi khách hàng hoặc loại inox. Toàn bộ số tiền tính theo **EUR trước thuế (HT)** bằng số cent nguyên.
+This document works through 6 core cases (`DM-001`, `DM-002`, `DM-003`, `DM-005`, `DM-007`, `DM-009`) by hand and verifies how outcomes change when switching the customer or stainless grade. All amounts are in **EUR excluding tax (HT)** using exact integer cents.
 
-## Công thức tham chiếu
+## Reference Formula
 
 ```text
-boxes           = (requested + pack_qty - 1) // pack_qty
-proposed        = boxes * pack_qty
-extra           = proposed - requested
-total_cents     = boxes * price_cents_box
-route           = "DRAFT" if extra == 0 else "PACK_REVIEW"
+boxes       = (requested + pack_qty - 1) // pack_qty
+proposed    = boxes * pack_qty
+extra       = proposed - requested
+total_cents = boxes * price_cents_box
+route       = "DRAFT" if extra == 0 else "PACK_REVIEW"
 ```
 
-## Dữ liệu danh mục & mã riêng liên quan
+## Relevant Catalog & Alias Data
 
-- **Mã riêng `V-17`:**
-  - `Atelier Nord` (`cust_atelier_nord`) → `CHC-06-020-A2`
-  - `Atelier Sud` (`cust_atelier_sud`) → `CHC-06-020-A4`
-- **SKU:**
-  - `CHC-06-020-A2`: *Vis à tête cylindrique à six pans creux M6 × 20 mm inox A2* · `pack_qty = 100` · `price = 12,00 €` (`1200` cents/hộp)
-  - `CHC-06-020-A4`: *Vis à tête cylindrique à six pans creux M6 × 20 mm inox A4* · `pack_qty = 50` · `price = 9,00 €` (`900` cents/hộp)
-- **Các chiều dài có sẵn trong danh mục:** `12, 16, 20, 25, 30` mm (không có `22` mm).
-
----
-
-## 1. DM-001 — Atelier Nord · Lẻ hộp (`PACK_REVIEW`)
-
-- **Câu gốc:** `Bonjour, merci de chiffrer 250 vis réf. V-17.`
-- **Khách:** `Atelier Nord` (`cust_atelier_nord`)
-- **Trường tách:** `requested = 250`, `client_ref = "V-17"`, các thuộc tính kỹ thuật khác `null`.
-- **Tra mã:** `(cust_atelier_nord, "V-17")` → `CHC-06-020-A2`. Không có thuộc tính mâu thuẫn.
-- **Tính hộp & tiền:**
-  - `boxes = (250 + 100 - 1) // 100 = 3`
-  - `proposed = 3 × 100 = 300`
-  - `extra = 300 - 250 = 50` (≠ 0)
-  - `total_cents = 3 × 1200 = 3600` (**36,00 € HT**)
-- **Kết quả:** `PACK_REVIEW` · `WHOLE_BOX_CONFIRMATION_REQUIRED` · `can_export = false`.
-- **Câu hỏi tiếng Pháp:** *« Ces vis sont vendues par boîtes de 100. Acceptez-vous 3 boîtes, soit 300 pièces pour 36 € HT ? »*
-- **Khi đổi khách sang Atelier Sud:** trở thành `DM-002` (SKU đổi sang `A4`, `DRAFT`, `45,00 € HT`).
-- **Khi thêm yêu cầu inox `A4`:** trở thành `DM-003` (`CONFLICT`, trống SKU và giá).
-
-## 2. DM-002 — Atelier Sud · Chẵn hộp (`DRAFT`)
-
-- **Câu gốc:** `Bonjour, merci de chiffrer 250 vis réf. V-17.`
-- **Khách:** `Atelier Sud` (`cust_atelier_sud`)
-- **Trường tách:** `requested = 250`, `client_ref = "V-17"`.
-- **Tra mã:** `(cust_atelier_sud, "V-17")` → `CHC-06-020-A4`.
-- **Tính hộp & tiền:**
-  - `boxes = (250 + 50 - 1) // 50 = 5`
-  - `proposed = 5 × 50 = 250`
-  - `extra = 250 - 250 = 0`
-  - `total_cents = 5 × 900 = 4500` (**45,00 € HT**)
-- **Kết quả:** `DRAFT` · `EXACT_BOX_MATCH` · Chờ nhân viên phê duyệt (`can_export = false` cho tới khi duyệt).
-- **Khi đổi khách sang Atelier Nord:** trở thành `DM-001` (`PACK_REVIEW`, `36,00 € HT`).
-- **Khi thêm yêu cầu inox `A2`:** mâu thuẫn với `CHC-06-020-A4` → `CONFLICT`.
-
-## 3. DM-003 — Atelier Nord · Mâu thuẫn thông số (`CONFLICT`)
-
-- **Câu gốc:** `Devis pour 250 vis réf. V-17 en inox A4, svp.`
-- **Khách:** `Atelier Nord` (`cust_atelier_nord`)
-- **Trường tách:** `requested = 250`, `client_ref = "V-17"`, `grade = "A4"`.
-- **Tra mã:** `(cust_atelier_nord, "V-17")` → `CHC-06-020-A2` (loại inox `A2`).
-- **Kiểm tra mâu thuẫn:** `grade` yêu cầu (`A4`) ≠ `grade` của SKU ánh xạ (`A2`).
-- **Kết quả:** `CONFLICT` · `ALIAS_SPEC_CONFLICT` · `sku = null`, `pack_qty = null`, `boxes = null`, `proposed = null`, `extra = null`, `price_cents_box = null`, `total_cents = null` (giữ `requested = 250`).
-- **Câu hỏi tiếng Pháp:** *« Votre référence V-17 correspond à l’inox A2, mais votre demande indique A4. Quelle nuance devons-nous retenir ? »*
-- **Khi đổi khách sang Atelier Sud (`DM-004`):** `V-17` của Sud là `A4`, khớp `grade = A4` → `DRAFT`, `5` hộp, `250` chiếc, `45,00 € HT`.
-- **Khi đổi loại inox thành `A2`:** khớp `CHC-06-020-A2` → `PACK_REVIEW` (300 chiếc, `36,00 € HT`).
-
-## 4. DM-005 — Atelier Nord · Thiếu loại inox (`CLARIFY`)
-
-- **Câu gốc:** `Pouvez-vous chiffrer 250 vis CHC M6 × 20 en inox ?`
-- **Khách:** `Atelier Nord` (`cust_atelier_nord`)
-- **Trường tách:** `requested = 250`, `client_ref = null`, `head = "CHC"`, `thread_mm = 6`, `length_mm = 20`, `grade = null` (chỉ có từ « inox », **không** mặc định `A2`).
-- **Lọc danh mục:** Còn **2** ứng viên: `CHC-06-020-A2` và `CHC-06-020-A4`.
-- **Kết quả:** `CLARIFY` · `AMBIGUOUS_CANDIDATES` / `MISSING_GRADE` · `sku = null`, toàn bộ trường hộp & tiền là `null` (giữ `requested = 250`).
-- **Câu hỏi tiếng Pháp:** *« Souhaitez-vous de l’inox A2 ou A4 ? »*
-- **Khi đổi khách sang Atelier Sud (`DM-006`):** Kết quả giữ nguyên `CLARIFY` vì yêu cầu không dùng mã riêng theo khách.
-- **Khi bổ sung inox `A2`:** còn `CHC-06-020-A2` → `PACK_REVIEW` (300 chiếc, `36,00 € HT`).
-- **Khi bổ sung inox `A4`:** còn `CHC-06-020-A4` → `DRAFT` (250 chiếc, `45,00 € HT`).
-
-## 5. DM-007 — Atelier Nord · Không có kích thước (`NO_MATCH`)
-
-- **Câu gốc:** `Merci de chiffrer 250 vis CHC M6 × 22 en inox A2.`
-- **Khách:** `Atelier Nord` (`cust_atelier_nord`)
-- **Trường tách:** `requested = 250`, `client_ref = null`, `head = "CHC"`, `thread_mm = 6`, `length_mm = 22`, `grade = "A2"`.
-- **Lọc danh mục:** **0** ứng viên (danh mục chỉ có `20` mm và `25` mm, không có `22` mm). Tuyệt đối **không** tự đổi sang kích thước gần nhất.
-- **Kết quả:** `NO_MATCH` · `NO_CATALOG_MATCH` · `sku = null`, toàn bộ trường hộp & tiền là `null` (giữ `requested = 250`).
-- **Khi đổi khách sang Atelier Sud (`DM-008`):** Kết quả giữ nguyên `NO_MATCH`.
-- **Khi đổi inox sang `A4`:** Vẫn `NO_MATCH` vì không có chiều dài `22` mm.
-
-## 6. DM-009 — Atelier Nord · Đủ thông số theo mô tả (`DRAFT`)
-
-- **Câu gốc:** `Merci de chiffrer 200 vis CHC M6 × 20 en inox A2.`
-- **Khách:** `Atelier Nord` (`cust_atelier_nord`)
-- **Trường tách:** `requested = 200`, `client_ref = null`, `head = "CHC"`, `thread_mm = 6`, `length_mm = 20`, `grade = "A2"`.
-- **Lọc danh mục:** Còn đúng **1** ứng viên: `CHC-06-020-A2` (`pack_qty = 100`, `1200` cents/hộp).
-- **Tính hộp & tiền:**
-  - `boxes = (200 + 100 - 1) // 100 = 2`
-  - `proposed = 2 × 100 = 200`
-  - `extra = 0`
-  - `total_cents = 2 × 1200 = 2400` (**24,00 € HT**)
-- **Kết quả:** `DRAFT` · `EXACT_BOX_MATCH`.
-- **Khi đổi khách sang Atelier Sud (`DM-010`):** Kết quả giữ nguyên `DRAFT`, `CHC-06-020-A2`, `24,00 € HT`.
-- **Khi đổi inox sang `A4`:** `CHC-06-020-A4` (`pack_qty = 50`, `900` cents/hộp) → `4` hộp, `200` chiếc, `36,00 € HT`, vẫn `DRAFT`.
-- **Lưu ý ghép phiếu `Q13` (Tuần 4):** Phiếu Nord gồm `DM-001` (đã xác nhận `300` chiếc = `36 €`) + `DM-009` (`200` chiếc = `24 €`) → **2 dòng riêng**, `5` hộp, `500` chiếc, tổng **`60,00 € HT`**.
+- **Client reference `V-17`:**
+  - `Atelier Nord` (`cust_atelier_nord`) -> `CHC-06-020-A2`
+  - `Atelier Sud` (`cust_atelier_sud`) -> `CHC-06-020-A4`
+- **SKUs:**
+  - `CHC-06-020-A2`: *Vis à tête cylindrique à six pans creux M6 × 20 mm inox A2* · `pack_qty = 100` · `12.00 EUR` (`1200` cents/box)
+  - `CHC-06-020-A4`: *Vis à tête cylindrique à six pans creux M6 × 20 mm inox A4* · `pack_qty = 50` · `9.00 EUR` (`900` cents/box)
+- **Catalog lengths:** `12, 16, 20, 25, 30` mm (`22` mm does not exist).
 
 ---
 
-## Bảng tổng hợp 6 ca
+## 1. `DM-001` — Atelier Nord · Partial Box (`PACK_REVIEW`)
 
-| Ca | Khách | Route | SKU | Requested | Pack | Boxes | Proposed | Extra | Total EUR HT |
+- **Input:** `Bonjour, merci de chiffrer 250 vis réf. V-17.`
+- **Customer:** `Atelier Nord` (`cust_atelier_nord`)
+- **Extracted:** `requested = 250`, `client_ref = "V-17"`.
+- **Alias lookup:** `(cust_atelier_nord, "V-17")` -> `CHC-06-020-A2`.
+- **Pricing:** `boxes = 3`, `proposed = 300`, `extra = +50`, `total_cents = 3600` (**36.00 EUR HT**).
+- **Result:** `PACK_REVIEW` · `WHOLE_BOX_CONFIRMATION_REQUIRED` · `can_export = false`.
+- **Buyer question (FR):** *"Ces vis sont vendues par boîtes de 100. Acceptez-vous 3 boîtes, soit 300 pièces pour 36 € HT ?"*
+- **Switching customer to Atelier Sud:** becomes `DM-002` (`A4`, `DRAFT`, `45.00 EUR HT`).
+- **Adding grade `A4`:** becomes `DM-003` (`CONFLICT`, null SKU and price).
+
+## 2. `DM-002` — Atelier Sud · Exact Boxes (`DRAFT`)
+
+- **Input:** `Bonjour, merci de chiffrer 250 vis réf. V-17.`
+- **Customer:** `Atelier Sud` (`cust_atelier_sud`)
+- **Alias lookup:** `(cust_atelier_sud, "V-17")` -> `CHC-06-020-A4`.
+- **Pricing:** `boxes = 5`, `proposed = 250`, `extra = 0`, `total_cents = 4500` (**45.00 EUR HT**).
+- **Result:** `DRAFT` · `EXACT_BOX_MATCH` · Pending human approval (`can_export = false` until approved).
+- **Switching customer to Atelier Nord:** becomes `DM-001` (`PACK_REVIEW`, `36.00 EUR HT`).
+- **Adding grade `A2`:** conflicts with `CHC-06-020-A4` -> `CONFLICT`.
+
+## 3. `DM-003` — Atelier Nord · Spec Conflict (`CONFLICT`)
+
+- **Input:** `Devis pour 250 vis réf. V-17 en inox A4, svp.`
+- **Alias lookup:** `(cust_atelier_nord, "V-17")` -> `CHC-06-020-A2` (`grade = A2`).
+- **Conflict:** requested `grade = A4` != mapped `grade = A2`.
+- **Result:** `CONFLICT` · `ALIAS_SPEC_CONFLICT` · `sku = null`, all box/price fields `null` (`requested = 250`).
+- **Buyer question (FR):** *"Votre référence V-17 correspond à l'inox A2, mais votre demande indique A4. Quelle nuance devons-nous retenir ?"*
+- **Switching customer to Atelier Sud (`DM-004`):** matches `A4` -> `DRAFT`, `45.00 EUR HT`.
+- **Changing grade to `A2`:** matches `CHC-06-020-A2` -> `PACK_REVIEW` (300 pcs, `36.00 EUR HT`).
+
+## 4. `DM-005` — Atelier Nord · Missing Grade (`CLARIFY`)
+
+- **Input:** `Pouvez-vous chiffrer 250 vis CHC M6 × 20 en inox ?`
+- **Extracted:** `head = CHC`, `thread_mm = 6`, `length_mm = 20`, `grade = null` (bare `"inox"` never implies `A2`), `requested = 250`.
+- **Candidates:** `CHC-06-020-A2`, `CHC-06-020-A4`.
+- **Result:** `CLARIFY` · `MISSING_GRADE` · `sku = null`, all price fields `null`.
+- **Buyer question (FR):** *"Souhaitez-vous de l'inox A2 ou A4 ?"*
+- **Switching customer to Atelier Sud (`DM-006`):** unchanged (`CLARIFY`).
+
+## 5. `DM-007` — Atelier Nord · Unsupported Length (`NO_MATCH`)
+
+- **Input:** `Merci de chiffrer 250 vis CHC M6 × 22 en inox A2.`
+- **Extracted:** `head = CHC`, `thread_mm = 6`, `length_mm = 22`, `grade = A2`, `requested = 250`.
+- **Candidates:** `0` (never snap 22 mm to 20 or 25 mm).
+- **Result:** `NO_MATCH` · `NO_CATALOG_MATCH` · `sku = null`, all price fields `null`.
+
+## 6. `DM-009` — Atelier Nord · Spec-Only Match (`DRAFT`)
+
+- **Input:** `Merci de chiffrer 200 vis CHC M6 × 20 en inox A2.`
+- **Candidates:** `CHC-06-020-A2` (`pack_qty = 100`, `1200` cents/box).
+- **Pricing:** `boxes = 2`, `proposed = 200`, `extra = 0`, `total_cents = 2400` (**24.00 EUR HT**).
+- **Result:** `DRAFT` · `EXACT_BOX_MATCH`.
+- **Multi-line quote check (`Q13`):** Combining `DM-001` (consented 300 pcs = `36.00 EUR`) + `DM-009` (200 pcs = `24.00 EUR`) yields **2 separate quote lines**, `5` boxes, `500` pieces, and **`60.00 EUR HT`** total.
+
+---
+
+## Summary Table
+
+| Case | Customer | Route | SKU | Requested | Pack | Boxes | Proposed | Extra | Total EUR HT |
 |---|---|---|---|---:|---:|---:|---:|---:|---:|
-| DM-001 | Atelier Nord | `PACK_REVIEW` | `CHC-06-020-A2` | 250 | 100 | 3 | 300 | +50 | 36,00 |
-| DM-002 | Atelier Sud | `DRAFT` | `CHC-06-020-A4` | 250 | 50 | 5 | 250 | 0 | 45,00 |
-| DM-003 | Atelier Nord | `CONFLICT` | `—` | 250 | `—` | `—` | `—` | `—` | `—` |
-| DM-005 | Atelier Nord | `CLARIFY` | `—` | 250 | `—` | `—` | `—` | `—` | `—` |
-| DM-007 | Atelier Nord | `NO_MATCH` | `—` | 250 | `—` | `—` | `—` | `—` | `—` |
-| DM-009 | Atelier Nord | `DRAFT` | `CHC-06-020-A2` | 200 | 100 | 2 | 200 | 0 | 24,00 |
+| `DM-001` | Atelier Nord | `PACK_REVIEW` | `CHC-06-020-A2` | 250 | 100 | 3 | 300 | +50 | 36.00 |
+| `DM-002` | Atelier Sud | `DRAFT` | `CHC-06-020-A4` | 250 | 50 | 5 | 250 | 0 | 45.00 |
+| `DM-003` | Atelier Nord | `CONFLICT` | `—` | 250 | `—` | `—` | `—` | `—` | `—` |
+| `DM-005` | Atelier Nord | `CLARIFY` | `—` | 250 | `—` | `—` | `—` | `—` | `—` |
+| `DM-007` | Atelier Nord | `NO_MATCH` | `—` | 250 | `—` | `—` | `—` | `—` | `—` |
+| `DM-009` | Atelier Nord | `DRAFT` | `CHC-06-020-A2` | 200 | 100 | 2 | 200 | 0 | 24.00 |

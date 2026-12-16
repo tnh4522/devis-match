@@ -325,12 +325,12 @@ def write_evidence(report: dict[str, Any]) -> None:
         f"PostgreSQL (`{env['database_engine_version']}`)"
         if env["postgresql_verified"]
         else f"SQLite (`{env['database_engine_version']}`, `PRAGMA foreign_keys=ON`) — "
-        "cần chạy lại với PostgreSQL khi bật Docker Desktop để chốt môi trường đích."
+        "re-run against PostgreSQL with Docker Desktop running to finalize target environment."
     )
 
     for code, title in (
-        ("Q01", "Tính toàn vẹn dữ liệu, nạp lặp và rollback"),
-        ("Q02", "Mã riêng theo khách và tính hộp nguyên (V-17)"),
+        ("Q01", "Data integrity, idempotent re-ingest, and rollback"),
+        ("Q02", "Customer-scoped alias lookup and whole-box pricing (V-17)"),
     ):
         section = report[code]
         out_dir = EVIDENCE_DIR / code
@@ -345,30 +345,30 @@ def write_evidence(report: dict[str, Any]) -> None:
             json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )
 
-        status_label = "ĐẠT (trên DB đã chạy)" if section["passed_on_tested_db"] else "CHƯA ĐẠT"
+        status_label = "PASSED (on tested DB)" if section["passed_on_tested_db"] else "FAILED"
         if not env["postgresql_verified"] and section["passed_on_tested_db"]:
-            status_label += " — CHỜ XÁC MINH POSTGRESQL"
+            status_label += " — PENDING POSTGRESQL VERIFICATION"
 
         lines = [
-            f"# Bằng chứng nghiệm thu {code} · {title}",
+            f"# Acceptance Evidence {code} · {title}",
             "",
-            f"- **Kết quả:** {status_label}",
-            f"- **Thời điểm (UTC):** `{env['timestamp_utc']}`",
+            f"- **Result:** {status_label}",
+            f"- **Timestamp (UTC):** `{env['timestamp_utc']}`",
             f"- **Git commit:** `{env['git']['commit']}` (dirty: `{env['git']['dirty']}`)",
             f"- **Python:** `{env['python_version']}`",
-            f"- **Cơ sở dữ liệu đã chạy:** {db_note}",
-            f"- **Chế độ tích hợp:** `ERP_MODE={env['erp_mode']}`, `AI_MODE={env['ai_mode']}`",
+            f"- **Database tested:** {db_note}",
+            f"- **Integration modes:** `ERP_MODE={env['erp_mode']}`, `AI_MODE={env['ai_mode']}`",
             f"- **Health check (`/health`):** HTTP `{report['health_check']['status_code']}`",
             "",
         ]
         if code == "Q01":
             lines += [
-                "## Tóm tắt kết quả",
-                f"- Lần nạp 1: `{section['run1']['status']}` "
-                f"(`{section['run1']['version_code']}`) → `{section['counts_after_run1']}`",
-                f"- Lần nạp 2 (cùng dữ liệu): `{section['run2']['status']}` "
-                f"→ `{section['counts_after_run2']}`",
-                "- Tiêm lỗi (đều bị từ chối & giữ nguyên số dòng):",
+                "## Summary",
+                f"- Run 1: `{section['run1']['status']}` "
+                f"(`{section['run1']['version_code']}`) -> `{section['counts_after_run1']}`",
+                f"- Run 2 (identical data): `{section['run2']['status']}` "
+                f"-> `{section['counts_after_run2']}`",
+                "- Fault injection (all rejected, row counts preserved):",
             ]
             for fault in section["fault_injection"]:
                 lines.append(
@@ -380,20 +380,22 @@ def write_evidence(report: dict[str, Any]) -> None:
             dm2 = section["actual"]["DM-002"]
             dm3 = section["actual"]["DM-003"]
             lines += [
-                "## Tóm tắt kết quả",
-                f"- **DM-001 (Atelier Nord, 250 × V-17):** `{dm1['route']}` · "
-                f"`{dm1['sku']}` · {dm1['boxes']} hộp ({dm1['proposed']} chiếc, +{dm1['extra']}) "
-                f"· `{dm1['total_cents']}` cents (`36,00 € HT`) · `can_export={dm1['can_export']}`",
-                f"- **DM-002 (Atelier Sud, 250 × V-17):** `{dm2['route']}` · "
-                f"`{dm2['sku']}` · {dm2['boxes']} hộp ({dm2['proposed']} chiếc, +{dm2['extra']}) "
-                f"· `{dm2['total_cents']}` cents (`45,00 € HT`) · `can_export={dm2['can_export']}`",
-                f"- **DM-003 (Atelier Nord, 250 × V-17 inox A4):** `{dm3['route']}` · "
+                "## Summary",
+                f"- **DM-001 (Atelier Nord, 250 x V-17):** `{dm1['route']}` · "
+                f"`{dm1['sku']}` · {dm1['boxes']} boxes ({dm1['proposed']} pcs, +{dm1['extra']}) "
+                f"· `{dm1['total_cents']}` cents (`36.00 EUR HT`) · "
+                f"`can_export={dm1['can_export']}`",
+                f"- **DM-002 (Atelier Sud, 250 x V-17):** `{dm2['route']}` · "
+                f"`{dm2['sku']}` · {dm2['boxes']} boxes ({dm2['proposed']} pcs, +{dm2['extra']}) "
+                f"· `{dm2['total_cents']}` cents (`45.00 EUR HT`) · "
+                f"`can_export={dm2['can_export']}`",
+                f"- **DM-003 (Atelier Nord, 250 x V-17 inox A4):** `{dm3['route']}` · "
                 f"sku=`{dm3['sku']}` · total_cents=`{dm3['total_cents']}`",
-                "- Chuỗi đổi khách liên tiếp Nord → Sud → Nord: "
-                + " → ".join(r["sku"] for r in section["customer_switch_sequence"]),
+                "- Alternating customer switch Nord -> Sud -> Nord: "
+                + " -> ".join(r["sku"] for r in section["customer_switch_sequence"]),
             ]
 
-        lines += ["", "Chi tiết JSON đầy đủ xem tại `result.json`."]
+        lines += ["", "Full JSON details are stored in `result.json`."]
         (out_dir / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

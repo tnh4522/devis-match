@@ -1,13 +1,13 @@
-# Bằng chứng nghiệm thu Q06 · Không có hàng phù hợp / mã lạ
+# Acceptance Evidence Q06 · No matching product / unknown client reference
 
-- **Kết quả:** ĐẠT
-- **Thời điểm (UTC):** `2026-12-16T04:23:34.291791+00:00`
+- **Result:** PASSED
+- **Timestamp (UTC):** `2026-12-16T04:23:34.291791+00:00`
 - **Git commit:** `c3d456b` (dirty: `False`)
-- **Cấu hình:** `baseline_a` (`2.0.0`) · Danh mục: `v1`
+- **Configuration:** `baseline_a` (`2.0.0`) · Catalog: `v1`
 - **Endpoint:** `http://localhost:8000`
 
-## Tóm tắt kết quả
+## Summary
 - `DM-007` (22 mm): `NO_MATCH` (`NO_CATALOG_MATCH`), sku=`None`, total_cents=`None`
-- `DM-026` (mã Z-91): `NO_MATCH` (`UNKNOWN_CLIENT_REF`), sku=`None`, total_cents=`None`
+- `DM-026` (ref Z-91): `NO_MATCH` (`UNKNOWN_CLIENT_REF`), sku=`None`, total_cents=`None`
 
-Chi tiết JSON đầy đủ xem tại `result.json`.
+Full JSON details are stored in `result.json`.

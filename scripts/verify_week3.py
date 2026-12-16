@@ -53,20 +53,20 @@ def _write_case(code: str, title: str, payload: dict[str, Any], bullets: list[st
     (out_dir / "result.json").write_text(
         json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
-    status_str = "ĐẠT" if payload["passed"] else "CHƯA ĐẠT"
+    status_str = "PASSED" if payload["passed"] else "FAILED"
     env = payload["environment"]
     lines = [
-        f"# Bằng chứng nghiệm thu {code} · {title}",
+        f"# Acceptance Evidence {code} · {title}",
         "",
-        f"- **Kết quả:** {status_str}",
-        f"- **Thời điểm (UTC):** `{env['timestamp_utc']}`",
+        f"- **Result:** {status_str}",
+        f"- **Timestamp (UTC):** `{env['timestamp_utc']}`",
         f"- **Git commit:** `{env['git']['commit']}` (dirty: `{env['git']['dirty']}`)",
-        f"- **Cơ sở dữ liệu:** `{env['database_dialect']}`",
+        f"- **Database:** `{env['database_dialect']}`",
         "",
-        "## Tóm tắt kết quả",
+        "## Summary",
         *bullets,
         "",
-        "Chi tiết JSON đầy đủ xem tại `result.json`.",
+        "Full JSON details are stored in `result.json`.",
     ]
     (out_dir / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -149,7 +149,7 @@ def main() -> int:
             )
             _write_case(
                 "Q08",
-                "Ràng buộc thông số khi xếp hạng (adversarial scoring)",
+                "Hard attribute constraints under adversarial ranking",
                 {
                     "case": "Q08",
                     "passed": q08_ok,
@@ -176,14 +176,14 @@ def main() -> int:
                     },
                 },
                 [
-                    f"- Gán điểm `100.0` cho `A4` khi yêu cầu `A2`: "
-                    f"`{r_grade.route}` · `{r_grade.sku}` (không lọt `A4`).",
-                    f"- Gán điểm `100.0` cho `20 mm` khi yêu cầu `22 mm`: "
+                    f"- Score `100.0` forced on `A4` when `A2` requested: "
+                    f"`{r_grade.route}` · `{r_grade.sku}` (`A4` blocked).",
+                    f"- Score `100.0` forced on `20 mm` when `22 mm` requested: "
                     f"`{r_len.route}` · sku=`{r_len.sku}` · "
-                    f"lưu `{len(r_len.rejected_candidates)}` ứng viên bị loại "
-                    "kèm lý do `length_mm`.",
-                    f"- Thiếu inox nhưng `A4` đạt `100.0`: vẫn `{r_clarify.route}`, "
-                    f"không tự nâng thành `DRAFT`.",
+                    f"recorded `{len(r_len.rejected_candidates)}` rejected candidates "
+                    "with `length_mm` reason.",
+                    f"- Missing grade with `A4` scored `100.0`: stays `{r_clarify.route}`, "
+                    "never promoted to `DRAFT`.",
                 ],
             )
 
@@ -263,7 +263,7 @@ def main() -> int:
             )
             _write_case(
                 "Q09",
-                "Ngoại lệ AI, bịa số, sai schema và prompt injection",
+                "AI failures, hallucination, schema errors, and prompt injection",
                 {
                     "case": "Q09",
                     "passed": q09_ok,

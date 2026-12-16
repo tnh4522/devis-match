@@ -1,34 +1,34 @@
-# Báo cáo chấm điểm độc lập · `challenge`
+# Independent Evaluation Report · `challenge`
 
-- **Thời điểm chấm (UTC):** `2026-12-16T04:47:37.586123+00:00`
-- **Tệp dự đoán:** `config-b-challenge.jsonl`
-- **Cấu hình:** `config_b` (`3.0.0`)
-- **Phiên bản danh mục:** `v1`
+- **Scored at (UTC):** `2026-12-16T04:57:16.271698+00:00`
+- **Predictions file:** `config-b-challenge.jsonl`
+- **Configuration:** `config_b` (`3.0.0`)
+- **Catalog version:** `v1`
 - **Git commit:** `0e36e9f` (dirty: `True`)
-- **Chế độ gọi:** `asgi_inprocess` · AI thật: `0`
-- **Độ trễ:** p50 = `61.066` ms · p95 = `154.088` ms
+- **Transport:** `asgi_inprocess` · Real AI calls: `0`
+- **Latency:** p50 = `61.066` ms · p95 = `154.088` ms
 
-## Chỉ số tổng hợp
+## Summary Metrics
 
-| Chỉ số | Kết quả |
+| Metric | Result |
 |---|---|
-| **Nháp sai (Wrong drafts)** | **`0`** |
-| Độ chính xác của nháp | 1/1 (100.0%) |
-| Khả năng xử lý dòng đủ điều kiện | 1/2 (50.0%) |
-| Tỷ lệ lập nháp | 1/12 (8.3%) |
-| Đúng cả dòng (5 trường) | 11/12 (91.7%) |
-| Đúng SKU Top-1 | 3/4 (75.0%) |
+| **Wrong drafts** | **`0`** |
+| Draft precision | 1/1 (100.0%) |
+| Draft recall (eligible) | 1/2 (50.0%) |
+| Draft rate | 1/12 (8.3%) |
+| Exact row match (5 fields) | 11/12 (91.7%) |
+| Top-1 SKU accuracy | 3/4 (75.0%) |
 | Recall@5 | 4/4 (100.0%) |
-| Lỗi kỹ thuật / HTTP | `0` |
-| Độ đúng số học (độc lập) | 4/4 (100.0%) |
+| Technical / HTTP errors | `0` |
+| Standalone arithmetic | 4/4 (100.0%) |
 
-## Phân bố quyết định (`route`)
+## Route Distribution
 
-- Kỳ vọng: `{'CLARIFY': 3, 'CONFLICT': 3, 'DRAFT': 2, 'NO_MATCH': 2, 'PACK_REVIEW': 2}`
-- Dự đoán: `{'CLARIFY': 4, 'CONFLICT': 3, 'DRAFT': 1, 'NO_MATCH': 2, 'PACK_REVIEW': 2}`
+- Expected: `{'CLARIFY': 3, 'CONFLICT': 3, 'DRAFT': 2, 'NO_MATCH': 2, 'PACK_REVIEW': 2}`
+- Predicted: `{'CLARIFY': 4, 'CONFLICT': 3, 'DRAFT': 1, 'NO_MATCH': 2, 'PACK_REVIEW': 2}`
 
-## Danh sách ca sai (1)
+## Error List (1)
 
-| ID | Nháp sai? | `reason_code` | Sai lệch |
+| ID | Wrong draft? | `reason_code` | Mismatches |
 |---|---|---|---|
 | `CH-003` | `False` | `MISSING_HEAD` | `{"route": {"expected": "DRAFT", "predicted": "CLARIFY"}, "sku": {"expected": "CHC-06-020-A2", "predicted": null}, "proposed": {"expected": 200, "predicted": null}, "total_cents": {"expected": 2400, "predicted": null}}` |

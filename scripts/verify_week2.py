@@ -47,22 +47,22 @@ def _write_case(code: str, title: str, payload: dict[str, Any], bullets: list[st
     (out_dir / "result.json").write_text(
         json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
-    status_str = "ĐẠT" if payload["passed"] else "CHƯA ĐẠT"
+    status_str = "PASSED" if payload["passed"] else "FAILED"
     env = payload["environment"]
     lines = [
-        f"# Bằng chứng nghiệm thu {code} · {title}",
+        f"# Acceptance Evidence {code} · {title}",
         "",
-        f"- **Kết quả:** {status_str}",
-        f"- **Thời điểm (UTC):** `{env['timestamp_utc']}`",
+        f"- **Result:** {status_str}",
+        f"- **Timestamp (UTC):** `{env['timestamp_utc']}`",
         f"- **Git commit:** `{env['git']['commit']}` (dirty: `{env['git']['dirty']}`)",
-        f"- **Cấu hình:** `{env['config_name']}` (`{env['config_version']}`) · "
-        f"Danh mục: `{env['catalog_version']}`",
+        f"- **Configuration:** `{env['config_name']}` (`{env['config_version']}`) · "
+        f"Catalog: `{env['catalog_version']}`",
         f"- **Endpoint:** `{env['base_url']}`",
         "",
-        "## Tóm tắt kết quả",
+        "## Summary",
         *bullets,
         "",
-        "Chi tiết JSON đầy đủ xem tại `result.json`.",
+        "Full JSON details are stored in `result.json`.",
     ]
     (out_dir / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -122,7 +122,7 @@ def main() -> int:
     )
     _write_case(
         "Q03",
-        "Quy đổi số lượng và từ chối số lượng không hợp lệ",
+        "Quantity conversion and invalid quantity rejection",
         {
             "case": "Q03",
             "passed": q03_ok,
@@ -138,9 +138,9 @@ def main() -> int:
             f"- `DM-017` (`4 boîtes de 50`): requested=`{preds['DM-017']['requested']}`",
             f"- `DM-018` (`2 boîtes de 100`): requested=`{preds['DM-018']['requested']}`",
             f"- `DM-031` (`1 000 pièces`): requested=`{preds['DM-031']['requested']}`",
-            "- Các ca `0` và số âm: "
+            "- Zero and negative cases: "
             + ", ".join(
-                f"`{ic['input']}` → HTTP `{ic['analyze_status']}`" for ic in invalid_checks
+                f"`{ic['input']}` -> HTTP `{ic['analyze_status']}`" for ic in invalid_checks
             ),
         ],
     )
@@ -158,7 +158,7 @@ def main() -> int:
     )
     _write_case(
         "Q04",
-        "Xung đột mã riêng theo khách",
+        "Customer-scoped alias conflict detection",
         {
             "case": "Q04",
             "passed": q04_ok,
@@ -187,7 +187,7 @@ def main() -> int:
     )
     _write_case(
         "Q05",
-        "Câu hỏi còn thiếu thuộc tính",
+        "Missing attribute clarification questions",
         {
             "case": "Q05",
             "passed": q05_ok,
@@ -195,10 +195,10 @@ def main() -> int:
             "actual": {"DM-005": dm5, "DM-024": dm24},
         },
         [
-            f"- `DM-005` (thiếu inox): `{dm5['route']}` (`{dm5['reason_code']}`) — "
-            f"« {dm5.get('clarification_question_fr')} »",
-            f"- `DM-024` (thiếu chiều dài): `{dm24['route']}` (`{dm24['reason_code']}`) — "
-            f"« {dm24.get('clarification_question_fr')} »",
+            f"- `DM-005` (missing grade): `{dm5['route']}` (`{dm5['reason_code']}`) — "
+            f"\"{dm5.get('clarification_question_fr')}\"",
+            f"- `DM-024` (missing length): `{dm24['route']}` (`{dm24['reason_code']}`) — "
+            f"\"{dm24.get('clarification_question_fr')}\"",
         ],
     )
 
@@ -214,7 +214,7 @@ def main() -> int:
     )
     _write_case(
         "Q06",
-        "Không có hàng phù hợp / mã lạ",
+        "No matching product / unknown client reference",
         {
             "case": "Q06",
             "passed": q06_ok,
@@ -224,7 +224,7 @@ def main() -> int:
         [
             f"- `DM-007` (22 mm): `{dm7['route']}` (`{dm7['reason_code']}`), "
             f"sku=`{dm7['sku']}`, total_cents=`{dm7['total_cents']}`",
-            f"- `DM-026` (mã Z-91): `{dm26['route']}` (`{dm26['reason_code']}`), "
+            f"- `DM-026` (ref Z-91): `{dm26['route']}` (`{dm26['reason_code']}`), "
             f"sku=`{dm26['sku']}`, total_cents=`{dm26['total_cents']}`",
         ],
     )
@@ -245,7 +245,7 @@ def main() -> int:
     )
     _write_case(
         "Q07",
-        "Số lượng và giá theo hộp (gồm đủ 24 dòng dev có giá)",
+        "Whole-box quantity and pricing (all 24 priced dev rows)",
         {
             "case": "Q07",
             "passed": q07_ok,
@@ -259,13 +259,13 @@ def main() -> int:
             },
         },
         [
-            f"- `DM-001`: `{dm1['route']}` · `{dm1['total_cents']}` cents (`36,00 € HT`)",
-            f"- `DM-002`: `{dm2['route']}` · `{dm2['total_cents']}` cents (`45,00 € HT`)",
-            f"- `DM-009`: `{dm9['route']}` · `{dm9['total_cents']}` cents (`24,00 € HT`)",
-            f"- Kiểm thử số học độc lập: `{arith['passed']}/{arith['checked']}` "
-            "dòng dev có giá đạt.",
-            f"- Toàn bộ `dev` (40 dòng): nháp sai = `{report['metrics']['wrong_drafts']}`, "
-            f"đúng cả dòng = `{report['metrics']['exact_matches']}/{report['total']}`.",
+            f"- `DM-001`: `{dm1['route']}` · `{dm1['total_cents']}` cents (`36.00 EUR HT`)",
+            f"- `DM-002`: `{dm2['route']}` · `{dm2['total_cents']}` cents (`45.00 EUR HT`)",
+            f"- `DM-009`: `{dm9['route']}` · `{dm9['total_cents']}` cents (`24.00 EUR HT`)",
+            f"- Standalone arithmetic check: `{arith['passed']}/{arith['checked']}` "
+            "priced dev rows passed.",
+            f"- Full `dev` (40 rows): wrong drafts = `{report['metrics']['wrong_drafts']}`, "
+            f"exact row match = `{report['metrics']['exact_matches']}/{report['total']}`.",
         ],
     )
 
