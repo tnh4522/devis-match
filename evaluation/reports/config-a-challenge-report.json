@@ -1,0 +1,98 @@
+{
+  "total": 12,
+  "unique_ids": 12,
+  "technical_errors": 0,
+  "metrics": {
+    "wrong_drafts": 0,
+    "predicted_drafts": 1,
+    "correct_drafts": 1,
+    "eligible_drafts": 2,
+    "draft_precision": 1.0,
+    "draft_recall": 0.5,
+    "draft_rate": 0.08333333333333333,
+    "exact_matches": 11,
+    "exact_match_rate": 0.9166666666666666,
+    "priced_rows": 4,
+    "top1_sku_matches": 3,
+    "top1_sku_rate": 0.75,
+    "recall_at_5_matches": 4,
+    "recall_at_5_rate": 1.0
+  },
+  "arithmetic_check": {
+    "checked": 4,
+    "passed": 4,
+    "failures": []
+  },
+  "route_counts": {
+    "expected": {
+      "CLARIFY": 3,
+      "CONFLICT": 3,
+      "DRAFT": 2,
+      "NO_MATCH": 2,
+      "PACK_REVIEW": 2
+    },
+    "predicted": {
+      "CLARIFY": 4,
+      "CONFLICT": 3,
+      "DRAFT": 1,
+      "NO_MATCH": 2,
+      "PACK_REVIEW": 2
+    }
+  },
+  "errors": [
+    {
+      "rfq_id": "CH-003",
+      "is_wrong_draft": false,
+      "error": null,
+      "reason_code": "MISSING_HEAD",
+      "mismatches": {
+        "route": {
+          "expected": "DRAFT",
+          "predicted": "CLARIFY"
+        },
+        "sku": {
+          "expected": "CHC-06-020-A2",
+          "predicted": null
+        },
+        "proposed": {
+          "expected": 200,
+          "predicted": null
+        },
+        "total_cents": {
+          "expected": 2400,
+          "predicted": null
+        }
+      },
+      "expected_reason_vi": "Đủ toàn bộ từ chuẩn 'tête six pans creux cylindrique' đảo thứ tự; xác minh được CHC khi trích xuất xác thực."
+    }
+  ],
+  "meta": {
+    "timestamp_utc": "2026-12-16T04:47:00.926122+00:00",
+    "split": "challenge",
+    "config_name": "baseline_a",
+    "config_version": "2.0.0",
+    "catalog_version": "v1",
+    "source_workbook_sha256": "a784c449082ea7945873f44fa086e06d0913b311f189ea53bb2b2ebd27729124",
+    "transport_mode": "asgi_inprocess",
+    "ai_mode": "off",
+    "model_name": null,
+    "prompt_version": null,
+    "ai_calls": 0,
+    "real_ai_calls": 0,
+    "ai_errors": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "estimated_cost_usd": null,
+    "git": {
+      "commit": "0e36e9f",
+      "dirty": true
+    },
+    "total_rows": 12,
+    "unique_ids": 12,
+    "errors_count": 0,
+    "latency_ms_p50": 55.75,
+    "latency_ms_p95": 120.058,
+    "output_jsonl": "evaluation\\runs\\config-a-challenge.jsonl"
+  }
+}

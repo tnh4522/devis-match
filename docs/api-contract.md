@@ -38,7 +38,14 @@ Tạo phiếu RFQ mới gắn với **đúng một khách hàng** và phiên b�
   - `503 Service Unavailable`: chưa có phiên bản danh mục nào được kích hoạt.
 
 ### `POST /rfqs/{rfq_id}/analyze`
-Chạy bộ ghép mã theo quy tắc **Bản A (`baseline_a`)** cho toàn bộ dòng của RFQ, lưu `match_runs` (`is_initial = true` cho lần chạy đầu tiên) và `line_decisions`.
+Chạy bộ ghép mã cho toàn bộ dòng của RFQ, lưu `match_runs` (`is_initial = true` cho lần chạy đầu tiên) và `line_decisions`.
+
+- **Tùy chọn cấu hình (body hoặc query param `config_name`):**
+  - Mặc định theo `DEFAULT_MATCH_CONFIG` (`config_b` sau S17).
+  - Giá trị hợp lệ: `baseline_a` (quy tắc thuần), `config_b` (`baseline_a` + RapidFuzz xếp tối đa 5 ứng viên hợp lệ), `config_c` (`config_b` + Gemini có gating & xác minh nguồn khi máy chủ bật `AI_MODE=gemini` hoặc `mock`).
+  - Ví dụ body: `{"config_name": "config_b"}`.
+- **Trường bổ sung trong `MatchRunResponse` (từ Tuần 3):** `ai_mode`, `model_name`, `prompt_version`, `ai_calls_count`, `ai_real_calls_count`, `ai_errors_count`, `ai_input_tokens`, `ai_output_tokens`, `ai_total_tokens`, `ai_estimated_cost_usd`.
+- **Trường bổ sung trong từng `decisions[]` (từ Tuần 3):** `candidates[].score`, `candidates[].score_source` (`rule_filter` | `rapidfuzz`), `rejected_candidates[]` (tối đa 3 SKU gần nhất bị loại kèm thuộc tính gây loại), `ai_suggestions[]` (gợi ý AI chưa xác minh chỉ để người duyệt xem), `ai_trace`, `error_code`, `error_message`.
 
 - **Phản hồi:**
   - `200 OK`: `MatchRunResponse` gồm `decisions[]` theo thứ tự `line_no`, `blocked_lines_count`, và `can_export: false` (chỉ mở sau khi phê duyệt ở Tuần 4).

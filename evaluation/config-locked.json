@@ -1,0 +1,32 @@
+{
+  "locked_at_session": "S17",
+  "status": "candidate_mvp_locked_for_dev_pending_s32_test_freeze",
+  "selection_basis": "dev (40 synthetic RFQs); A, B, C-mock, and C-real tied at 0 wrong drafts and 40/40 exact match; config_b chosen for offline zero-cost execution plus post-filter RapidFuzz ranking.",
+  "source_commit": "0e36e9f",
+  "catalog_source_workbook_sha256": "a784c449082ea7945873f44fa086e06d0913b311f189ea53bb2b2ebd27729124",
+  "catalog_version": "v1",
+  "default_config": {
+    "config_name": "config_b",
+    "config_version": "3.0.0",
+    "ai_mode": "off",
+    "erp_mode": "mock",
+    "ranker": "rapidfuzz_token_set_sort_avg",
+    "max_ranked_candidates": 5
+  },
+  "optional_ai_assist_config": {
+    "config_name": "config_c",
+    "config_version": "3.0.0",
+    "ai_mode": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "extract_v1",
+    "temperature": 0.0,
+    "thinking_level": "minimal",
+    "store": false,
+    "timeout_seconds": 8.0,
+    "max_retries": 1,
+    "max_calls_per_run": 50,
+    "max_cost_usd": 0.25,
+    "key_policy": "single_key_only_no_rotation"
+  },
+  "embedding_experiment": "skipped_no_dev_synonym_errors"
+}

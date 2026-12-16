@@ -1,0 +1,72 @@
+{
+  "total": 40,
+  "unique_ids": 40,
+  "technical_errors": 0,
+  "metrics": {
+    "wrong_drafts": 0,
+    "predicted_drafts": 16,
+    "correct_drafts": 16,
+    "eligible_drafts": 16,
+    "draft_precision": 1.0,
+    "draft_recall": 1.0,
+    "draft_rate": 0.4,
+    "exact_matches": 40,
+    "exact_match_rate": 1.0,
+    "priced_rows": 24,
+    "top1_sku_matches": 24,
+    "top1_sku_rate": 1.0,
+    "recall_at_5_matches": 24,
+    "recall_at_5_rate": 1.0
+  },
+  "arithmetic_check": {
+    "checked": 24,
+    "passed": 24,
+    "failures": []
+  },
+  "route_counts": {
+    "expected": {
+      "CLARIFY": 6,
+      "CONFLICT": 5,
+      "DRAFT": 16,
+      "NO_MATCH": 5,
+      "PACK_REVIEW": 8
+    },
+    "predicted": {
+      "CLARIFY": 6,
+      "CONFLICT": 5,
+      "DRAFT": 16,
+      "NO_MATCH": 5,
+      "PACK_REVIEW": 8
+    }
+  },
+  "errors": [],
+  "meta": {
+    "timestamp_utc": "2026-12-16T04:46:36.172974+00:00",
+    "split": "dev",
+    "config_name": "config_b",
+    "config_version": "3.0.0",
+    "catalog_version": "v1",
+    "source_workbook_sha256": "a784c449082ea7945873f44fa086e06d0913b311f189ea53bb2b2ebd27729124",
+    "transport_mode": "asgi_inprocess",
+    "ai_mode": "off",
+    "model_name": null,
+    "prompt_version": null,
+    "ai_calls": 0,
+    "real_ai_calls": 0,
+    "ai_errors": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "estimated_cost_usd": null,
+    "git": {
+      "commit": "0e36e9f",
+      "dirty": true
+    },
+    "total_rows": 40,
+    "unique_ids": 40,
+    "errors_count": 0,
+    "latency_ms_p50": 50.823,
+    "latency_ms_p95": 80.006,
+    "output_jsonl": "evaluation\\runs\\config-b-dev.jsonl"
+  }
+}

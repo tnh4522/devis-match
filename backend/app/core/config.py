@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     catalog_data_dir: str = "/data/catalog"
 
     # Matching & external integrations (offline/mocked by default)
-    default_match_config: MatchConfigName = "baseline_a"
+    default_match_config: MatchConfigName = "config_b"
     erp_mode: Literal["mock", "odoo"] = "mock"
     ai_mode: AIMode = "off"
 

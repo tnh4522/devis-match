@@ -89,6 +89,10 @@ Bộ nạp (`python -m app.catalog.ingest`) tính `source_hash` = SHA-256 trên 
 | `match_runs` | `id` (int) | FK `rfq_id` (`CASCADE`), FK `catalog_version_id`, `config_name`, `config_version`, `is_initial` (lưu riêng lần chạy đầu). |
 | `line_decisions` | `id` (int) | FK `match_run_id` (`CASCADE`), FK `rfq_line_id` (`CASCADE`), `UNIQUE(match_run_id, rfq_line_id)`, `CHECK(route IN (...))`, lưu `evidence_json`, `candidates_json`, `conflicts_json`, `missing_fields_json` (`JSONB` trên PostgreSQL). |
 
+### Đã bổ sung trong Tuần 3 (`0003_ai_telemetry_and_ranking`)
+- **`match_runs`:** thêm `ai_mode`, `model_name`, `prompt_version`, `ai_calls_count`, `ai_real_calls_count`, `ai_errors_count`, `ai_input_tokens`, `ai_output_tokens`, `ai_total_tokens`, `ai_estimated_cost_usd`.
+- **`line_decisions`:** thêm `rejected_candidates_json`, `ai_suggestions_json`, `ai_trace_json` (`JSONB` trên PostgreSQL).
+
 ### Dự kiến bổ sung ở các tuần sau (theo mục 4.3 kế hoạch)
 - **Tuần 4:** `review_events`, `quotes`, `quote_lines`.
 - **Tuần 5:** `erp_exports`.

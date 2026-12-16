@@ -1,0 +1,72 @@
+{
+  "total": 12,
+  "unique_ids": 12,
+  "technical_errors": 0,
+  "metrics": {
+    "wrong_drafts": 0,
+    "predicted_drafts": 2,
+    "correct_drafts": 2,
+    "eligible_drafts": 2,
+    "draft_precision": 1.0,
+    "draft_recall": 1.0,
+    "draft_rate": 0.16666666666666666,
+    "exact_matches": 12,
+    "exact_match_rate": 1.0,
+    "priced_rows": 4,
+    "top1_sku_matches": 4,
+    "top1_sku_rate": 1.0,
+    "recall_at_5_matches": 4,
+    "recall_at_5_rate": 1.0
+  },
+  "arithmetic_check": {
+    "checked": 4,
+    "passed": 4,
+    "failures": []
+  },
+  "route_counts": {
+    "expected": {
+      "CLARIFY": 3,
+      "CONFLICT": 3,
+      "DRAFT": 2,
+      "NO_MATCH": 2,
+      "PACK_REVIEW": 2
+    },
+    "predicted": {
+      "CLARIFY": 3,
+      "CONFLICT": 3,
+      "DRAFT": 2,
+      "NO_MATCH": 2,
+      "PACK_REVIEW": 2
+    }
+  },
+  "errors": [],
+  "meta": {
+    "timestamp_utc": "2026-12-16T04:47:17.265194+00:00",
+    "split": "challenge",
+    "config_name": "config_c",
+    "config_version": "3.0.0",
+    "catalog_version": "v1",
+    "source_workbook_sha256": "a784c449082ea7945873f44fa086e06d0913b311f189ea53bb2b2ebd27729124",
+    "transport_mode": "asgi_inprocess",
+    "ai_mode": "gemini",
+    "model_name": "gemini-3.5-flash-lite",
+    "prompt_version": "extract_v1",
+    "ai_calls": 3,
+    "real_ai_calls": 3,
+    "ai_errors": 0,
+    "input_tokens": 646,
+    "output_tokens": 530,
+    "total_tokens": 1176,
+    "estimated_cost_usd": 0.0015188,
+    "git": {
+      "commit": "0e36e9f",
+      "dirty": true
+    },
+    "total_rows": 12,
+    "unique_ids": 12,
+    "errors_count": 0,
+    "latency_ms_p50": 47.791,
+    "latency_ms_p95": 3179.644,
+    "output_jsonl": "evaluation\\runs\\config-c-real-challenge.jsonl"
+  }
+}

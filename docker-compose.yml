@@ -24,7 +24,7 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-devismatch}:${POSTGRES_PASSWORD:-devismatch_local}@db:5432/${POSTGRES_DB:-devismatch}
       CATALOG_DATA_DIR: /data/catalog
-      DEFAULT_MATCH_CONFIG: ${DEFAULT_MATCH_CONFIG:-baseline_a}
+      DEFAULT_MATCH_CONFIG: ${DEFAULT_MATCH_CONFIG:-config_b}
       ERP_MODE: ${ERP_MODE:-mock}
       AI_MODE: ${AI_MODE:-off}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
