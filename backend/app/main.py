@@ -4,6 +4,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.api.routes import router as api_router
 from app.core.config import Settings, get_settings
 from app.db.session import get_db
 
@@ -12,9 +13,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app_settings = settings or get_settings()
     app = FastAPI(
         title=app_settings.app_name,
-        version="0.1.0",
+        version="0.2.0",
         description="French RFQ-to-ERP-SKU matching and quote approval API.",
     )
+    app.include_router(api_router)
 
     @app.get("/health", tags=["system"])
     def health_check(db: Session = Depends(get_db)) -> JSONResponse:

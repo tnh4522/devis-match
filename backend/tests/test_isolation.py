@@ -43,3 +43,9 @@ def test_docker_compose_does_not_mount_ground_truth_or_raw_workbook() -> None:
         assert "ground_truth" not in stripped
         assert "expected" not in stripped.lower()
         assert "rfq_test" not in stripped
+
+
+def test_eval_runner_never_reads_ground_truth() -> None:
+    runner = (REPO_ROOT / "evaluation" / "run_eval.py").read_text(encoding="utf-8").lower()
+    assert "ground_truth" not in runner
+    assert "expected_" not in runner

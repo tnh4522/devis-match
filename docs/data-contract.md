@@ -81,8 +81,16 @@ Bộ nạp (`python -m app.catalog.ingest`) tính `source_hash` = SHA-256 trên 
 | `products` | `id` (int) | `UNIQUE(catalog_version_id, sku)`, `UNIQUE(catalog_version_id, head, thread_mm, length_mm, grade)`, `CHECK` miền giá trị `head`, `grade`, `currency='EUR'`, số dương cho `thread_mm`, `length_mm`, `pack_qty`, `price_cents_box`. |
 | `customer_aliases` | `id` (int) | `UNIQUE(catalog_version_id, customer_id, normalized_ref)`, FK ghép `(catalog_version_id, sku) -> products(catalog_version_id, sku)`, FK `customer_id -> customers(id)`. |
 
+### Đã bổ sung trong Tuần 2 (`0002_rfq_and_match_tables`)
+| Bảng | Khóa chính | Ràng buộc chính |
+|---|---|---|
+| `rfqs` | `id` (int) | FK `customer_id`, FK `catalog_version_id`, `CHECK(source IN ('text','xlsx','api'))`, `CHECK(version >= 1)`. |
+| `rfq_lines` | `id` (int) | FK `rfq_id` (`CASCADE`), `UNIQUE(rfq_id, line_no)`, `CHECK(line_no >= 1)`. |
+| `match_runs` | `id` (int) | FK `rfq_id` (`CASCADE`), FK `catalog_version_id`, `config_name`, `config_version`, `is_initial` (lưu riêng lần chạy đầu). |
+| `line_decisions` | `id` (int) | FK `match_run_id` (`CASCADE`), FK `rfq_line_id` (`CASCADE`), `UNIQUE(match_run_id, rfq_line_id)`, `CHECK(route IN (...))`, lưu `evidence_json`, `candidates_json`, `conflicts_json`, `missing_fields_json` (`JSONB` trên PostgreSQL). |
+
 ### Dự kiến bổ sung ở các tuần sau (theo mục 4.3 kế hoạch)
-- **Tuần 2 / Tuần 4:** `rfqs`, `rfq_lines`, `match_runs`, `line_decisions`, `review_events`, `quotes`, `quote_lines`.
+- **Tuần 4:** `review_events`, `quotes`, `quote_lines`.
 - **Tuần 5:** `erp_exports`.
 
 ## 5. Khác biệt PostgreSQL vs SQLite trong kiểm thử cục bộ

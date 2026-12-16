@@ -12,7 +12,11 @@ EXPECTED_TABLES = {
     "catalog_versions",
     "customer_aliases",
     "customers",
+    "line_decisions",
+    "match_runs",
     "products",
+    "rfq_lines",
+    "rfqs",
 }
 
 

@@ -2,7 +2,7 @@
 
 French RFQ-to-ERP-SKU matching and quote approval prototype (synthetic data, offline-first MVP).
 
-> **Status:** Week 1 — Foundation and data (S01–S06).  
+> **Status:** Week 2 — Rule-based matching engine, RFQ API, and Baseline A evaluation (S07–S12).  
 > **ERP mode:** `ERP_MODE=mock` by default (Odoo 19 sandbox not yet provisioned).  
 > **AI mode:** `AI_MODE=off` by default (no external API keys required).
 
@@ -46,6 +46,17 @@ $env:TEST_DATABASE_URL = "postgresql+psycopg://devismatch:devismatch_local@local
 .\backend\.venv\Scripts\python.exe scripts/verify_week1.py --database-url "postgresql+psycopg://devismatch:devismatch_local@localhost:5432/devismatch"
 ```
 
+### 5. Week 2 Baseline A evaluation & verification (Q03–Q07)
+
+```powershell
+# Run Baseline A on the 40 dev RFQs via live API (sends only customer_id + request_fr)
+.\backend\.venv\Scripts\python.exe evaluation/run_eval.py --split dev --base-url http://localhost:8000
+# Score independently against expected_dev.csv (includes standalone 24-row arithmetic check)
+.\backend\.venv\Scripts\python.exe evaluation/score.py --split dev --predictions evaluation/runs/baseline-dev.jsonl --report-prefix evaluation/reports/baseline-dev
+# Generate Q03–Q07 evidence
+.\backend\.venv\Scripts\python.exe scripts/verify_week2.py --base-url http://localhost:8000
+```
+
 ## Documentation
 
 - [docs/scope.md](docs/scope.md) — MVP scope, field groups, and ERP branch decision
@@ -54,3 +65,4 @@ $env:TEST_DATABASE_URL = "postgresql+psycopg://devismatch:devismatch_local@local
 - [docs/decision-policy.md](docs/decision-policy.md) — 5 decision routes, fail-closed pricing, blocking rules
 - [docs/evaluation.md](docs/evaluation.md) — Wrong-draft definition and scoring metrics
 - [docs/data-contract.md](docs/data-contract.md) — Isolation boundary, CSV contracts, and DB schema
+- [docs/api-contract.md](docs/api-contract.md) — HTTP endpoints and JSON schemas (Week 2)
