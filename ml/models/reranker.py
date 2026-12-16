@@ -261,11 +261,15 @@ def train_reranker(config_path: Path, *, max_pairs_override: int | None = None) 
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = _BiEncoder(backbone).to(device)
+    if hasattr(model.enc, "embeddings"):
+        for p in model.enc.embeddings.parameters():
+            p.requires_grad = False
     epochs = int(t_cfg.get("epochs", 3))
     bsz = int(t_cfg.get("batch_size", 32))
     temp = float(t_cfg.get("temperature", 0.05))
     use_fp16 = bool(t_cfg.get("fp16", True)) and device.type == "cuda"
-    opt = torch.optim.AdamW(model.parameters(), lr=float(t_cfg.get("lr", 3e-5)), weight_decay=0.01)
+    trainable = [p for p in model.parameters() if p.requires_grad]
+    opt = torch.optim.AdamW(trainable, lr=float(t_cfg.get("lr", 3e-5)), weight_decay=0.01)
     scaler = torch.amp.GradScaler("cuda", enabled=use_fp16)
 
     fast_tok = Tokenizer.from_file(str(tok_path))
@@ -322,7 +326,18 @@ def train_reranker(config_path: Path, *, max_pairs_override: int | None = None) 
         opset_version=17,
         dynamo=False,
     )
-    quantize_dynamic(str(fp32_path), str(int8_path), weight_type=QuantType.QInt8)
+    from onnxruntime.quantization.shape_inference import quant_pre_process
+
+    prep_path = out_dir / "_prep.onnx"
+    quant_pre_process(str(fp32_path), str(prep_path), skip_symbolic_shape=True)
+    quantize_dynamic(
+        str(prep_path),
+        str(int8_path),
+        weight_type=QuantType.QUInt8,
+        per_channel=True,
+        reduce_range=True,
+    )
+    prep_path.unlink(missing_ok=True)
 
     # Precompute catalog embeddings using INT8 session
     sess = ort.InferenceSession(str(int8_path), providers=["CPUExecutionProvider"])

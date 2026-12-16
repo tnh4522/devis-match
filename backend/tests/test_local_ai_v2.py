@@ -5,6 +5,7 @@ import sys
 from collections.abc import Generator
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session
@@ -181,3 +182,123 @@ def test_rfq_extraction_report_and_benchmark_endpoints(db_engine: Engine, tmp_pa
             404,
         )
         assert tc.get("/reports/benchmarks/demo-run/assets/secret.json").status_code == 400
+
+
+
+def test_feedback_export_roundtrip(db_engine: Engine, tmp_path: Path) -> None:
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT))
+    from ml.data.export_feedback import export_override_feedback
+
+    with _make_client(db_engine, model_bundle_dir="", ai_mode="off") as tc:
+        rfq = tc.post(
+            "/rfqs",
+            json={"customer_id": "cust_atelier_nord", "lines": ["200 vis CHC M6x20 inox"]},
+        ).json()
+        tc.post(f"/rfqs/{rfq['id']}/analyze", json={"config_name": "baseline_regex"})
+        detail = tc.get(f"/rfqs/{rfq['id']}").json()
+        line_id = detail["lines"][0]["id"]
+        version = detail["version"]
+
+        rev = tc.post(
+            f"/lines/{line_id}/reviews",
+            headers={"X-Actor-Id": "alice.sales", "X-Actor-Role": "sales"},
+            json={
+                "expected_version": version,
+                "reason": "Customer confirmed grade A4 by phone",
+                "overrides": {"grade": "A4"},
+            },
+        )
+        assert rev.status_code == 200
+        assert rev.json()["latest_run"]["decisions"][0]["sku"] == "CHC-06-020-A4"
+
+    out_jsonl = tmp_path / "pending_overrides.jsonl"
+    res = export_override_feedback(str(db_engine.url), out_jsonl)
+    assert res["exported_records"] == 1
+    rows = [json.loads(ln) for ln in out_jsonl.read_text(encoding="utf-8").splitlines() if ln]
+    assert len(rows) == 1
+    assert rows[0]["text"] == "200 vis CHC M6x20 inox"
+    assert rows[0]["actor"] == "alice.sales"
+    assert rows[0]["corrected_after"]["overrides"]["grade"] == "A4"
+
+
+@pytest.mark.skipif(
+    not (MODELS_DIR / "m3_camembert_mtl_v2" / "manifest.json").is_file(),
+    reason="Trained local AI v2 bundles not present under artifacts/models/",
+)
+def test_live_local_ai_bundles_end_to_end(db_engine: Engine) -> None:
+    with _make_client(
+        db_engine,
+        model_bundle_dir=str(MODELS_DIR),
+        ai_mode="local",
+        default_match_config="ai_camembert_calibrated",
+    ) as tc:
+        models_resp = tc.get("/models")
+        assert models_resp.status_code == 200
+        by_cfg = {m["config_name"]: m for m in models_resp.json()["models"]}
+        for cfg in (
+            "baseline_regex",
+            "ai_crf",
+            "ai_bilstm_crf",
+            "ai_camembert",
+            "ai_camembert_calibrated",
+        ):
+            assert by_cfg[cfg]["available"] is True, f"{cfg} should be loaded"
+
+        # Stage 1 email intent filtering via smart_email_parsing
+        raw_email = (
+            "Objet : Demande de devis urgente\n"
+            "Bonjour,\n"
+            "- 100 vis BTR M6x20 en 316L (pas de A2)\n"
+            "- 200 vis CHC M6x20 inox\n"
+            "Bien cordialement,\n"
+            "Jean Dupont | Tél. 06 12 34 56 78\n"
+        )
+        rfq = tc.post(
+            "/rfqs",
+            json={
+                "customer_id": "cust_atelier_nord",
+                "raw_text": raw_email,
+                "smart_email_parsing": True,
+            },
+        )
+        assert rfq.status_code == 201
+        rfq_body = rfq.json()
+        assert len(rfq_body["lines"]) == 6
+        item_lines = [ln for ln in rfq_body["lines"] if ln["line_intent"] == "ITEM_LINE"]
+        assert len(item_lines) == 2
+        assert any(ln["line_intent"] == "CONTEXT_META" for ln in rfq_body["lines"])
+        assert any(ln["line_intent"] == "NON_ITEM_NOISE" for ln in rfq_body["lines"])
+
+        # Analyze with M4 (Calibrated CamemBERT) -> CH-002 synonym resolved + inox ambig -> CLARIFY
+        run = tc.post(
+            f"/rfqs/{rfq_body['id']}/analyze",
+            json={"config_name": "ai_camembert_calibrated"},
+        )
+        assert run.status_code == 200
+        decisions = run.json()["decisions"]
+        assert len(decisions) == 2
+        assert decisions[0]["route"] == "DRAFT"
+        assert decisions[0]["sku"] == "CHC-06-020-A4"
+        assert decisions[1]["route"] == "CLARIFY"
+        assert decisions[1]["sku"] is None
+
+        # Live side-by-side comparison across all 5 tiers
+        cmp = tc.post(
+            "/extract/compare",
+            json={
+                "text": "100 vis BTR M6x20 en 316L (pas de A2)",
+                "models": [
+                    "baseline_regex",
+                    "ai_crf",
+                    "ai_bilstm_crf",
+                    "ai_camembert",
+                    "ai_camembert_calibrated",
+                ],
+                "customer_id": "cust_atelier_nord",
+            },
+        )
+        assert cmp.status_code == 200
+        results = {r["config_name"]: r for r in cmp.json()["results"]}
+        assert results["ai_camembert_calibrated"]["available"] is True
+        assert results["ai_camembert_calibrated"]["route_preview"]["sku"] == "CHC-06-020-A4"

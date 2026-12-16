@@ -222,16 +222,17 @@ def calibrate_bundle(
             gv = _norm_slot_val(slot, ex.slots.get(slot))
             slot_pts[slot].append((float(conf), 1 if pv == gv else 0))
 
-    # Step 1: lowest per-field threshold keeping field error <= max_per_field_error.
+    # Step 1: lowest per-field threshold keeping field error <= max_per_field_error
+    # while preserving >= 97% slot coverage (never over-abstaining healthy slots).
     thresholds: dict[str, float] = {}
     for slot in CANONICAL_SLOTS:
         pts = slot_pts[slot]
         chosen = 0.50
-        for step in range(50, 100):
+        n_total = len(pts)
+        for step in range(50, 91):
             thr = step / 100.0
             kept = [pt for pt in pts if pt[0] >= thr]
-            if not kept:
-                chosen = 0.99
+            if not kept or (n_total > 0 and len(kept) / n_total < 0.97):
                 break
             err = 1.0 - (sum(pt[1] for pt in kept) / len(kept))
             if err <= max_per_field_error:

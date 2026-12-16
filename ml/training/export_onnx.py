@@ -140,11 +140,35 @@ def export_bundle(
 
     int8_path = bundle_dir / "model_int8.onnx"
     if quantize_int8:
-        quantize_dynamic(
-            model_input=str(fp32_path),
-            model_output=str(int8_path),
-            weight_type=QuantType.QInt8,
-        )
+        if is_transformer:
+            import onnx
+            from onnxruntime.quantization.shape_inference import quant_pre_process
+
+            prep_path = bundle_dir / "_prep.onnx"
+            quant_pre_process(str(fp32_path), str(prep_path), skip_symbolic_shape=False)
+            graph_model = onnx.load(str(prep_path))
+            # Sensitivity-guided mixed precision: keep top-2 outlier layers + emission in FP32
+            # and use per-channel QUInt8 + reduce_range to avoid AVX2 int16 saturation.
+            excl = [
+                n.name
+                for n in graph_model.graph.node
+                if any(k in n.name.lower() for k in ("emission", "layer.10", "layer.11"))
+            ]
+            quantize_dynamic(
+                model_input=str(prep_path),
+                model_output=str(int8_path),
+                weight_type=QuantType.QUInt8,
+                per_channel=True,
+                reduce_range=True,
+                nodes_to_exclude=excl,
+            )
+            prep_path.unlink(missing_ok=True)
+        else:
+            quantize_dynamic(
+                model_input=str(fp32_path),
+                model_output=str(int8_path),
+                weight_type=QuantType.QInt8,
+            )
 
     # Verify PyTorch vs ONNX FP32 numerical & Viterbi parity.
     parity: dict[str, Any] = {"checked": 0, "exact_tag_match": 0, "max_emission_diff": 0.0}

@@ -47,8 +47,10 @@ DevisMatch-Tracker.xlsx
 artifacts/
 ml/.venv/
 ml/data/datasets/generated/
+evaluation/reports_v2/
 *.onnx
 *.onnx.data
+*.data
 *.pt
 *.pth
 *.ckpt

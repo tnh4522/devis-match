@@ -10,17 +10,22 @@ This directory stores the **sealed, independently written** French RFQ evaluatio
 4. **Never mount into `backend/` or `frontend/` Docker containers** (enforced by `backend/tests/test_isolation.py`).
 5. **Lock with SHA-256** (`--write-sha256`) before running the final benchmark.
 
-## Target Coverage Checklist (~250–300 lines + ~40–50 raw emails)
+## Sealed Holdout Summary (`200` lines + `40` raw emails)
 
-- [ ] `clean` (~25 lines)
-- [ ] `typos_ocr` (~40 lines: AZERTY typos, dropped accents, `0/o`, `1/l`, glued `250pcs`, `M6x20mm`)
-- [ ] `synonyms_norms` (~45 lines: `BTR`, `DIN 912/933/7991`, `ISO 4762/4017/10642`, `NF E`, `304`, `316L`, `A4-80`, `TFHC`, `hexa`, `imbus`)
-- [ ] `reordered_prose` (~35 lines: conversational/forwarded phrasing, unusual slot order)
-- [ ] `distractor_numbers` (~35 lines: delivery dates, postal codes, phone numbers, PO/chantier IDs, prices, percentages, prompt-injection text)
-- [ ] `negation_and_conflict` (~30 lines: `"pas de A2"`, `"sauf TH"`, conflicting head/grade, `"4 boîtes de 50, soit 250 pcs"`)
-- [ ] `ambiguous_missing` (~30 lines: bare `"inox"` -> `MATERIAL_AMBIG`, missing qty/length/thread/head, `"4 boîtes"` without pack size)
-- [ ] `unseen_oov_refs_dims` (~30 lines: novel `client_ref` codes, `M3`, `M7`, `M14`, `21 mm`, `55 mm`, `100 mm`)
-- [ ] `multi_line_email` (~40–50 emails, ~800–1,000 raw lines with greetings, signatures, SIRET, disclaimers)
+- [x] `clean` (20 lines)
+- [x] `typos_ocr` (30 lines: AZERTY typos, dropped accents, `0/o`, `1/l`, glued `250pcs`, `M6x20mm`)
+- [x] `synonyms_norms` (44 lines: `BTR`, `DIN 912/933/7991`, `ISO 4762/4017/10642`, `NF E`, `304`, `316L`, `A4-80`, `TFHC`, `hexa`, `imbus`)
+- [x] `reordered_prose` (23 lines: conversational/forwarded phrasing, unusual slot order, French number words)
+- [x] `distractor_numbers` (20 lines: delivery dates, postal codes, phone numbers, PO/chantier IDs, prices, percentages, prompt-injection text)
+- [x] `negation_and_conflict` (36 lines: `"pas de A2"`, `"sauf TH"`, conflicting head/grade, `"2 boîtes de 50, soit 150 pièces"`)
+- [x] `ambiguous_missing` (37 lines: bare `"inox"` -> `MATERIAL_AMBIG`, missing qty/length/thread/head, `"4 boîtes"` without pack size)
+- [x] `unseen_oov_refs_dims` (34 lines: novel `client_ref` codes, `M3`, `M10`, `M12`, `M14`, `M16`, `M20`, `55 mm`, `100 mm`, `1.4435`, `316Ti`)
+- [x] `multi_line_email` (40 emails, 274 raw lines: `95 ITEM_LINE`, `50 CONTEXT_META`, `129 NON_ITEM_NOISE`)
+
+### Sealed SHA-256 Checksums
+
+- `gold_lines.jsonl` (`200` rows, `0` overlaps with synthetic/legacy splits): `75fa2e2d825916600f95b3a8d1e30cb60f5a5b5c5719c93cbedd0d397e6be811`
+- `gold_emails.jsonl` (`40` emails / `274` lines): `ae2c8be5c361209598004e7cca4cadf517b5ee0be6d38a4f2ee9a2a095c1303d`
 
 ## Inline Markup Format
 

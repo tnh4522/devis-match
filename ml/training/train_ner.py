@@ -429,15 +429,30 @@ def train_ner(
         model: BiLstmCrfMultiTaskModel | TransformerMtlModel = TransformerMtlModel(
             backbone, arch_cfg
         ).to(device)
+        if bool(t_cfg.get("freeze_embeddings", False)) and hasattr(
+            model.encoder.backbone, "embeddings"
+        ):
+            for p in model.encoder.backbone.embeddings.parameters():
+                p.requires_grad = False
+        freeze_layers = int(t_cfg.get("freeze_bottom_layers", 0))
+        if (
+            freeze_layers > 0
+            and hasattr(model.encoder.backbone, "encoder")
+            and hasattr(model.encoder.backbone.encoder, "layer")
+        ):
+            for layer in model.encoder.backbone.encoder.layer[:freeze_layers]:
+                for p in layer.parameters():
+                    p.requires_grad = False
         if bool(t_cfg.get("gradient_checkpointing", False)):
             model.encoder.backbone.gradient_checkpointing_enable()
 
         lr_enc = float(t_cfg.get("lr_encoder", 3e-5))
         lr_head = float(t_cfg.get("lr_head", 1e-3))
         wd = float(t_cfg.get("weight_decay", 0.01))
+        enc_params = [p for p in model.encoder.backbone.parameters() if p.requires_grad]
         optimizer = torch.optim.AdamW(
             [
-                {"params": model.encoder.backbone.parameters(), "lr": lr_enc, "weight_decay": wd},
+                {"params": enc_params, "lr": lr_enc, "weight_decay": wd},
                 {"params": model.encoder.emission.parameters(), "lr": lr_head, "weight_decay": wd},
                 {"params": model.crf.parameters(), "lr": lr_head, "weight_decay": 0.0},
                 {"params": model.span_heads.parameters(), "lr": lr_head, "weight_decay": wd},
@@ -493,10 +508,12 @@ def train_ner(
     history: list[dict[str, Any]] = []
     ckpt_path = out_dir / "best_model.pt"
 
+    total_params = sum(p.numel() for p in model.parameters())
+    trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
     print(
         f"[train_ner] {model_name} on {device} | fp16={use_fp16} | "
         f"train={len(train_ds)} dev={len(dev_ds)} | epochs={epochs} | "
-        f"params={sum(p.numel() for p in model.parameters()):,}",
+        f"params={total_params:,} (trainable={trainable_params:,})",
         flush=True,
     )
     t_start = time.perf_counter()
@@ -614,6 +631,8 @@ def train_ner(
         "train_dataset_sha256": _sha256(train_path),
         "best_epoch": best_epoch,
         "best_dev_strict_span_f1": round(best_f1, 4),
+        "total_params": total_params,
+        "trainable_params": trainable_params,
         "train_seconds": total_sec,
         "max_seq_len": max_seq_len,
         "max_subword_len": max_subword_len,
