@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 
 T = TypeVar("T")
 
-ExtractionMethod = Literal["regex", "dictionary", "computed_from_boxes"]
+ExtractionMethod = Literal["regex", "dictionary", "computed_from_boxes", "ai_verified"]
 
 
 class ExtractedField(BaseModel, Generic[T]):
@@ -56,6 +56,7 @@ class ExtractionResult(BaseModel):
     invalid_quantities: list[InvalidQuantity] = Field(default_factory=list)
 
     unparsed_numeric_tokens: list[dict[str, Any]] = Field(default_factory=list)
+    unparsed_tokens: list[str] = Field(default_factory=list)
 
     def evidence_list(self) -> list[dict[str, Any]]:
         """Serialize extracted fields with verbatim source spans for audit & UI."""

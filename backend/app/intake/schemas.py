@@ -5,7 +5,14 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.core.config import MatchConfigName
 from app.intake.splitter import MAX_DEMO_LINES
+
+
+class AnalyzeRfqRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    config_name: MatchConfigName | None = None
 
 
 class CustomerResponse(BaseModel):
@@ -74,8 +81,13 @@ class LineDecisionResponse(BaseModel):
     clarification_question_fr: str | None = None
     evidence: list[dict[str, Any]] = Field(default_factory=list)
     candidates: list[dict[str, Any]] = Field(default_factory=list)
+    rejected_candidates: list[dict[str, Any]] = Field(default_factory=list)
     conflicts: list[dict[str, Any]] = Field(default_factory=list)
     missing_fields: list[str] = Field(default_factory=list)
+    ai_suggestions: list[dict[str, Any]] = Field(default_factory=list)
+    ai_trace: dict[str, Any] | None = None
+    error_code: str | None = None
+    error_message: str | None = None
 
 
 class MatchRunResponse(BaseModel):
@@ -85,6 +97,16 @@ class MatchRunResponse(BaseModel):
     config_name: str
     config_version: str
     is_initial: bool
+    ai_mode: str = "off"
+    model_name: str | None = None
+    prompt_version: str | None = None
+    ai_calls_count: int = 0
+    ai_real_calls_count: int = 0
+    ai_errors_count: int = 0
+    ai_input_tokens: int = 0
+    ai_output_tokens: int = 0
+    ai_total_tokens: int = 0
+    ai_estimated_cost_usd: float | None = None
     blocked_lines_count: int
     can_export: bool
     created_at: datetime

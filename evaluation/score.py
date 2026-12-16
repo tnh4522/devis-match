@@ -384,13 +384,16 @@ def render_markdown(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Score DevisMatch predictions JSONL.")
-    parser.add_argument("--split", choices=("dev", "test"), default="dev")
+    parser.add_argument("--split", choices=("dev", "challenge", "test"), default="dev")
     parser.add_argument("--predictions", type=Path, required=True)
     parser.add_argument("--report-prefix", type=Path, default=None)
     parser.add_argument("--excel-csv", type=Path, default=None)
     args = parser.parse_args()
 
-    expected_path = REPO_ROOT / "evaluation" / "ground_truth" / f"expected_{args.split}.csv"
+    if args.split == "challenge":
+        expected_path = REPO_ROOT / "evaluation" / "challenge" / "challenge_expected.csv"
+    else:
+        expected_path = REPO_ROOT / "evaluation" / "ground_truth" / f"expected_{args.split}.csv"
     catalog_path = REPO_ROOT / "data" / "catalog" / "catalog.csv"
     pred_path = args.predictions.resolve()
     meta_path = pred_path.with_suffix(".meta.json")

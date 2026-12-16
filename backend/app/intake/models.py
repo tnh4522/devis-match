@@ -8,6 +8,7 @@ from sqlalchemy import (
     Boolean,
     CheckConstraint,
     DateTime,
+    Float,
     ForeignKey,
     Integer,
     String,
@@ -92,6 +93,16 @@ class MatchRun(Base):
     config_name: Mapped[str] = mapped_column(String(64), nullable=False)
     config_version: Mapped[str] = mapped_column(String(32), nullable=False)
     is_initial: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    ai_mode: Mapped[str] = mapped_column(String(16), nullable=False, default="off")
+    model_name: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    prompt_version: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    ai_calls_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    ai_real_calls_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    ai_errors_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    ai_input_tokens: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    ai_output_tokens: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    ai_total_tokens: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    ai_estimated_cost_usd: Mapped[float | None] = mapped_column(Float, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utcnow
     )
@@ -142,6 +153,13 @@ class LineDecision(Base):
     candidates_json: Mapped[list[dict[str, Any]]] = mapped_column(JSON_TYPE, nullable=False)
     conflicts_json: Mapped[list[dict[str, Any]]] = mapped_column(JSON_TYPE, nullable=False)
     missing_fields_json: Mapped[list[str]] = mapped_column(JSON_TYPE, nullable=False)
+    rejected_candidates_json: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSON_TYPE, nullable=False, default=list
+    )
+    ai_suggestions_json: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSON_TYPE, nullable=False, default=list
+    )
+    ai_trace_json: Mapped[dict[str, Any] | None] = mapped_column(JSON_TYPE, nullable=True)
     error_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(

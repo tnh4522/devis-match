@@ -1,7 +1,13 @@
+from __future__ import annotations
+
 from functools import lru_cache
 from typing import Literal
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+MatchConfigName = Literal["baseline_a", "config_b", "config_c"]
+AIMode = Literal["off", "mock", "gemini"]
 
 
 class Settings(BaseSettings):
@@ -20,8 +26,26 @@ class Settings(BaseSettings):
     )
     catalog_data_dir: str = "/data/catalog"
 
+    # Matching & external integrations (offline/mocked by default)
+    default_match_config: MatchConfigName = "baseline_a"
     erp_mode: Literal["mock", "odoo"] = "mock"
-    ai_mode: Literal["off", "mock", "gemini"] = "off"
+    ai_mode: AIMode = "off"
+
+    # Gemini structured extraction settings (never rotated across multiple keys)
+    gemini_api_key: SecretStr = SecretStr("")
+    gemini_api_key_1: SecretStr = SecretStr("")
+    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_timeout_seconds: float = 8.0
+    gemini_max_retries: int = 1
+    gemini_max_calls_per_run: int = 50
+    gemini_max_cost_usd: float = 0.25
+
+    def resolved_gemini_api_key(self) -> str:
+        """Return a single configured Gemini API key without logging or rotating."""
+        primary = self.gemini_api_key.get_secret_value().strip()
+        if primary:
+            return primary
+        return self.gemini_api_key_1.get_secret_value().strip()
 
 
 @lru_cache(maxsize=1)

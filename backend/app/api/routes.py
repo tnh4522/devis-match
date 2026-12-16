@@ -1,12 +1,14 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Body, Depends, HTTPException, Request, status
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from app.catalog.repository import list_customers
+from app.core.config import MatchConfigName
 from app.db.session import get_db
 from app.intake.schemas import (
+    AnalyzeRfqRequest,
     CreateRfqRequest,
     CustomerResponse,
     MatchRunResponse,
@@ -63,10 +65,23 @@ def get_rfq_by_id(rfq_id: int, db: Session = Depends(get_db)) -> RfqDetailRespon
     tags=["rfqs"],
 )
 def post_analyze_rfq(
-    rfq_id: int, db: Session = Depends(get_db)
+    rfq_id: int,
+    request: Request,
+    config_name: MatchConfigName | None = None,
+    payload: AnalyzeRfqRequest | None = Body(default=None),
+    db: Session = Depends(get_db),
 ) -> MatchRunResponse | JSONResponse:
+    chosen = (payload.config_name if payload is not None else None) or config_name
+    app_settings = getattr(request.app.state, "settings", None)
+    extractor = getattr(request.app.state, "ai_extractor", None)
     try:
-        return analyze_rfq(db, rfq_id)
+        return analyze_rfq(
+            db,
+            rfq_id,
+            config_name=chosen,
+            settings=app_settings,
+            ai_extractor=extractor,
+        )
     except NotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except BatchValidationError as exc:

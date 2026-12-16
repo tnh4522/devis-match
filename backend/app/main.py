@@ -13,9 +13,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app_settings = settings or get_settings()
     app = FastAPI(
         title=app_settings.app_name,
-        version="0.2.0",
+        version="0.3.0",
         description="French RFQ-to-ERP-SKU matching and quote approval API.",
     )
+    app.state.settings = app_settings
+    app.state.ai_extractor = None
     app.include_router(api_router)
 
     @app.get("/health", tags=["system"])

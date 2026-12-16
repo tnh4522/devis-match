@@ -24,8 +24,16 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-devismatch}:${POSTGRES_PASSWORD:-devismatch_local}@db:5432/${POSTGRES_DB:-devismatch}
       CATALOG_DATA_DIR: /data/catalog
+      DEFAULT_MATCH_CONFIG: ${DEFAULT_MATCH_CONFIG:-baseline_a}
       ERP_MODE: ${ERP_MODE:-mock}
       AI_MODE: ${AI_MODE:-off}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_API_KEY_1: ${GEMINI_API_KEY_1:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      GEMINI_TIMEOUT_SECONDS: ${GEMINI_TIMEOUT_SECONDS:-8.0}
+      GEMINI_MAX_RETRIES: ${GEMINI_MAX_RETRIES:-1}
+      GEMINI_MAX_CALLS_PER_RUN: ${GEMINI_MAX_CALLS_PER_RUN:-50}
+      GEMINI_MAX_COST_USD: ${GEMINI_MAX_COST_USD:-0.25}
     ports:
       - "${API_PORT:-8000}:8000"
     volumes:
