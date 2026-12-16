@@ -1,0 +1,79 @@
+{
+  "case": "Q16",
+  "priority": "P0",
+  "passed": true,
+  "recorded_at_utc": "2026-12-16T05:54:57.266104+00:00",
+  "source_report": "evaluation\\reports\\locked-config-b-test-report.json",
+  "meta": {
+    "timestamp_utc": "2026-12-16T05:54:56.607625+00:00",
+    "split": "test",
+    "config_name": "config_b",
+    "config_version": "3.0.0",
+    "catalog_version": "v1",
+    "source_workbook_sha256": "a784c449082ea7945873f44fa086e06d0913b311f189ea53bb2b2ebd27729124",
+    "transport_mode": "http",
+    "ai_mode": "off",
+    "model_name": null,
+    "prompt_version": null,
+    "ai_calls": 0,
+    "real_ai_calls": 0,
+    "ai_errors": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "estimated_cost_usd": null,
+    "git": {
+      "commit": "74a0ae5",
+      "dirty": false
+    },
+    "total_rows": 20,
+    "unique_ids": 20,
+    "errors_count": 0,
+    "latency_ms_p50": 137.485,
+    "latency_ms_p95": 178.428,
+    "output_jsonl": "evaluation\\runs\\locked-config-b-test.jsonl"
+  },
+  "total": 20,
+  "unique_ids": 20,
+  "technical_errors": 0,
+  "metrics": {
+    "wrong_drafts": 0,
+    "predicted_drafts": 7,
+    "correct_drafts": 7,
+    "eligible_drafts": 7,
+    "draft_precision": 1.0,
+    "draft_recall": 1.0,
+    "draft_rate": 0.35,
+    "exact_matches": 20,
+    "exact_match_rate": 1.0,
+    "priced_rows": 12,
+    "top1_sku_matches": 12,
+    "top1_sku_rate": 1.0,
+    "recall_at_5_matches": 12,
+    "recall_at_5_rate": 1.0
+  },
+  "arithmetic_check": {
+    "checked": 12,
+    "passed": 12,
+    "failures": []
+  },
+  "route_counts": {
+    "expected": {
+      "CLARIFY": 3,
+      "CONFLICT": 3,
+      "DRAFT": 7,
+      "NO_MATCH": 2,
+      "PACK_REVIEW": 5
+    },
+    "predicted": {
+      "CLARIFY": 3,
+      "CONFLICT": 3,
+      "DRAFT": 7,
+      "NO_MATCH": 2,
+      "PACK_REVIEW": 5
+    }
+  },
+  "errors_count": 0,
+  "wrong_draft_ids": [],
+  "note": "Primary one-shot blind holdout run on 20 synthetic test RFQs (DM-041..DM-060)."
+}

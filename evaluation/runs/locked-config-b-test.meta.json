@@ -1,0 +1,29 @@
+{
+  "timestamp_utc": "2026-12-16T05:54:56.607625+00:00",
+  "split": "test",
+  "config_name": "config_b",
+  "config_version": "3.0.0",
+  "catalog_version": "v1",
+  "source_workbook_sha256": "a784c449082ea7945873f44fa086e06d0913b311f189ea53bb2b2ebd27729124",
+  "transport_mode": "http",
+  "ai_mode": "off",
+  "model_name": null,
+  "prompt_version": null,
+  "ai_calls": 0,
+  "real_ai_calls": 0,
+  "ai_errors": 0,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "total_tokens": 0,
+  "estimated_cost_usd": null,
+  "git": {
+    "commit": "74a0ae5",
+    "dirty": false
+  },
+  "total_rows": 20,
+  "unique_ids": 20,
+  "errors_count": 0,
+  "latency_ms_p50": 137.485,
+  "latency_ms_p95": 178.428,
+  "output_jsonl": "evaluation\\runs\\locked-config-b-test.jsonl"
+}
