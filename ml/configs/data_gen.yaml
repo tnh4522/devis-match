@@ -1,0 +1,30 @@
+seed: 42
+
+counts:
+  train_synth: 12000
+  dev_synth: 2000
+  test_synth_ood: 2500
+
+email_counts:
+  train_synth: 1200
+  dev_synth: 200
+  test_synth_ood: 250
+
+output_dir: ml/data/datasets/generated
+
+# Scenario probabilities (normalized automatically during generation)
+scenario_weights:
+  full_spec_clean: 0.14
+  full_spec_synonym: 0.17
+  full_spec_typo: 0.14
+  full_spec_reordered: 0.11
+  full_spec_distractor: 0.10
+  box_pack: 0.06
+  ambiguous_box: 0.03
+  unit_conflict: 0.03
+  missing_grade_inox: 0.06
+  missing_dim_or_qty: 0.04
+  alias_ref: 0.06
+  alias_ref_with_spec: 0.03
+  negation: 0.05
+  conflicting_attr: 0.03

@@ -288,7 +288,9 @@ def bioes_to_spans(tokens: list[TokenSpan], tags: list[str], text: str) -> list[
             _flush(idx - 1)
             tok = tokens[idx]
             spans.append(
-                EntitySpan(label=entity, start=tok.start, end=tok.end, text=text[tok.start:tok.end])
+                EntitySpan(
+                    label=entity, start=tok.start, end=tok.end, text=text[tok.start : tok.end]
+                )
             )
         elif prefix == "B":
             _flush(idx - 1)
@@ -307,7 +309,7 @@ def bioes_to_spans(tokens: list[TokenSpan], tags: list[str], text: str) -> list[
                 tok = tokens[idx]
                 spans.append(
                     EntitySpan(
-                        label=entity, start=tok.start, end=tok.end, text=text[tok.start:tok.end]
+                        label=entity, start=tok.start, end=tok.end, text=text[tok.start : tok.end]
                     )
                 )
         else:
@@ -363,7 +365,7 @@ class RfqExample:
         if self.slots.get("unit") not in (None, "PIECE", "BOX"):
             raise ValueError(f"Invalid canonical unit {self.slots.get('unit')!r} in {self.id}")
         for span in self.spans:
-            actual = self.text[span.start:span.end]
+            actual = self.text[span.start : span.end]
             if actual != span.text:
                 raise SpanAlignmentError(
                     f"{self.id}: span {span.label}[{span.start}:{span.end}] "

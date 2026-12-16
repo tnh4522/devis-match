@@ -52,8 +52,8 @@ jobs:
           DATABASE_URL: postgresql+psycopg://devismatch:devismatch_ci@localhost:5432/devismatch_test
         run: alembic upgrade head
 
-      - name: Run ML stdlib schema tests
-        run: PYTHONPATH=.. pytest -v ../ml/tests/test_schema.py
+      - name: Run ML stdlib schema and data tests
+        run: PYTHONPATH=.. pytest -v ../ml/tests/test_schema.py ../ml/tests/test_data_pipeline.py
 
       - name: Run pytest (including DB connectivity check)
         env:
