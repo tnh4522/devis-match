@@ -38,3 +38,7 @@ test-results/
 
 # Logs
 *.log
+
+# Local planning & tracking docs
+DevisMatch-Implementation-Plan-VI.md
+DevisMatch-Tracker.xlsx
