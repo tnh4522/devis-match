@@ -13,12 +13,12 @@ from app.main import create_app
 def test_health_check_ok(client: TestClient) -> None:
     response = client.get("/health")
     assert response.status_code == 200
-    assert response.json() == {
-        "status": "ok",
-        "database": "ok",
-        "erp_mode": "mock",
-        "ai_mode": "off",
-    }
+    body = response.json()
+    assert body["status"] == "ok"
+    assert body["database"] == "ok"
+    assert body["erp_mode"] == "mock"
+    assert body["ai_mode"] == "off"
+    assert "baseline_regex" in body["available_models"]
 
 
 def test_health_check_returns_503_without_leaking_credentials() -> None:
@@ -43,11 +43,10 @@ def test_health_check_returns_503_without_leaking_credentials() -> None:
         response = broken_client.get("/health")
 
     assert response.status_code == 503
-    assert response.json() == {
-        "status": "degraded",
-        "database": "error",
-        "erp_mode": "mock",
-        "ai_mode": "off",
-    }
+    body = response.json()
+    assert body["status"] == "degraded"
+    assert body["database"] == "error"
+    assert body["erp_mode"] == "mock"
+    assert body["ai_mode"] == "off"
     assert "secret_pass" not in response.text
     assert "secret_user" not in response.text

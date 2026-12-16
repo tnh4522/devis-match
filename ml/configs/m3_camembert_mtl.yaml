@@ -1,0 +1,31 @@
+seed: 42
+model_name: m3_camembert_mtl
+backbone: camembert-base
+train_path: ml/data/datasets/generated/train_synth.jsonl
+dev_path: ml/data/datasets/generated/dev_synth.jsonl
+output_dir: artifacts/models/m3_camembert_mtl_v2
+
+max_subword_len: 160
+max_word_len: 128
+
+arch:
+  dropout: 0.2
+
+# Tuned to run smoothly on Colab/Kaggle T4 (16 GB) AND on local GTX 1650 Ti (4 GB)
+# using fp16 + gradient checkpointing + batch_size=8, grad_accum=4 (effective 32).
+train:
+  epochs: 3
+  batch_size: 8
+  grad_accum: 4
+  lr_encoder: 0.00003
+  lr_head: 0.001
+  weight_decay: 0.01
+  warmup_ratio: 0.1
+  grad_clip: 1.0
+  patience: 2
+  fp16: true
+  gradient_checkpointing: true
+  label_smoothing: 0.05
+  lambda_head: 0.5
+  lambda_grade: 0.5
+  lambda_unit: 0.25

@@ -4,6 +4,7 @@ import {
   ApiError,
   getRfq,
   getRfqEvents,
+  getRfqExtractionReportUrl,
   listProducts,
   submitLineReview,
   submitPackConsent,
@@ -388,6 +389,21 @@ export function LineReviewPage({
           >
             Refresh Catalog &amp; Re-analyze
           </button>
+          <a
+            className="btn btn-sm"
+            href={getRfqExtractionReportUrl(rfq.id, "csv")}
+            download
+          >
+            Extraction CSV
+          </a>
+          <a
+            className="btn btn-sm"
+            href={getRfqExtractionReportUrl(rfq.id, "json")}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Extraction JSON
+          </a>
           <button type="button" className="btn btn-primary" onClick={onNavigateQuotes}>
             Go to Quote &amp; Export
             <ArrowRightIcon className="icon" />
@@ -564,7 +580,55 @@ export function LineReviewPage({
                   <span className="field-label">
                     Original French text (verbatim, color-coded evidence spans)
                   </span>
-                  <EvidenceText text={selectedLine.request_fr} evidence={dec.evidence} />
+                  <EvidenceText
+                    text={selectedLine.request_fr}
+                    evidence={dec.evidence}
+                    negatedSpans={
+                      Array.isArray(dec.ai_trace?.raw_spans)
+                        ? (
+                            dec.ai_trace.raw_spans as Array<{
+                              label: string;
+                              start: number;
+                              end: number;
+                              text: string;
+                              confidence?: number | null;
+                            }>
+                          ).filter((s) => s.label === "NEGATED_ATTR")
+                        : undefined
+                    }
+                    ambiguousMaterialSpans={
+                      Array.isArray(dec.ai_trace?.raw_spans)
+                        ? (
+                            dec.ai_trace.raw_spans as Array<{
+                              label: string;
+                              start: number;
+                              end: number;
+                              text: string;
+                              confidence?: number | null;
+                            }>
+                          ).filter((s) => s.label === "MATERIAL_AMBIG")
+                        : undefined
+                    }
+                  />
+                  {dec.ai_trace && typeof dec.ai_trace.model === "string" && (
+                    <div className="ai-trace-bar">
+                      <span>
+                        Model: <strong>{String(dec.ai_trace.model)}</strong>
+                      </span>
+                      {typeof dec.ai_trace.latency_ms === "number" && (
+                        <span>· {dec.ai_trace.latency_ms.toFixed(1)} ms</span>
+                      )}
+                      {typeof dec.ai_trace.calibration_version === "string" && (
+                        <span>· {dec.ai_trace.calibration_version}</span>
+                      )}
+                      {Array.isArray(dec.ai_trace.abstained_fields) &&
+                        dec.ai_trace.abstained_fields.length > 0 && (
+                          <span className="badge badge-amber">
+                            Abstained: {(dec.ai_trace.abstained_fields as string[]).join(", ")}
+                          </span>
+                        )}
+                    </div>
+                  )}
                 </div>
 
                 <div className="grid-metrics" style={{ marginTop: 14 }}>

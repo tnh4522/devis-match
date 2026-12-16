@@ -10,6 +10,7 @@ from app.catalog.repository import get_active_catalog_version, get_customer_by_i
 from app.core.config import MatchConfigName, Settings, get_settings
 from app.extraction.ai_extractor import AIExtractor, build_ai_extractor
 from app.extraction.ai_schemas import PROMPT_VERSION
+from app.extraction.local_runtime import LineExtractor, ModelRegistry
 from app.intake.models import LineDecision, MatchRun, Rfq, RfqLine
 from app.intake.schemas import (
     CreateRfqRequest,
@@ -24,6 +25,7 @@ from app.intake.splitter import split_raw_text
 from app.intake.xlsx_import import ParsedXlsxLine
 from app.matching.engine import (
     CONFIG_VERSIONS,
+    V2_AI_FIRST_CONFIGS,
     InvalidQuantityError,
     match_text_line,
 )
@@ -104,14 +106,15 @@ def _serialize_run(rfq: Rfq, run: MatchRun) -> MatchRunResponse:
         is_initial=run.is_initial,
         ai_mode=run.ai_mode,
         model_name=run.model_name,
+        model_family=run.model_family,
+        model_artifact_sha256=run.model_artifact_sha256,
+        calibration_version=run.calibration_version,
         prompt_version=run.prompt_version,
         ai_calls_count=run.ai_calls_count,
         ai_real_calls_count=run.ai_real_calls_count,
         ai_errors_count=run.ai_errors_count,
-        ai_input_tokens=run.ai_input_tokens,
-        ai_output_tokens=run.ai_output_tokens,
-        ai_total_tokens=run.ai_total_tokens,
-        ai_estimated_cost_usd=run.ai_estimated_cost_usd,
+        total_inference_ms=run.total_inference_ms,
+        abstained_fields_count=run.abstained_fields_count,
         blocked_lines_count=blocked,
         can_export=False,
         created_at=run.created_at,
@@ -161,9 +164,13 @@ def serialize_rfq(session: Session, rfq: Rfq) -> RfqDetailResponse:
 
     line_responses: list[RfqLineResponse] = []
     blocked_count = 0
+    item_line_count = 0
     for line in sorted(rfq.lines, key=lambda ln: ln.line_no):
+        is_item = line.line_intent == "ITEM_LINE"
+        if is_item:
+            item_line_count += 1
         dec = line.effective_decision
-        if dec is None and latest is not None:
+        if dec is None and latest is not None and is_item:
             dec = next((d for d in latest.decisions if d.rfq_line_id == line.id), None)
 
         consent = get_line_consent_state(
@@ -183,7 +190,7 @@ def serialize_rfq(session: Session, rfq: Rfq) -> RfqDetailResponse:
                 or (dec.route == "PACK_REVIEW" and consent.status == "ACCEPTED")
             ) and _line_matches_active_catalog(dec, active_products):
                 ready = True
-        if not ready:
+        if is_item and not ready:
             blocked_count += 1
 
         line_responses.append(
@@ -191,12 +198,14 @@ def serialize_rfq(session: Session, rfq: Rfq) -> RfqDetailResponse:
                 id=line.id,
                 line_no=line.line_no,
                 request_fr=line.request_fr,
+                line_intent=line.line_intent,
+                intent_confidence=line.intent_confidence,
                 version=line.version,
                 overrides=dict(line.overrides_json) if line.overrides_json else None,
                 consent_status=consent.status,
                 consented_qty=consent.consented_qty,
                 consent_source=consent.consent_source,
-                ready_for_quote=ready,
+                ready_for_quote=ready if is_item else True,
                 effective_decision=dec_resp,
             )
         )
@@ -242,7 +251,7 @@ def serialize_rfq(session: Session, rfq: Rfq) -> RfqDetailResponse:
         notes=rfq.notes,
         version=rfq.version,
         blocked_lines_count=blocked_count,
-        ready_for_quote=bool(line_responses) and blocked_count == 0,
+        ready_for_quote=item_line_count > 0 and blocked_count == 0,
         can_export=any_exportable,
         created_at=rfq.created_at,
         updated_at=rfq.updated_at,
@@ -252,7 +261,12 @@ def serialize_rfq(session: Session, rfq: Rfq) -> RfqDetailResponse:
     )
 
 
-def create_rfq(session: Session, payload: CreateRfqRequest) -> RfqDetailResponse:
+def create_rfq(
+    session: Session,
+    payload: CreateRfqRequest,
+    *,
+    model_registry: ModelRegistry | None = None,
+) -> RfqDetailResponse:
     customer = get_customer_by_id(session, payload.customer_id)
     if customer is None:
         raise NotFoundError(f"Unknown customer_id: {payload.customer_id!r}")
@@ -269,6 +283,16 @@ def create_rfq(session: Session, payload: CreateRfqRequest) -> RfqDetailResponse
         line_texts = split_raw_text(payload.raw_text)
         raw_text = payload.raw_text
 
+    intents: list[tuple[str, float | None]] = [("ITEM_LINE", None) for _ in line_texts]
+    if payload.smart_email_parsing and len(line_texts) > 1 and model_registry is not None:
+        clf = model_registry.get_intent_classifier()
+        if clf is not None:
+            classified, _ms = clf.classify(line_texts)
+            intents = [(lbl, conf) for lbl, conf in classified]
+            # Fail safe: if every single line was classified non-item, keep them all as ITEM_LINE.
+            if not any(lbl == "ITEM_LINE" for lbl, _ in intents):
+                intents = [("ITEM_LINE", None) for _ in line_texts]
+
     rfq = Rfq(
         customer_id=customer.id,
         catalog_version_id=version.id,
@@ -282,8 +306,17 @@ def create_rfq(session: Session, payload: CreateRfqRequest) -> RfqDetailResponse
 
     session.add_all(
         [
-            RfqLine(rfq_id=rfq.id, line_no=idx, request_fr=text, version=1)
-            for idx, text in enumerate(line_texts, start=1)
+            RfqLine(
+                rfq_id=rfq.id,
+                line_no=idx,
+                request_fr=text,
+                line_intent=intent_lbl,
+                intent_confidence=intent_conf,
+                version=1,
+            )
+            for idx, (text, (intent_lbl, intent_conf)) in enumerate(
+                zip(line_texts, intents, strict=True), start=1
+            )
         ]
     )
     session.commit()
@@ -427,14 +460,31 @@ def analyze_rfq(
     refresh_catalog: bool = False,
     settings: Settings | None = None,
     ai_extractor: AIExtractor | None = None,
+    model_registry: ModelRegistry | None = None,
 ) -> MatchRunResponse:
     app_settings = settings or get_settings()
     chosen_config: MatchConfigName = config_name or app_settings.default_match_config
     config_version = CONFIG_VERSIONS[chosen_config]
 
+    registry = model_registry
+    if registry is None and app_settings.model_bundle_dir:
+        registry = ModelRegistry(app_settings.model_bundle_dir)
+
     extractor: AIExtractor | None = None
+    line_extractor: LineExtractor | None = None
     effective_ai_mode = "off"
-    if chosen_config == "config_c":
+    if chosen_config in V2_AI_FIRST_CONFIGS:
+        if registry is not None:
+            line_extractor = registry.get_extractor(chosen_config)
+        elif chosen_config == "baseline_regex":
+            line_extractor = ModelRegistry(None).get_extractor("baseline_regex")
+        if chosen_config == "baseline_regex":
+            effective_ai_mode = "off"
+        elif line_extractor is not None:
+            effective_ai_mode = "local"
+        else:
+            effective_ai_mode = "off"
+    elif chosen_config == "config_c":
         if ai_extractor is not None:
             extractor = ai_extractor
             effective_ai_mode = "local" if ai_extractor.is_real else "mock"
@@ -445,6 +495,14 @@ def analyze_rfq(
                 if extractor.is_real
                 else ("mock" if app_settings.ai_mode == "mock" else "off")
             )
+
+    rank_scorer = None
+    rank_score_source = "rapidfuzz"
+    if app_settings.reranker_mode == "semantic" and registry is not None:
+        rr = registry.get_reranker()
+        if rr is not None:
+            rank_scorer = rr.score_product
+            rank_score_source = "semantic_biencoder"
 
     rfq = load_rfq(session, rfq_id)
     target_catalog_version_id = rfq.catalog_version_id
@@ -460,6 +518,8 @@ def analyze_rfq(
     outputs = []
     validation_errors: list[dict[str, Any]] = []
     for line in rfq.lines:
+        if line.line_intent != "ITEM_LINE":
+            continue
         attr_overrides, forced_sku = split_stored_overrides(line.overrides_json)
         try:
             out = match_text_line(
@@ -470,6 +530,9 @@ def analyze_rfq(
                 catalog_version_id=target_catalog_version_id,
                 config_name=chosen_config,
                 ai_extractor=extractor,
+                line_extractor=line_extractor,
+                rank_scorer=rank_scorer,
+                rank_score_source=rank_score_source,
                 overrides=attr_overrides,
                 forced_sku=forced_sku,
             )
@@ -496,12 +559,13 @@ def analyze_rfq(
     ai_calls = 0
     ai_real_calls = 0
     ai_errors = 0
-    ai_in_tok = 0
-    ai_out_tok = 0
-    ai_tot_tok = 0
-    cost_sum = 0.0
-    has_cost = False
+    total_ms = 0.0
+    has_ms = False
+    abstained_total = 0
     model_used: str | None = None
+    model_family: str | None = None
+    artifact_sha: str | None = None
+    cal_ver: str | None = None
     for _line, out in outputs:
         trace = out.ai_trace
         if not trace:
@@ -513,16 +577,18 @@ def analyze_rfq(
                 ai_real_calls += 1
             if st != "ok":
                 ai_errors += 1
-            ai_in_tok += int(trace.get("input_tokens") or 0)
-            ai_out_tok += int(trace.get("output_tokens") or 0) + int(
-                trace.get("thought_tokens") or 0
-            )
-            ai_tot_tok += int(trace.get("total_tokens") or 0)
-            if trace.get("estimated_cost_usd") is not None:
-                cost_sum += float(trace["estimated_cost_usd"])
-                has_cost = True
+            if trace.get("latency_ms") is not None:
+                total_ms += float(trace["latency_ms"])
+                has_ms = True
+            abstained_total += len(trace.get("abstained_fields") or [])
             if trace.get("model"):
                 model_used = str(trace["model"])
+            if trace.get("model_family"):
+                model_family = str(trace["model_family"])
+            if trace.get("artifact_sha256"):
+                artifact_sha = str(trace["artifact_sha256"])
+            if trace.get("calibration_version"):
+                cal_ver = str(trace["calibration_version"])
 
     prior_runs = (
         session.scalar(select(func.count(MatchRun.id)).where(MatchRun.rfq_id == rfq.id)) or 0
@@ -535,14 +601,15 @@ def analyze_rfq(
         is_initial=(prior_runs == 0),
         ai_mode=effective_ai_mode,
         model_name=model_used,
+        model_family=model_family,
+        model_artifact_sha256=artifact_sha,
+        calibration_version=cal_ver,
         prompt_version=PROMPT_VERSION if chosen_config == "config_c" else None,
         ai_calls_count=ai_calls,
         ai_real_calls_count=ai_real_calls,
         ai_errors_count=ai_errors,
-        ai_input_tokens=ai_in_tok,
-        ai_output_tokens=ai_out_tok,
-        ai_total_tokens=ai_tot_tok,
-        ai_estimated_cost_usd=round(cost_sum, 8) if has_cost else None,
+        total_inference_ms=round(total_ms, 3) if has_ms else None,
+        abstained_fields_count=abstained_total,
     )
     session.add(run)
     session.flush()

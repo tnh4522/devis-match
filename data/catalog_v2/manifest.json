@@ -1,0 +1,11 @@
+{
+  "version_hint": "v2",
+  "customers_count": 4,
+  "products_count": 378,
+  "aliases_count": 24,
+  "files": {
+    "customers.csv": "7942aae802e7c235ed238da79c00ed58cd3043180b8855c8f66443c01311c3bb",
+    "catalog.csv": "8679df7e036a7f3e3c390c63b5da7fad0a60bd6b611218236af0a7747225ba78",
+    "aliases.csv": "73daf6bdd931031f016504af96ece631bfba2e36c9854a6273058891736dfd80"
+  }
+}

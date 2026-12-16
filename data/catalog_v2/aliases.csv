@@ -1,0 +1,25 @@
+customer_id,customer,client_ref,sku
+cust_atelier_nord,Atelier Nord,V-17,CHC-06-020-A2
+cust_atelier_nord,Atelier Nord,B-04,TH-08-025-A4
+cust_atelier_nord,Atelier Nord,K-12,FHC-05-016-A2
+cust_atelier_nord,Atelier Nord,D-21,CHC-04-012-A4
+cust_atelier_nord,Atelier Nord,R-08,TH-06-030-A2
+cust_atelier_nord,Atelier Nord,S-34,FHC-08-025-A2
+cust_atelier_sud,Atelier Sud,V-17,CHC-06-020-A4
+cust_atelier_sud,Atelier Sud,B-04,TH-08-030-A4
+cust_atelier_sud,Atelier Sud,K-12,CHC-05-016-A2
+cust_atelier_sud,Atelier Sud,D-21,FHC-04-012-A4
+cust_atelier_sud,Atelier Sud,R-08,TH-05-020-A4
+cust_atelier_sud,Atelier Sud,S-34,FHC-08-025-A4
+cust_meca_lyon,Méca Lyon Industrie,V-17,CHC-10-040-A2
+cust_meca_lyon,Méca Lyon Industrie,B-04,TH-12-050-A2
+cust_meca_lyon,Méca Lyon Industrie,K-12,FHC-06-020-A2
+cust_meca_lyon,Méca Lyon Industrie,D-21,CHC-03-010-A2
+cust_meca_lyon,Méca Lyon Industrie,R-08,TH-10-030-A2
+cust_meca_lyon,Méca Lyon Industrie,S-34,FHC-10-040-A2
+cust_marine_brest,Chantier Marine Brest,V-17,CHC-10-040-A4
+cust_marine_brest,Chantier Marine Brest,B-04,TH-12-060-A4
+cust_marine_brest,Chantier Marine Brest,K-12,FHC-06-020-A4
+cust_marine_brest,Chantier Marine Brest,D-21,CHC-03-010-A4
+cust_marine_brest,Chantier Marine Brest,R-08,TH-10-040-A4
+cust_marine_brest,Chantier Marine Brest,S-34,FHC-12-050-A4

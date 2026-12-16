@@ -1229,3 +1229,180 @@ pre.json-box {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* --- DevisMatch AI v2.0 styles (confidence spans, model compare, reports) --- */
+.ev-mark--neg {
+  background: #fee2e2;
+  color: #991b1b;
+  text-decoration: line-through;
+  border-bottom: 2px solid #ef4444;
+}
+
+.ev-mark--ambig {
+  background: #fef3c7;
+  color: #92400e;
+  border-bottom: 2px dashed #f59e0b;
+}
+
+.ai-options-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.checkbox-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #334155;
+  cursor: pointer;
+}
+
+.compare-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.compare-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px;
+  background: #f8fafc;
+}
+
+.compare-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.compare-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.slot-pill {
+  display: inline-flex;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.slot-pill-k {
+  color: #475569;
+  font-weight: 600;
+}
+
+.slot-pill--abstain {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.report-plots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.report-plot-card {
+  margin: 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px;
+  background: #ffffff;
+}
+
+.report-plot-card img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.report-plot-card figcaption {
+  margin-top: 6px;
+  font-size: 11px;
+  color: #64748b;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.section-sub {
+  font-size: 15px;
+  font-weight: 600;
+  color: #0f172a;
+  margin: 12px 0 8px;
+}
+
+.ai-trace-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #475569;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.data-table th,
+.data-table td {
+  border-bottom: 1px solid #e2e8f0;
+  padding: 8px 10px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.data-table th {
+  background: #f8fafc;
+  font-weight: 600;
+  color: #334155;
+}
+
+.text-input,
+.select-input {
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 13px;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.metric-sub {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 2px;
+}

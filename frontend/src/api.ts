@@ -1,10 +1,14 @@
 import type {
+  BenchmarkRunListItem,
+  BenchmarkSummary,
+  CompareModelResult,
   Customer,
   DemoActor,
   ErpExportRecord,
   HealthResponse,
   MatchRun,
   MockSimulateMode,
+  ModelsListResponse,
   ProductSummary,
   QuoteDetail,
   ReviewEvent,
@@ -124,6 +128,7 @@ export function createRfq(payload: {
   raw_text?: string;
   source?: "text" | "xlsx" | "api";
   notes?: string | null;
+  smart_email_parsing?: boolean;
 }): Promise<RfqDetail> {
   return requestJson<RfqDetail>("/rfqs", { method: "POST", body: payload });
 }
@@ -160,11 +165,17 @@ export function importRfqXlsx(
 
 export function analyzeRfq(
   rfqId: number,
-  options: { refresh_catalog?: boolean } = {},
+  options: { refresh_catalog?: boolean; config_name?: string } = {},
 ): Promise<MatchRun> {
+  const body: Record<string, unknown> = {
+    refresh_catalog: Boolean(options.refresh_catalog),
+  };
+  if (options.config_name) {
+    body.config_name = options.config_name;
+  }
   return requestJson<MatchRun>(`/rfqs/${rfqId}/analyze`, {
     method: "POST",
-    body: { refresh_catalog: Boolean(options.refresh_catalog) },
+    body,
   });
 }
 
@@ -292,4 +303,48 @@ export function reconcileErpExport(
     method: "POST",
     actor,
   });
+}
+
+
+export function listModels(): Promise<ModelsListResponse> {
+  return requestJson<ModelsListResponse>("/models");
+}
+
+export function compareExtractors(payload: {
+  text: string;
+  models?: string[];
+  customer_id?: string;
+}): Promise<{ text: string; results: CompareModelResult[] }> {
+  return requestJson<{ text: string; results: CompareModelResult[] }>("/extract/compare", {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export function classifyEmail(raw_text: string): Promise<{
+  classifier: string;
+  latency_ms: number;
+  lines: Array<{ line_no: number; text: string; intent: string; confidence: number | null }>;
+}> {
+  return requestJson("/extract/classify-email", { method: "POST", body: { raw_text } });
+}
+
+export function getRfqExtractionReportUrl(rfqId: number, format: "json" | "csv"): string {
+  return `${API_BASE}/rfqs/${rfqId}/extraction-report?format=${format}`;
+}
+
+export function listBenchmarkReports(): Promise<{ runs: BenchmarkRunListItem[] }> {
+  return requestJson<{ runs: BenchmarkRunListItem[] }>("/reports/benchmarks");
+}
+
+export function getBenchmarkReport(runId: string): Promise<BenchmarkSummary> {
+  return requestJson<BenchmarkSummary>(`/reports/benchmarks/${encodeURIComponent(runId)}`);
+}
+
+export function getBenchmarkAssetUrl(runId: string, filename: string): string {
+  return `${API_BASE}/reports/benchmarks/${encodeURIComponent(runId)}/assets/${encodeURIComponent(filename)}`;
+}
+
+export function getBenchmarkDownloadUrl(runId: string, fmt: "md" | "html"): string {
+  return `${API_BASE}/reports/benchmarks/${encodeURIComponent(runId)}/download/${fmt}`;
 }

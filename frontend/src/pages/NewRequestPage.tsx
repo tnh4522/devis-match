@@ -6,6 +6,7 @@ import {
   getRfqTemplateUrl,
   importRfqXlsx,
   listCustomers,
+  listModels,
   listRfqs,
   previewRfqXlsx,
 } from "../api";
@@ -21,6 +22,7 @@ import {
 import { formatTimestamp } from "../format";
 import type {
   Customer,
+  LocalModelInfo,
   RfqListItem,
   ValidationRowError,
   XlsxPreviewResponse,
@@ -69,6 +71,19 @@ const PRESETS: Array<{ label: string; hint: string; customerId: string; text: st
       "Merci de chiffrer 100 vis TH M6x20 inox A2.",
     ].join("\n"),
   },
+  {
+    label: "Raw messy French email (AI)",
+    hint: "Smart email filter + BTR / 316L / negation",
+    customerId: "cust_atelier_sud",
+    text: [
+      "Objet : Demande de prix urgente - Chantier Lyon 69003",
+      "Bonjour,",
+      "Merci de nous chiffrer pour livraison avant le 15/05/2026 :",
+      "- 100 vis BTR M6x20 en 316L (pas de A2 svp)",
+      "- 200 pcs vis a tete cylindriqe 6 pans creux M6x20 inox A2",
+      "Cordialement, Jean Dupont | Tél : 06 12 34 56 78",
+    ].join("\n"),
+  },
 ];
 
 function splitPreviewLines(raw: string): string[] {
@@ -91,6 +106,9 @@ export function NewRequestPage({ onOpenRfq }: NewRequestPageProps) {
   const [mode, setMode] = useState<"text" | "xlsx">("text");
   const [rawText, setRawText] = useState<string>("");
   const [notes, setNotes] = useState<string>("");
+  const [smartEmail, setSmartEmail] = useState<boolean>(false);
+  const [availableModels, setAvailableModels] = useState<LocalModelInfo[]>([]);
+  const [selectedConfig, setSelectedConfig] = useState<string>("");
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -120,6 +138,9 @@ export function NewRequestPage({ onOpenRfq }: NewRequestPageProps) {
       .catch((err: unknown) => {
         setErrorMsg(err instanceof Error ? err.message : "Failed to load customers.");
       });
+    listModels()
+      .then((res) => setAvailableModels(res.models.filter((item) => item.available)))
+      .catch(() => setAvailableModels([]));
     fetchRecent();
   }, []);
 
@@ -181,12 +202,22 @@ export function NewRequestPage({ onOpenRfq }: NewRequestPageProps) {
           setSubmitting(false);
           return;
         }
-        const rfq = await createRfq({
-          customer_id: customerId,
-          lines: previewLines,
-          source: "text",
-          notes: notes.trim() ? notes.trim() : null,
-        });
+        const rfq = await createRfq(
+          smartEmail
+            ? {
+                customer_id: customerId,
+                raw_text: rawText,
+                source: "text",
+                notes: notes.trim() ? notes.trim() : null,
+                smart_email_parsing: true,
+              }
+            : {
+                customer_id: customerId,
+                lines: previewLines,
+                source: "text",
+                notes: notes.trim() ? notes.trim() : null,
+              },
+        );
         createdId = rfq.id;
       } else {
         if (!selectedFile) {
@@ -198,7 +229,7 @@ export function NewRequestPage({ onOpenRfq }: NewRequestPageProps) {
         createdId = rfq.id;
       }
 
-      await analyzeRfq(createdId);
+      await analyzeRfq(createdId, selectedConfig ? { config_name: selectedConfig } : {});
       onOpenRfq(createdId);
     } catch (err: unknown) {
       if (err instanceof ApiError) {
@@ -365,6 +396,7 @@ export function NewRequestPage({ onOpenRfq }: NewRequestPageProps) {
                         onClick={() => {
                           setCustomerId(preset.customerId);
                           setRawText(preset.text);
+                          setSmartEmail(preset.label.toLowerCase().includes("email"));
                           setErrorMsg(null);
                           setRowErrors([]);
                         }}
@@ -391,6 +423,39 @@ export function NewRequestPage({ onOpenRfq }: NewRequestPageProps) {
                   Blank lines are ignored. Difficult or incomplete lines stay verbatim and are
                   flagged during review instead of being silently dropped.
                 </span>
+              </div>
+
+              <div className="ai-options-row">
+                <label className="checkbox-inline">
+                  <input
+                    type="checkbox"
+                    checked={smartEmail}
+                    onChange={(e) => setSmartEmail(e.target.checked)}
+                  />
+                  <span>
+                    Smart Email Parsing (Stage 1 AI filters greetings, headers &amp; signatures)
+                  </span>
+                </label>
+                {availableModels.length > 0 && (
+                  <div className="btn-row" style={{ gap: 8 }}>
+                    <label className="field-label" htmlFor="model-config-select" style={{ margin: 0 }}>
+                      Extractor model
+                    </label>
+                    <select
+                      id="model-config-select"
+                      className="select-input"
+                      value={selectedConfig}
+                      onChange={(e) => setSelectedConfig(e.target.value)}
+                    >
+                      <option value="">Default (server config)</option>
+                      {availableModels.map((m) => (
+                        <option key={m.config_name} value={m.config_name}>
+                          {m.config_name} ({m.model_family})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
               </div>
 
               {previewLines.length > 0 && (

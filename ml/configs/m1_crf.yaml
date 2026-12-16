@@ -1,0 +1,15 @@
+seed: 42
+model_name: m1_crf
+train_path: ml/data/datasets/generated/train_synth.jsonl
+output_dir: artifacts/models/m1_crf_v2
+
+crf:
+  algorithm: lbfgs
+  c1: 0.1
+  c2: 0.1
+  max_iterations: 120
+  all_possible_transitions: false
+
+canonicalizer:
+  char_ngram_range: [2, 5]
+  c: 4.0

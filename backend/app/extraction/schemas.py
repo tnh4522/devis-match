@@ -7,7 +7,14 @@ from pydantic import BaseModel, Field
 T = TypeVar("T")
 
 ExtractionMethod = Literal[
-    "regex", "dictionary", "computed_from_boxes", "ai_verified", "manual_override"
+    "regex",
+    "dictionary",
+    "computed_from_boxes",
+    "crf",
+    "bilstm_crf",
+    "transformer_mtl",
+    "ai_verified",
+    "manual_override",
 ]
 
 
@@ -17,6 +24,7 @@ class ExtractedField(BaseModel, Generic[T]):
     start: int
     end: int
     method: ExtractionMethod
+    confidence: float | None = None
 
 
 class InvalidQuantity(BaseModel):
@@ -59,6 +67,8 @@ class ExtractionResult(BaseModel):
 
     unparsed_numeric_tokens: list[dict[str, Any]] = Field(default_factory=list)
     unparsed_tokens: list[str] = Field(default_factory=list)
+    negated_spans: list[dict[str, Any]] = Field(default_factory=list)
+    ambiguous_material_spans: list[dict[str, Any]] = Field(default_factory=list)
 
     def evidence_list(self) -> list[dict[str, Any]]:
         """Serialize extracted fields with verbatim source spans for audit & UI."""
@@ -76,14 +86,15 @@ class ExtractionResult(BaseModel):
         ):
             field: ExtractedField[Any] | None = getattr(self, field_name)
             if field is not None:
-                items.append(
-                    {
-                        "field": field_name,
-                        "value": field.value,
-                        "source_text": field.source_text,
-                        "start": field.start,
-                        "end": field.end,
-                        "method": field.method,
-                    }
-                )
+                entry: dict[str, Any] = {
+                    "field": field_name,
+                    "value": field.value,
+                    "source_text": field.source_text,
+                    "start": field.start,
+                    "end": field.end,
+                    "method": field.method,
+                }
+                if field.confidence is not None:
+                    entry["confidence"] = round(float(field.confidence), 6)
+                items.append(entry)
         return items

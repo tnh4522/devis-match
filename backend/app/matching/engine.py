@@ -19,6 +19,7 @@ from app.core.config import MatchConfigName
 from app.extraction.ai_extractor import AIExtractor
 from app.extraction.ai_schemas import PROMPT_VERSION
 from app.extraction.ai_verifier import merge_verified_ai_extraction, should_invoke_ai
+from app.extraction.local_runtime import LineExtractor, RegexLineExtractor
 from app.extraction.rules import extract_line_attributes
 from app.extraction.schemas import ExtractedField, ExtractionResult, InvalidQuantity
 from app.matching.pricing import compute_box_pricing
@@ -37,7 +38,22 @@ from app.matching.structured import AttributeConflict, Route
 BASELINE_A_CONFIG_NAME = "baseline_a"
 BASELINE_A_CONFIG_VERSION = "2.0.0"
 
+V2_AI_FIRST_CONFIGS: frozenset[str] = frozenset(
+    {
+        "baseline_regex",
+        "ai_crf",
+        "ai_bilstm_crf",
+        "ai_camembert",
+        "ai_camembert_calibrated",
+    }
+)
+
 CONFIG_VERSIONS: dict[MatchConfigName, str] = {
+    "baseline_regex": "2.0.0",
+    "ai_crf": "2.0.0",
+    "ai_bilstm_crf": "2.0.0",
+    "ai_camembert": "2.0.0",
+    "ai_camembert_calibrated": "2.0.0",
     "baseline_a": "2.0.0",
     "config_b": "3.0.0",
     "config_c": "3.0.0",
@@ -221,11 +237,13 @@ def match_text_line(
     catalog_version_id: int | None = None,
     config_name: MatchConfigName = "baseline_a",
     ai_extractor: AIExtractor | None = None,
+    line_extractor: LineExtractor | None = None,
     rank_scorer: ScorerFn | None = None,
+    rank_score_source: str = "rapidfuzz",
     overrides: dict[str, Any] | None = None,
     forced_sku: str | None = None,
 ) -> LineMatchOutput:
-    """Parse, match, optionally rank (B/C), and price a single French RFQ line."""
+    """Parse, match, optionally rank, and price a single French RFQ line."""
     if catalog_version_id is not None:
         version = session.get(CatalogVersion, catalog_version_id)
     else:
@@ -237,7 +255,44 @@ def match_text_line(
     if customer is None:
         raise LookupError(f"Unknown customer_id: {customer_id!r}")
 
-    extraction = extract_line_attributes(request_fr)
+    ai_suggestions: list[dict[str, Any]] = []
+    ai_trace: dict[str, Any] | None = None
+    ai_error_code: str | None = None
+    ai_error_message: str | None = None
+
+    if config_name in V2_AI_FIRST_CONFIGS:
+        # AI-first v2.0 extraction (runs directly, never silently backed by regex).
+        active_ext = line_extractor
+        if active_ext is None and config_name == "baseline_regex":
+            active_ext = RegexLineExtractor()
+        if active_ext is None:
+            return LineMatchOutput(
+                customer=customer.display_name,
+                customer_id=customer.id,
+                catalog_version=version.version_code,
+                line_no=line_no,
+                request_fr=request_fr,
+                route="CLARIFY",
+                reason_code="MODEL_NOT_LOADED",
+                clarification_question_fr=(
+                    "Le modèle d'extraction local n'est pas chargé. Vérification manuelle requise."
+                ),
+                ai_trace={
+                    "status": "disabled",
+                    "model": config_name,
+                    "is_real_call": False,
+                    "error_code": "MODEL_NOT_LOADED",
+                },
+                error_code="MODEL_NOT_LOADED",
+                error_message=f"Model bundle for config {config_name!r} is not loaded.",
+            )
+        ext_out = active_ext.extract(request_fr)
+        extraction = ext_out.extraction
+        ai_suggestions = list(ext_out.suggestions)
+        ai_trace = dict(ext_out.trace)
+    else:
+        extraction = extract_line_attributes(request_fr)
+
     if overrides:
         extraction = _apply_manual_overrides(extraction, overrides)
 
@@ -343,11 +398,6 @@ def match_text_line(
             candidates=[_to_candidate(forced_product, score_source="manual_override")],
         )
 
-    ai_suggestions: list[dict[str, Any]] = []
-    ai_trace: dict[str, Any] | None = None
-    ai_error_code: str | None = None
-    ai_error_message: str | None = None
-
     if config_name == "config_c":
         invoke, gate_reason = should_invoke_ai(extraction)
         if not invoke:
@@ -404,7 +454,7 @@ def match_text_line(
     evidence = extraction.evidence_list()
     requested = extraction.requested.value if extraction.requested is not None else None
     client_ref = extraction.client_ref.value if extraction.client_ref is not None else None
-    use_ranking = config_name in {"config_b", "config_c"}
+    use_ranking = config_name in {"config_b", "config_c"} or config_name in V2_AI_FIRST_CONFIGS
 
     def _base(route: Route, reason_code: str, **kwargs: Any) -> LineMatchOutput:
         return LineMatchOutput(
@@ -566,7 +616,7 @@ def match_text_line(
                     request_fr, eligible, limit=5, scorer=rank_scorer
                 )
                 cand_summaries = [
-                    _to_candidate(p, score=sc, score_source="rapidfuzz") for p, sc in ranked
+                    _to_candidate(p, score=sc, score_source=rank_score_source) for p, sc in ranked
                 ]
             else:
                 cand_summaries = [_to_candidate(p) for p in eligible[:5]]

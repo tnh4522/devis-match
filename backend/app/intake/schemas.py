@@ -70,6 +70,7 @@ class CreateRfqRequest(BaseModel):
     lines: list[str] | None = None
     source: Literal["text", "xlsx", "api"] = "text"
     notes: str | None = None
+    smart_email_parsing: bool = False
 
     @model_validator(mode="after")
     def _validate_input_mode(self) -> CreateRfqRequest:
@@ -96,6 +97,8 @@ class RfqLineResponse(BaseModel):
     id: int
     line_no: int
     request_fr: str
+    line_intent: str = "ITEM_LINE"
+    intent_confidence: float | None = None
     version: int = 1
     overrides: dict[str, Any] | None = None
     consent_status: ConsentStatus = "NONE"
@@ -148,14 +151,15 @@ class MatchRunResponse(BaseModel):
     is_initial: bool
     ai_mode: str = "off"
     model_name: str | None = None
+    model_family: str | None = None
+    model_artifact_sha256: str | None = None
+    calibration_version: str | None = None
     prompt_version: str | None = None
     ai_calls_count: int = 0
     ai_real_calls_count: int = 0
     ai_errors_count: int = 0
-    ai_input_tokens: int = 0
-    ai_output_tokens: int = 0
-    ai_total_tokens: int = 0
-    ai_estimated_cost_usd: float | None = None
+    total_inference_ms: float | None = None
+    abstained_fields_count: int = 0
     blocked_lines_count: int
     can_export: bool
     created_at: datetime
@@ -179,3 +183,17 @@ class RfqDetailResponse(BaseModel):
     lines: list[RfqLineResponse]
     latest_run: MatchRunResponse | None = None
     quotes: list[QuoteSummaryResponse] = Field(default_factory=list)
+
+
+class CompareExtractRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    text: str = Field(min_length=1, max_length=2000)
+    models: list[MatchConfigName] | None = None
+    customer_id: str | None = None
+
+
+class ClassifyEmailRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    raw_text: str = Field(min_length=1, max_length=20000)

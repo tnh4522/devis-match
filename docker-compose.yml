@@ -24,20 +24,24 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-devismatch}:${POSTGRES_PASSWORD:-devismatch_local}@db:5432/${POSTGRES_DB:-devismatch}
       CATALOG_DATA_DIR: /data/catalog
-      DEFAULT_MATCH_CONFIG: ${DEFAULT_MATCH_CONFIG:-config_b}
+      DEFAULT_MATCH_CONFIG: ${DEFAULT_MATCH_CONFIG:-ai_camembert_calibrated}
       ERP_MODE: ${ERP_MODE:-mock}
       ODOO_URL: ${ODOO_URL:-http://odoo:8069}
       ODOO_DB: ${ODOO_DB:-odoo_sandbox}
       ODOO_API_KEY: ${ODOO_API_KEY:-}
       ODOO_TIMEOUT_SECONDS: ${ODOO_TIMEOUT_SECONDS:-10.0}
-      AI_MODE: ${AI_MODE:-off}
-      MODEL_BUNDLE_DIR: ${MODEL_BUNDLE_DIR:-}
-      PUBLISHED_REPORTS_DIR: ${PUBLISHED_REPORTS_DIR:-}
+      AI_MODE: ${AI_MODE:-local}
+      MODEL_BUNDLE_DIR: ${MODEL_BUNDLE_DIR:-/models}
+      PUBLISHED_REPORTS_DIR: ${PUBLISHED_REPORTS_DIR:-/reports/published}
+      RERANKER_MODE: ${RERANKER_MODE:-semantic}
     ports:
       - "${API_PORT:-8000}:8000"
     volumes:
-      # Mount only split catalog inputs; never mount data-prep/ or evaluation/ground_truth/
+      # Mount only split catalog, ONNX model bundles, and sanitized published reports.
+      # Never mount data-prep/, evaluation/ground_truth/, or gold_test_manual/.
       - ./data/catalog:/data/catalog:ro
+      - ./artifacts/models:/models:ro
+      - ./reports/published:/reports/published:ro
     depends_on:
       db:
         condition: service_healthy

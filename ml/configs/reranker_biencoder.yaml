@@ -1,0 +1,16 @@
+seed: 42
+model_name: reranker_biencoder_v2
+backbone: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+catalog_path: data/catalog/catalog.csv
+train_path: ml/data/datasets/generated/train_synth.jsonl
+dev_path: ml/data/datasets/generated/dev_synth.jsonl
+output_dir: artifacts/models/reranker_biencoder_v2
+
+max_len: 96
+train:
+  epochs: 3
+  batch_size: 32
+  lr: 0.00003
+  temperature: 0.05
+  fp16: true
+  max_pairs: 6000

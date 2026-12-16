@@ -1,0 +1,31 @@
+seed: 42
+model_name: m2_bilstm_crf
+train_path: ml/data/datasets/generated/train_synth.jsonl
+dev_path: ml/data/datasets/generated/dev_synth.jsonl
+output_dir: artifacts/models/m2_bilstm_crf_v2
+
+max_seq_len: 128
+max_word_len: 20
+min_word_freq: 2
+word_dropout: 0.15
+
+arch:
+  word_emb_dim: 128
+  char_emb_dim: 48
+  char_filters: 48
+  char_kernels: [2, 3, 4]
+  hidden_dim: 256
+  num_layers: 2
+  dropout: 0.35
+
+train:
+  epochs: 8
+  batch_size: 64
+  lr: 0.0025
+  weight_decay: 0.0001
+  grad_clip: 5.0
+  patience: 3
+  label_smoothing: 0.05
+  lambda_head: 0.5
+  lambda_grade: 0.5
+  lambda_unit: 0.25

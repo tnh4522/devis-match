@@ -84,6 +84,8 @@ class RfqLine(Base):
     )
     line_no: Mapped[int] = mapped_column(Integer, nullable=False)
     request_fr: Mapped[str] = mapped_column(Text, nullable=False)
+    line_intent: Mapped[str] = mapped_column(String(24), nullable=False, default="ITEM_LINE")
+    intent_confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     overrides_json: Mapped[dict[str, Any] | None] = mapped_column(JSON_TYPE, nullable=True)
     effective_decision_id: Mapped[int | None] = mapped_column(
@@ -119,14 +121,15 @@ class MatchRun(Base):
     is_initial: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     ai_mode: Mapped[str] = mapped_column(String(16), nullable=False, default="off")
     model_name: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    model_family: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    model_artifact_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    calibration_version: Mapped[str | None] = mapped_column(String(32), nullable=True)
     prompt_version: Mapped[str | None] = mapped_column(String(32), nullable=True)
     ai_calls_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     ai_real_calls_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     ai_errors_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
-    ai_input_tokens: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
-    ai_output_tokens: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
-    ai_total_tokens: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
-    ai_estimated_cost_usd: Mapped[float | None] = mapped_column(Float, nullable=True)
+    total_inference_ms: Mapped[float | None] = mapped_column(Float, nullable=True)
+    abstained_fields_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utcnow
     )

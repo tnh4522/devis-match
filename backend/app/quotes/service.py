@@ -13,6 +13,7 @@ from app.core.auth import Actor
 from app.core.config import MatchConfigName, Settings, get_settings
 from app.extraction.ai_extractor import AIExtractor, build_ai_extractor
 from app.extraction.ai_schemas import PROMPT_VERSION
+from app.extraction.local_runtime import LineExtractor, ModelRegistry
 from app.intake.models import LineDecision, MatchRun, Rfq, RfqLine
 from app.intake.schemas import RfqDetailResponse
 from app.intake.service import (
@@ -22,7 +23,12 @@ from app.intake.service import (
     serialize_rfq,
     split_stored_overrides,
 )
-from app.matching.engine import CONFIG_VERSIONS, InvalidQuantityError, match_text_line
+from app.matching.engine import (
+    CONFIG_VERSIONS,
+    V2_AI_FIRST_CONFIGS,
+    InvalidQuantityError,
+    match_text_line,
+)
 from app.quotes.models import Quote, QuoteLine, ReviewEvent
 from app.quotes.schemas import (
     ApproveQuoteRequest,
@@ -156,6 +162,7 @@ def review_line(
     *,
     settings: Settings | None = None,
     ai_extractor: AIExtractor | None = None,
+    model_registry: ModelRegistry | None = None,
 ) -> RfqDetailResponse:
     """Apply a sourced review override or manual SKU selection with optimistic locking."""
     line = session.get(RfqLine, line_id)
@@ -210,15 +217,36 @@ def review_line(
                 f"{active_catalog.version_code!r}."
             )
 
+    registry = model_registry
+    if registry is None and app_settings.model_bundle_dir:
+        registry = ModelRegistry(app_settings.model_bundle_dir)
+
     extractor: AIExtractor | None = None
+    line_extractor: LineExtractor | None = None
     effective_ai_mode = "off"
-    if chosen_config == "config_c" and forced_sku is None:
+    if chosen_config in V2_AI_FIRST_CONFIGS:
+        if registry is not None:
+            line_extractor = registry.get_extractor(chosen_config)
+        elif chosen_config == "baseline_regex":
+            line_extractor = ModelRegistry(None).get_extractor("baseline_regex")
+        effective_ai_mode = (
+            "off" if chosen_config == "baseline_regex" else ("local" if line_extractor else "off")
+        )
+    elif chosen_config == "config_c" and forced_sku is None:
         extractor = ai_extractor if ai_extractor is not None else build_ai_extractor(app_settings)
         effective_ai_mode = (
             "local"
             if extractor.is_real
             else ("mock" if app_settings.ai_mode == "mock" or ai_extractor is not None else "off")
         )
+
+    rank_scorer = None
+    rank_score_source = "rapidfuzz"
+    if app_settings.reranker_mode == "semantic" and registry is not None:
+        rr = registry.get_reranker()
+        if rr is not None:
+            rank_scorer = rr.score_product
+            rank_score_source = "semantic_biencoder"
 
     try:
         new_out = match_text_line(
@@ -229,6 +257,9 @@ def review_line(
             catalog_version_id=active_catalog.id,
             config_name=chosen_config,
             ai_extractor=extractor,
+            line_extractor=line_extractor,
+            rank_scorer=rank_scorer,
+            rank_score_source=rank_score_source,
             overrides=attr_overrides,
             forced_sku=forced_sku,
         )
@@ -578,7 +609,14 @@ def create_quote_snapshot(
     drift: list[dict[str, Any]] = []
     prepared: list[tuple[RfqLine, LineDecision, Product, int | None]] = []
 
-    for line in sorted(rfq.lines, key=lambda ln: ln.line_no):
+    item_lines = [
+        ln for ln in sorted(rfq.lines, key=lambda ln: ln.line_no) if ln.line_intent == "ITEM_LINE"
+    ]
+    if not item_lines:
+        session.rollback()
+        raise ConflictError("Cannot create a quote without any ITEM_LINE.", code="EMPTY_RFQ")
+
+    for line in item_lines:
         dec = line.effective_decision
         if dec is None:
             blocked.append({"line_no": line.line_no, "reason": "NOT_ANALYZED"})

@@ -1,0 +1,11 @@
+seed: 42
+model_name: intent_tfidf_lr
+train_path: ml/data/datasets/generated/emails_train_synth.jsonl
+dev_path: ml/data/datasets/generated/emails_dev_synth.jsonl
+output_dir: artifacts/models/intent_tfidf_v2
+
+c: 2.0
+word_ngram_range: [1, 2]
+char_ngram_range: [3, 5]
+max_features_word: 15000
+max_features_char: 25000

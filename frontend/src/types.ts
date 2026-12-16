@@ -17,6 +17,9 @@ export interface HealthResponse {
   database: string;
   erp_mode: "mock" | "odoo";
   ai_mode: "off" | "mock" | "local";
+  default_match_config?: string;
+  reranker_mode?: string;
+  available_models?: string[];
 }
 
 export interface Customer {
@@ -43,6 +46,7 @@ export interface EvidenceItem {
   start: number;
   end: number;
   method: string;
+  confidence?: number | null;
 }
 
 export interface CandidateSummary {
@@ -70,8 +74,20 @@ export interface AttributeConflict {
 export interface AiSuggestion {
   field?: string;
   value?: string | number | null;
+  proposed_value?: string | number | null;
   quote?: string;
   reason?: string;
+  rejection_reason?: string;
+  confidence?: number | null;
+  threshold?: number | null;
+}
+
+export interface ExtraSpan {
+  label: string;
+  start: number;
+  end: number;
+  text: string;
+  confidence?: number | null;
 }
 
 export type RouteStatus =
@@ -113,6 +129,7 @@ export interface LineDecision {
   conflicts: AttributeConflict[];
   missing_fields: string[];
   ai_suggestions: AiSuggestion[];
+  ai_trace?: Record<string, unknown> | null;
   error_code: string | null;
   error_message: string | null;
 }
@@ -121,6 +138,8 @@ export interface RfqLine {
   id: number;
   line_no: number;
   request_fr: string;
+  line_intent?: string;
+  intent_confidence?: number | null;
   version: number;
   overrides: Record<string, string | number | null> | null;
   consent_status: ConsentStatus;
@@ -193,6 +212,12 @@ export interface MatchRun {
   config_version: string;
   is_initial: boolean;
   ai_mode: string;
+  model_name?: string | null;
+  model_family?: string | null;
+  model_artifact_sha256?: string | null;
+  calibration_version?: string | null;
+  total_inference_ms?: number | null;
+  abstained_fields_count?: number;
   blocked_lines_count: number;
   can_export: boolean;
   created_at: string;
@@ -300,4 +325,97 @@ export interface ErpExportRecord {
   created_at: string;
   updated_at: string;
   replayed: boolean;
+}
+
+
+export interface LocalModelInfo {
+  config_name: string;
+  model_name: string;
+  model_family: string;
+  available: boolean;
+  loaded: boolean;
+  pretrained: boolean;
+  size_mb?: number | null;
+  artifact_sha256?: string | null;
+  calibration_version?: string | null;
+  thresholds?: Record<string, number> | null;
+  dev_strict_span_f1?: number | null;
+  trained_at_utc?: string | null;
+}
+
+export interface ModelsListResponse {
+  ai_mode: string;
+  default_match_config: string;
+  reranker_mode: string;
+  intent_classifier_available: boolean;
+  semantic_reranker_available: boolean;
+  models: LocalModelInfo[];
+}
+
+export interface CompareModelResult {
+  config_name: string;
+  model_name?: string;
+  model_family?: string;
+  calibration_version?: string | null;
+  available: boolean;
+  error?: string;
+  latency_ms?: number | null;
+  slots?: Record<string, string | number | null>;
+  evidence?: EvidenceItem[];
+  negated_spans?: ExtraSpan[];
+  ambiguous_material_spans?: ExtraSpan[];
+  suggestions?: AiSuggestion[];
+  abstained_fields?: string[];
+  route_preview?: {
+    route: string;
+    reason_code: string;
+    sku?: string | null;
+    proposed?: number | null;
+    total_cents?: number | null;
+  } | null;
+}
+
+export interface BenchmarkRunListItem {
+  run_id: string;
+  generated_at_utc: string;
+  git?: { commit: string; dirty: boolean };
+  models: string[];
+  splits: string[];
+  has_markdown: boolean;
+  has_html: boolean;
+}
+
+export interface BenchmarkModelMetrics {
+  model: string;
+  count: number;
+  artifact_size_mb: number | null;
+  span_strict: { micro_f1: number; macro_f1: number };
+  span_relaxed_iou05: { f1: number };
+  slot_micro: { f1: number };
+  slot_macro_f1: number;
+  line_exact_match: number;
+  safety: {
+    null_field_hallucination_rate: number;
+    inox_ambig_hallucination_rate: number;
+    negation_safety_rate: number;
+  };
+  calibration: { ece: number | null };
+  downstream: { wrong_drafts: number; draft_recall: number; exact_row_match: number };
+  slices: Record<string, { count: number; slot_micro_f1: number }>;
+  efficiency: { latency_ms_p50: number; latency_ms_p95: number; throughput_lines_per_sec: number };
+}
+
+export interface BenchmarkSummary {
+  run_id: string;
+  generated_at_utc: string;
+  git: { commit: string; dirty: boolean };
+  models: string[];
+  splits: Record<
+    string,
+    {
+      count: number;
+      models: Record<string, BenchmarkModelMetrics>;
+      plots: string[];
+    }
+  >;
 }

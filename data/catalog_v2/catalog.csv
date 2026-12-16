@@ -1,0 +1,379 @@
+sku,name_fr,head,thread_mm,length_mm,grade,pack_qty,price_eur_box
+CHC-03-010-A2,Vis à tête cylindrique à six pans creux M3 × 10 mm inox A2,CHC,3,10,A2,100,8.65
+CHC-03-010-A4,Vis à tête cylindrique à six pans creux M3 × 10 mm inox A4,CHC,3,10,A4,50,6.49
+CHC-03-012-A2,Vis à tête cylindrique à six pans creux M3 × 12 mm inox A2,CHC,3,12,A2,100,9.01
+CHC-03-012-A4,Vis à tête cylindrique à six pans creux M3 × 12 mm inox A4,CHC,3,12,A4,50,6.76
+CHC-03-016-A2,Vis à tête cylindrique à six pans creux M3 × 16 mm inox A2,CHC,3,16,A2,100,9.73
+CHC-03-016-A4,Vis à tête cylindrique à six pans creux M3 × 16 mm inox A4,CHC,3,16,A4,50,7.30
+CHC-03-020-A2,Vis à tête cylindrique à six pans creux M3 × 20 mm inox A2,CHC,3,20,A2,100,10.45
+CHC-03-020-A4,Vis à tête cylindrique à six pans creux M3 × 20 mm inox A4,CHC,3,20,A4,50,7.84
+CHC-03-025-A2,Vis à tête cylindrique à six pans creux M3 × 25 mm inox A2,CHC,3,25,A2,100,11.35
+CHC-03-025-A4,Vis à tête cylindrique à six pans creux M3 × 25 mm inox A4,CHC,3,25,A4,50,8.51
+CHC-03-030-A2,Vis à tête cylindrique à six pans creux M3 × 30 mm inox A2,CHC,3,30,A2,100,12.25
+CHC-03-030-A4,Vis à tête cylindrique à six pans creux M3 × 30 mm inox A4,CHC,3,30,A4,50,9.19
+CHC-03-040-A2,Vis à tête cylindrique à six pans creux M3 × 40 mm inox A2,CHC,3,40,A2,100,14.05
+CHC-03-040-A4,Vis à tête cylindrique à six pans creux M3 × 40 mm inox A4,CHC,3,40,A4,50,10.54
+CHC-03-050-A2,Vis à tête cylindrique à six pans creux M3 × 50 mm inox A2,CHC,3,50,A2,100,15.85
+CHC-03-050-A4,Vis à tête cylindrique à six pans creux M3 × 50 mm inox A4,CHC,3,50,A4,50,11.89
+CHC-03-060-A2,Vis à tête cylindrique à six pans creux M3 × 60 mm inox A2,CHC,3,60,A2,100,17.65
+CHC-03-060-A4,Vis à tête cylindrique à six pans creux M3 × 60 mm inox A4,CHC,3,60,A4,50,13.24
+CHC-04-010-A2,Vis à tête cylindrique à six pans creux M4 × 10 mm inox A2,CHC,4,10,A2,100,9.60
+CHC-04-010-A4,Vis à tête cylindrique à six pans creux M4 × 10 mm inox A4,CHC,4,10,A4,50,7.20
+CHC-04-012-A2,Vis à tête cylindrique à six pans creux M4 × 12 mm inox A2,CHC,4,12,A2,100,9.96
+CHC-04-012-A4,Vis à tête cylindrique à six pans creux M4 × 12 mm inox A4,CHC,4,12,A4,50,7.47
+CHC-04-016-A2,Vis à tête cylindrique à six pans creux M4 × 16 mm inox A2,CHC,4,16,A2,100,10.68
+CHC-04-016-A4,Vis à tête cylindrique à six pans creux M4 × 16 mm inox A4,CHC,4,16,A4,50,8.01
+CHC-04-020-A2,Vis à tête cylindrique à six pans creux M4 × 20 mm inox A2,CHC,4,20,A2,100,11.40
+CHC-04-020-A4,Vis à tête cylindrique à six pans creux M4 × 20 mm inox A4,CHC,4,20,A4,50,8.55
+CHC-04-025-A2,Vis à tête cylindrique à six pans creux M4 × 25 mm inox A2,CHC,4,25,A2,100,12.30
+CHC-04-025-A4,Vis à tête cylindrique à six pans creux M4 × 25 mm inox A4,CHC,4,25,A4,50,9.22
+CHC-04-030-A2,Vis à tête cylindrique à six pans creux M4 × 30 mm inox A2,CHC,4,30,A2,100,13.20
+CHC-04-030-A4,Vis à tête cylindrique à six pans creux M4 × 30 mm inox A4,CHC,4,30,A4,50,9.90
+CHC-04-040-A2,Vis à tête cylindrique à six pans creux M4 × 40 mm inox A2,CHC,4,40,A2,100,15.00
+CHC-04-040-A4,Vis à tête cylindrique à six pans creux M4 × 40 mm inox A4,CHC,4,40,A4,50,11.25
+CHC-04-050-A2,Vis à tête cylindrique à six pans creux M4 × 50 mm inox A2,CHC,4,50,A2,100,16.80
+CHC-04-050-A4,Vis à tête cylindrique à six pans creux M4 × 50 mm inox A4,CHC,4,50,A4,50,12.60
+CHC-04-060-A2,Vis à tête cylindrique à six pans creux M4 × 60 mm inox A2,CHC,4,60,A2,100,18.60
+CHC-04-060-A4,Vis à tête cylindrique à six pans creux M4 × 60 mm inox A4,CHC,4,60,A4,50,13.95
+CHC-05-010-A2,Vis à tête cylindrique à six pans creux M5 × 10 mm inox A2,CHC,5,10,A2,100,10.55
+CHC-05-010-A4,Vis à tête cylindrique à six pans creux M5 × 10 mm inox A4,CHC,5,10,A4,50,7.91
+CHC-05-012-A2,Vis à tête cylindrique à six pans creux M5 × 12 mm inox A2,CHC,5,12,A2,100,10.91
+CHC-05-012-A4,Vis à tête cylindrique à six pans creux M5 × 12 mm inox A4,CHC,5,12,A4,50,8.18
+CHC-05-016-A2,Vis à tête cylindrique à six pans creux M5 × 16 mm inox A2,CHC,5,16,A2,100,11.63
+CHC-05-016-A4,Vis à tête cylindrique à six pans creux M5 × 16 mm inox A4,CHC,5,16,A4,50,8.72
+CHC-05-020-A2,Vis à tête cylindrique à six pans creux M5 × 20 mm inox A2,CHC,5,20,A2,100,12.35
+CHC-05-020-A4,Vis à tête cylindrique à six pans creux M5 × 20 mm inox A4,CHC,5,20,A4,50,9.26
+CHC-05-025-A2,Vis à tête cylindrique à six pans creux M5 × 25 mm inox A2,CHC,5,25,A2,100,13.25
+CHC-05-025-A4,Vis à tête cylindrique à six pans creux M5 × 25 mm inox A4,CHC,5,25,A4,50,9.94
+CHC-05-030-A2,Vis à tête cylindrique à six pans creux M5 × 30 mm inox A2,CHC,5,30,A2,100,14.15
+CHC-05-030-A4,Vis à tête cylindrique à six pans creux M5 × 30 mm inox A4,CHC,5,30,A4,50,10.61
+CHC-05-040-A2,Vis à tête cylindrique à six pans creux M5 × 40 mm inox A2,CHC,5,40,A2,100,15.95
+CHC-05-040-A4,Vis à tête cylindrique à six pans creux M5 × 40 mm inox A4,CHC,5,40,A4,50,11.96
+CHC-05-050-A2,Vis à tête cylindrique à six pans creux M5 × 50 mm inox A2,CHC,5,50,A2,100,17.75
+CHC-05-050-A4,Vis à tête cylindrique à six pans creux M5 × 50 mm inox A4,CHC,5,50,A4,50,13.31
+CHC-05-060-A2,Vis à tête cylindrique à six pans creux M5 × 60 mm inox A2,CHC,5,60,A2,100,19.55
+CHC-05-060-A4,Vis à tête cylindrique à six pans creux M5 × 60 mm inox A4,CHC,5,60,A4,50,14.66
+CHC-06-010-A2,Vis à tête cylindrique à six pans creux M6 × 10 mm inox A2,CHC,6,10,A2,100,11.50
+CHC-06-010-A4,Vis à tête cylindrique à six pans creux M6 × 10 mm inox A4,CHC,6,10,A4,50,8.62
+CHC-06-012-A2,Vis à tête cylindrique à six pans creux M6 × 12 mm inox A2,CHC,6,12,A2,100,11.86
+CHC-06-012-A4,Vis à tête cylindrique à six pans creux M6 × 12 mm inox A4,CHC,6,12,A4,50,8.90
+CHC-06-016-A2,Vis à tête cylindrique à six pans creux M6 × 16 mm inox A2,CHC,6,16,A2,100,12.58
+CHC-06-016-A4,Vis à tête cylindrique à six pans creux M6 × 16 mm inox A4,CHC,6,16,A4,50,9.44
+CHC-06-020-A2,Vis à tête cylindrique à six pans creux M6 × 20 mm inox A2,CHC,6,20,A2,100,13.30
+CHC-06-020-A4,Vis à tête cylindrique à six pans creux M6 × 20 mm inox A4,CHC,6,20,A4,50,9.98
+CHC-06-025-A2,Vis à tête cylindrique à six pans creux M6 × 25 mm inox A2,CHC,6,25,A2,100,14.20
+CHC-06-025-A4,Vis à tête cylindrique à six pans creux M6 × 25 mm inox A4,CHC,6,25,A4,50,10.65
+CHC-06-030-A2,Vis à tête cylindrique à six pans creux M6 × 30 mm inox A2,CHC,6,30,A2,100,15.10
+CHC-06-030-A4,Vis à tête cylindrique à six pans creux M6 × 30 mm inox A4,CHC,6,30,A4,50,11.32
+CHC-06-040-A2,Vis à tête cylindrique à six pans creux M6 × 40 mm inox A2,CHC,6,40,A2,100,16.90
+CHC-06-040-A4,Vis à tête cylindrique à six pans creux M6 × 40 mm inox A4,CHC,6,40,A4,50,12.68
+CHC-06-050-A2,Vis à tête cylindrique à six pans creux M6 × 50 mm inox A2,CHC,6,50,A2,100,18.70
+CHC-06-050-A4,Vis à tête cylindrique à six pans creux M6 × 50 mm inox A4,CHC,6,50,A4,50,14.02
+CHC-06-060-A2,Vis à tête cylindrique à six pans creux M6 × 60 mm inox A2,CHC,6,60,A2,100,20.50
+CHC-06-060-A4,Vis à tête cylindrique à six pans creux M6 × 60 mm inox A4,CHC,6,60,A4,50,15.38
+CHC-08-010-A2,Vis à tête cylindrique à six pans creux M8 × 10 mm inox A2,CHC,8,10,A2,100,13.40
+CHC-08-010-A4,Vis à tête cylindrique à six pans creux M8 × 10 mm inox A4,CHC,8,10,A4,50,10.05
+CHC-08-012-A2,Vis à tête cylindrique à six pans creux M8 × 12 mm inox A2,CHC,8,12,A2,100,13.76
+CHC-08-012-A4,Vis à tête cylindrique à six pans creux M8 × 12 mm inox A4,CHC,8,12,A4,50,10.32
+CHC-08-016-A2,Vis à tête cylindrique à six pans creux M8 × 16 mm inox A2,CHC,8,16,A2,100,14.48
+CHC-08-016-A4,Vis à tête cylindrique à six pans creux M8 × 16 mm inox A4,CHC,8,16,A4,50,10.86
+CHC-08-020-A2,Vis à tête cylindrique à six pans creux M8 × 20 mm inox A2,CHC,8,20,A2,100,15.20
+CHC-08-020-A4,Vis à tête cylindrique à six pans creux M8 × 20 mm inox A4,CHC,8,20,A4,50,11.40
+CHC-08-025-A2,Vis à tête cylindrique à six pans creux M8 × 25 mm inox A2,CHC,8,25,A2,100,16.10
+CHC-08-025-A4,Vis à tête cylindrique à six pans creux M8 × 25 mm inox A4,CHC,8,25,A4,50,12.08
+CHC-08-030-A2,Vis à tête cylindrique à six pans creux M8 × 30 mm inox A2,CHC,8,30,A2,100,17.00
+CHC-08-030-A4,Vis à tête cylindrique à six pans creux M8 × 30 mm inox A4,CHC,8,30,A4,50,12.75
+CHC-08-040-A2,Vis à tête cylindrique à six pans creux M8 × 40 mm inox A2,CHC,8,40,A2,100,18.80
+CHC-08-040-A4,Vis à tête cylindrique à six pans creux M8 × 40 mm inox A4,CHC,8,40,A4,50,14.10
+CHC-08-050-A2,Vis à tête cylindrique à six pans creux M8 × 50 mm inox A2,CHC,8,50,A2,100,20.60
+CHC-08-050-A4,Vis à tête cylindrique à six pans creux M8 × 50 mm inox A4,CHC,8,50,A4,50,15.45
+CHC-08-060-A2,Vis à tête cylindrique à six pans creux M8 × 60 mm inox A2,CHC,8,60,A2,100,22.40
+CHC-08-060-A4,Vis à tête cylindrique à six pans creux M8 × 60 mm inox A4,CHC,8,60,A4,50,16.80
+CHC-10-010-A2,Vis à tête cylindrique à six pans creux M10 × 10 mm inox A2,CHC,10,10,A2,100,15.30
+CHC-10-010-A4,Vis à tête cylindrique à six pans creux M10 × 10 mm inox A4,CHC,10,10,A4,50,11.48
+CHC-10-012-A2,Vis à tête cylindrique à six pans creux M10 × 12 mm inox A2,CHC,10,12,A2,100,15.66
+CHC-10-012-A4,Vis à tête cylindrique à six pans creux M10 × 12 mm inox A4,CHC,10,12,A4,50,11.74
+CHC-10-016-A2,Vis à tête cylindrique à six pans creux M10 × 16 mm inox A2,CHC,10,16,A2,100,16.38
+CHC-10-016-A4,Vis à tête cylindrique à six pans creux M10 × 16 mm inox A4,CHC,10,16,A4,50,12.28
+CHC-10-020-A2,Vis à tête cylindrique à six pans creux M10 × 20 mm inox A2,CHC,10,20,A2,100,17.10
+CHC-10-020-A4,Vis à tête cylindrique à six pans creux M10 × 20 mm inox A4,CHC,10,20,A4,50,12.82
+CHC-10-025-A2,Vis à tête cylindrique à six pans creux M10 × 25 mm inox A2,CHC,10,25,A2,100,18.00
+CHC-10-025-A4,Vis à tête cylindrique à six pans creux M10 × 25 mm inox A4,CHC,10,25,A4,50,13.50
+CHC-10-030-A2,Vis à tête cylindrique à six pans creux M10 × 30 mm inox A2,CHC,10,30,A2,100,18.90
+CHC-10-030-A4,Vis à tête cylindrique à six pans creux M10 × 30 mm inox A4,CHC,10,30,A4,50,14.18
+CHC-10-040-A2,Vis à tête cylindrique à six pans creux M10 × 40 mm inox A2,CHC,10,40,A2,100,20.70
+CHC-10-040-A4,Vis à tête cylindrique à six pans creux M10 × 40 mm inox A4,CHC,10,40,A4,50,15.52
+CHC-10-050-A2,Vis à tête cylindrique à six pans creux M10 × 50 mm inox A2,CHC,10,50,A2,100,22.50
+CHC-10-050-A4,Vis à tête cylindrique à six pans creux M10 × 50 mm inox A4,CHC,10,50,A4,50,16.88
+CHC-10-060-A2,Vis à tête cylindrique à six pans creux M10 × 60 mm inox A2,CHC,10,60,A2,100,24.30
+CHC-10-060-A4,Vis à tête cylindrique à six pans creux M10 × 60 mm inox A4,CHC,10,60,A4,50,18.22
+CHC-12-010-A2,Vis à tête cylindrique à six pans creux M12 × 10 mm inox A2,CHC,12,10,A2,100,17.20
+CHC-12-010-A4,Vis à tête cylindrique à six pans creux M12 × 10 mm inox A4,CHC,12,10,A4,50,12.90
+CHC-12-012-A2,Vis à tête cylindrique à six pans creux M12 × 12 mm inox A2,CHC,12,12,A2,100,17.56
+CHC-12-012-A4,Vis à tête cylindrique à six pans creux M12 × 12 mm inox A4,CHC,12,12,A4,50,13.17
+CHC-12-016-A2,Vis à tête cylindrique à six pans creux M12 × 16 mm inox A2,CHC,12,16,A2,100,18.28
+CHC-12-016-A4,Vis à tête cylindrique à six pans creux M12 × 16 mm inox A4,CHC,12,16,A4,50,13.71
+CHC-12-020-A2,Vis à tête cylindrique à six pans creux M12 × 20 mm inox A2,CHC,12,20,A2,100,19.00
+CHC-12-020-A4,Vis à tête cylindrique à six pans creux M12 × 20 mm inox A4,CHC,12,20,A4,50,14.25
+CHC-12-025-A2,Vis à tête cylindrique à six pans creux M12 × 25 mm inox A2,CHC,12,25,A2,100,19.90
+CHC-12-025-A4,Vis à tête cylindrique à six pans creux M12 × 25 mm inox A4,CHC,12,25,A4,50,14.92
+CHC-12-030-A2,Vis à tête cylindrique à six pans creux M12 × 30 mm inox A2,CHC,12,30,A2,100,20.80
+CHC-12-030-A4,Vis à tête cylindrique à six pans creux M12 × 30 mm inox A4,CHC,12,30,A4,50,15.60
+CHC-12-040-A2,Vis à tête cylindrique à six pans creux M12 × 40 mm inox A2,CHC,12,40,A2,100,22.60
+CHC-12-040-A4,Vis à tête cylindrique à six pans creux M12 × 40 mm inox A4,CHC,12,40,A4,50,16.95
+CHC-12-050-A2,Vis à tête cylindrique à six pans creux M12 × 50 mm inox A2,CHC,12,50,A2,100,24.40
+CHC-12-050-A4,Vis à tête cylindrique à six pans creux M12 × 50 mm inox A4,CHC,12,50,A4,50,18.30
+CHC-12-060-A2,Vis à tête cylindrique à six pans creux M12 × 60 mm inox A2,CHC,12,60,A2,100,26.20
+CHC-12-060-A4,Vis à tête cylindrique à six pans creux M12 × 60 mm inox A4,CHC,12,60,A4,50,19.65
+TH-03-010-A2,Vis à tête hexagonale M3 × 10 mm inox A2,TH,3,10,A2,100,7.96
+TH-03-010-A4,Vis à tête hexagonale M3 × 10 mm inox A4,TH,3,10,A4,50,5.97
+TH-03-012-A2,Vis à tête hexagonale M3 × 12 mm inox A2,TH,3,12,A2,100,8.29
+TH-03-012-A4,Vis à tête hexagonale M3 × 12 mm inox A4,TH,3,12,A4,50,6.22
+TH-03-016-A2,Vis à tête hexagonale M3 × 16 mm inox A2,TH,3,16,A2,100,8.95
+TH-03-016-A4,Vis à tête hexagonale M3 × 16 mm inox A4,TH,3,16,A4,50,6.71
+TH-03-020-A2,Vis à tête hexagonale M3 × 20 mm inox A2,TH,3,20,A2,100,9.61
+TH-03-020-A4,Vis à tête hexagonale M3 × 20 mm inox A4,TH,3,20,A4,50,7.21
+TH-03-025-A2,Vis à tête hexagonale M3 × 25 mm inox A2,TH,3,25,A2,100,10.44
+TH-03-025-A4,Vis à tête hexagonale M3 × 25 mm inox A4,TH,3,25,A4,50,7.83
+TH-03-030-A2,Vis à tête hexagonale M3 × 30 mm inox A2,TH,3,30,A2,100,11.27
+TH-03-030-A4,Vis à tête hexagonale M3 × 30 mm inox A4,TH,3,30,A4,50,8.45
+TH-03-040-A2,Vis à tête hexagonale M3 × 40 mm inox A2,TH,3,40,A2,100,12.93
+TH-03-040-A4,Vis à tête hexagonale M3 × 40 mm inox A4,TH,3,40,A4,50,9.69
+TH-03-050-A2,Vis à tête hexagonale M3 × 50 mm inox A2,TH,3,50,A2,100,14.58
+TH-03-050-A4,Vis à tête hexagonale M3 × 50 mm inox A4,TH,3,50,A4,50,10.94
+TH-03-060-A2,Vis à tête hexagonale M3 × 60 mm inox A2,TH,3,60,A2,100,16.24
+TH-03-060-A4,Vis à tête hexagonale M3 × 60 mm inox A4,TH,3,60,A4,50,12.18
+TH-04-010-A2,Vis à tête hexagonale M4 × 10 mm inox A2,TH,4,10,A2,100,8.83
+TH-04-010-A4,Vis à tête hexagonale M4 × 10 mm inox A4,TH,4,10,A4,50,6.62
+TH-04-012-A2,Vis à tête hexagonale M4 × 12 mm inox A2,TH,4,12,A2,100,9.16
+TH-04-012-A4,Vis à tête hexagonale M4 × 12 mm inox A4,TH,4,12,A4,50,6.87
+TH-04-016-A2,Vis à tête hexagonale M4 × 16 mm inox A2,TH,4,16,A2,100,9.83
+TH-04-016-A4,Vis à tête hexagonale M4 × 16 mm inox A4,TH,4,16,A4,50,7.37
+TH-04-020-A2,Vis à tête hexagonale M4 × 20 mm inox A2,TH,4,20,A2,100,10.49
+TH-04-020-A4,Vis à tête hexagonale M4 × 20 mm inox A4,TH,4,20,A4,50,7.87
+TH-04-025-A2,Vis à tête hexagonale M4 × 25 mm inox A2,TH,4,25,A2,100,11.32
+TH-04-025-A4,Vis à tête hexagonale M4 × 25 mm inox A4,TH,4,25,A4,50,8.49
+TH-04-030-A2,Vis à tête hexagonale M4 × 30 mm inox A2,TH,4,30,A2,100,12.14
+TH-04-030-A4,Vis à tête hexagonale M4 × 30 mm inox A4,TH,4,30,A4,50,9.11
+TH-04-040-A2,Vis à tête hexagonale M4 × 40 mm inox A2,TH,4,40,A2,100,13.80
+TH-04-040-A4,Vis à tête hexagonale M4 × 40 mm inox A4,TH,4,40,A4,50,10.35
+TH-04-050-A2,Vis à tête hexagonale M4 × 50 mm inox A2,TH,4,50,A2,100,15.46
+TH-04-050-A4,Vis à tête hexagonale M4 × 50 mm inox A4,TH,4,50,A4,50,11.59
+TH-04-060-A2,Vis à tête hexagonale M4 × 60 mm inox A2,TH,4,60,A2,100,17.11
+TH-04-060-A4,Vis à tête hexagonale M4 × 60 mm inox A4,TH,4,60,A4,50,12.83
+TH-05-010-A2,Vis à tête hexagonale M5 × 10 mm inox A2,TH,5,10,A2,100,9.71
+TH-05-010-A4,Vis à tête hexagonale M5 × 10 mm inox A4,TH,5,10,A4,50,7.28
+TH-05-012-A2,Vis à tête hexagonale M5 × 12 mm inox A2,TH,5,12,A2,100,10.04
+TH-05-012-A4,Vis à tête hexagonale M5 × 12 mm inox A4,TH,5,12,A4,50,7.53
+TH-05-016-A2,Vis à tête hexagonale M5 × 16 mm inox A2,TH,5,16,A2,100,10.70
+TH-05-016-A4,Vis à tête hexagonale M5 × 16 mm inox A4,TH,5,16,A4,50,8.02
+TH-05-020-A2,Vis à tête hexagonale M5 × 20 mm inox A2,TH,5,20,A2,100,11.36
+TH-05-020-A4,Vis à tête hexagonale M5 × 20 mm inox A4,TH,5,20,A4,50,8.52
+TH-05-025-A2,Vis à tête hexagonale M5 × 25 mm inox A2,TH,5,25,A2,100,12.19
+TH-05-025-A4,Vis à tête hexagonale M5 × 25 mm inox A4,TH,5,25,A4,50,9.14
+TH-05-030-A2,Vis à tête hexagonale M5 × 30 mm inox A2,TH,5,30,A2,100,13.02
+TH-05-030-A4,Vis à tête hexagonale M5 × 30 mm inox A4,TH,5,30,A4,50,9.76
+TH-05-040-A2,Vis à tête hexagonale M5 × 40 mm inox A2,TH,5,40,A2,100,14.67
+TH-05-040-A4,Vis à tête hexagonale M5 × 40 mm inox A4,TH,5,40,A4,50,11.01
+TH-05-050-A2,Vis à tête hexagonale M5 × 50 mm inox A2,TH,5,50,A2,100,16.33
+TH-05-050-A4,Vis à tête hexagonale M5 × 50 mm inox A4,TH,5,50,A4,50,12.25
+TH-05-060-A2,Vis à tête hexagonale M5 × 60 mm inox A2,TH,5,60,A2,100,17.99
+TH-05-060-A4,Vis à tête hexagonale M5 × 60 mm inox A4,TH,5,60,A4,50,13.49
+TH-06-010-A2,Vis à tête hexagonale M6 × 10 mm inox A2,TH,6,10,A2,100,10.58
+TH-06-010-A4,Vis à tête hexagonale M6 × 10 mm inox A4,TH,6,10,A4,50,7.94
+TH-06-012-A2,Vis à tête hexagonale M6 × 12 mm inox A2,TH,6,12,A2,100,10.91
+TH-06-012-A4,Vis à tête hexagonale M6 × 12 mm inox A4,TH,6,12,A4,50,8.18
+TH-06-016-A2,Vis à tête hexagonale M6 × 16 mm inox A2,TH,6,16,A2,100,11.57
+TH-06-016-A4,Vis à tête hexagonale M6 × 16 mm inox A4,TH,6,16,A4,50,8.68
+TH-06-020-A2,Vis à tête hexagonale M6 × 20 mm inox A2,TH,6,20,A2,100,12.24
+TH-06-020-A4,Vis à tête hexagonale M6 × 20 mm inox A4,TH,6,20,A4,50,9.18
+TH-06-025-A2,Vis à tête hexagonale M6 × 25 mm inox A2,TH,6,25,A2,100,13.06
+TH-06-025-A4,Vis à tête hexagonale M6 × 25 mm inox A4,TH,6,25,A4,50,9.80
+TH-06-030-A2,Vis à tête hexagonale M6 × 30 mm inox A2,TH,6,30,A2,100,13.89
+TH-06-030-A4,Vis à tête hexagonale M6 × 30 mm inox A4,TH,6,30,A4,50,10.42
+TH-06-040-A2,Vis à tête hexagonale M6 × 40 mm inox A2,TH,6,40,A2,100,15.55
+TH-06-040-A4,Vis à tête hexagonale M6 × 40 mm inox A4,TH,6,40,A4,50,11.66
+TH-06-050-A2,Vis à tête hexagonale M6 × 50 mm inox A2,TH,6,50,A2,100,17.20
+TH-06-050-A4,Vis à tête hexagonale M6 × 50 mm inox A4,TH,6,50,A4,50,12.90
+TH-06-060-A2,Vis à tête hexagonale M6 × 60 mm inox A2,TH,6,60,A2,100,18.86
+TH-06-060-A4,Vis à tête hexagonale M6 × 60 mm inox A4,TH,6,60,A4,50,14.14
+TH-08-010-A2,Vis à tête hexagonale M8 × 10 mm inox A2,TH,8,10,A2,100,12.33
+TH-08-010-A4,Vis à tête hexagonale M8 × 10 mm inox A4,TH,8,10,A4,50,9.25
+TH-08-012-A2,Vis à tête hexagonale M8 × 12 mm inox A2,TH,8,12,A2,100,12.66
+TH-08-012-A4,Vis à tête hexagonale M8 × 12 mm inox A4,TH,8,12,A4,50,9.49
+TH-08-016-A2,Vis à tête hexagonale M8 × 16 mm inox A2,TH,8,16,A2,100,13.32
+TH-08-016-A4,Vis à tête hexagonale M8 × 16 mm inox A4,TH,8,16,A4,50,9.99
+TH-08-020-A2,Vis à tête hexagonale M8 × 20 mm inox A2,TH,8,20,A2,100,13.98
+TH-08-020-A4,Vis à tête hexagonale M8 × 20 mm inox A4,TH,8,20,A4,50,10.49
+TH-08-025-A2,Vis à tête hexagonale M8 × 25 mm inox A2,TH,8,25,A2,100,14.81
+TH-08-025-A4,Vis à tête hexagonale M8 × 25 mm inox A4,TH,8,25,A4,50,11.11
+TH-08-030-A2,Vis à tête hexagonale M8 × 30 mm inox A2,TH,8,30,A2,100,15.64
+TH-08-030-A4,Vis à tête hexagonale M8 × 30 mm inox A4,TH,8,30,A4,50,11.73
+TH-08-040-A2,Vis à tête hexagonale M8 × 40 mm inox A2,TH,8,40,A2,100,17.30
+TH-08-040-A4,Vis à tête hexagonale M8 × 40 mm inox A4,TH,8,40,A4,50,12.97
+TH-08-050-A2,Vis à tête hexagonale M8 × 50 mm inox A2,TH,8,50,A2,100,18.95
+TH-08-050-A4,Vis à tête hexagonale M8 × 50 mm inox A4,TH,8,50,A4,50,14.21
+TH-08-060-A2,Vis à tête hexagonale M8 × 60 mm inox A2,TH,8,60,A2,100,20.61
+TH-08-060-A4,Vis à tête hexagonale M8 × 60 mm inox A4,TH,8,60,A4,50,15.46
+TH-10-010-A2,Vis à tête hexagonale M10 × 10 mm inox A2,TH,10,10,A2,100,14.08
+TH-10-010-A4,Vis à tête hexagonale M10 × 10 mm inox A4,TH,10,10,A4,50,10.56
+TH-10-012-A2,Vis à tête hexagonale M10 × 12 mm inox A2,TH,10,12,A2,100,14.41
+TH-10-012-A4,Vis à tête hexagonale M10 × 12 mm inox A4,TH,10,12,A4,50,10.81
+TH-10-016-A2,Vis à tête hexagonale M10 × 16 mm inox A2,TH,10,16,A2,100,15.07
+TH-10-016-A4,Vis à tête hexagonale M10 × 16 mm inox A4,TH,10,16,A4,50,11.30
+TH-10-020-A2,Vis à tête hexagonale M10 × 20 mm inox A2,TH,10,20,A2,100,15.73
+TH-10-020-A4,Vis à tête hexagonale M10 × 20 mm inox A4,TH,10,20,A4,50,11.80
+TH-10-025-A2,Vis à tête hexagonale M10 × 25 mm inox A2,TH,10,25,A2,100,16.56
+TH-10-025-A4,Vis à tête hexagonale M10 × 25 mm inox A4,TH,10,25,A4,50,12.42
+TH-10-030-A2,Vis à tête hexagonale M10 × 30 mm inox A2,TH,10,30,A2,100,17.39
+TH-10-030-A4,Vis à tête hexagonale M10 × 30 mm inox A4,TH,10,30,A4,50,13.04
+TH-10-040-A2,Vis à tête hexagonale M10 × 40 mm inox A2,TH,10,40,A2,100,19.04
+TH-10-040-A4,Vis à tête hexagonale M10 × 40 mm inox A4,TH,10,40,A4,50,14.28
+TH-10-050-A2,Vis à tête hexagonale M10 × 50 mm inox A2,TH,10,50,A2,100,20.70
+TH-10-050-A4,Vis à tête hexagonale M10 × 50 mm inox A4,TH,10,50,A4,50,15.52
+TH-10-060-A2,Vis à tête hexagonale M10 × 60 mm inox A2,TH,10,60,A2,100,22.36
+TH-10-060-A4,Vis à tête hexagonale M10 × 60 mm inox A4,TH,10,60,A4,50,16.77
+TH-12-010-A2,Vis à tête hexagonale M12 × 10 mm inox A2,TH,12,10,A2,100,15.82
+TH-12-010-A4,Vis à tête hexagonale M12 × 10 mm inox A4,TH,12,10,A4,50,11.87
+TH-12-012-A2,Vis à tête hexagonale M12 × 12 mm inox A2,TH,12,12,A2,100,16.16
+TH-12-012-A4,Vis à tête hexagonale M12 × 12 mm inox A4,TH,12,12,A4,50,12.12
+TH-12-016-A2,Vis à tête hexagonale M12 × 16 mm inox A2,TH,12,16,A2,100,16.82
+TH-12-016-A4,Vis à tête hexagonale M12 × 16 mm inox A4,TH,12,16,A4,50,12.61
+TH-12-020-A2,Vis à tête hexagonale M12 × 20 mm inox A2,TH,12,20,A2,100,17.48
+TH-12-020-A4,Vis à tête hexagonale M12 × 20 mm inox A4,TH,12,20,A4,50,13.11
+TH-12-025-A2,Vis à tête hexagonale M12 × 25 mm inox A2,TH,12,25,A2,100,18.31
+TH-12-025-A4,Vis à tête hexagonale M12 × 25 mm inox A4,TH,12,25,A4,50,13.73
+TH-12-030-A2,Vis à tête hexagonale M12 × 30 mm inox A2,TH,12,30,A2,100,19.14
+TH-12-030-A4,Vis à tête hexagonale M12 × 30 mm inox A4,TH,12,30,A4,50,14.35
+TH-12-040-A2,Vis à tête hexagonale M12 × 40 mm inox A2,TH,12,40,A2,100,20.79
+TH-12-040-A4,Vis à tête hexagonale M12 × 40 mm inox A4,TH,12,40,A4,50,15.59
+TH-12-050-A2,Vis à tête hexagonale M12 × 50 mm inox A2,TH,12,50,A2,100,22.45
+TH-12-050-A4,Vis à tête hexagonale M12 × 50 mm inox A4,TH,12,50,A4,50,16.84
+TH-12-060-A2,Vis à tête hexagonale M12 × 60 mm inox A2,TH,12,60,A2,100,24.10
+TH-12-060-A4,Vis à tête hexagonale M12 × 60 mm inox A4,TH,12,60,A4,50,18.08
+FHC-03-010-A2,Vis à tête fraisée à six pans creux M3 × 10 mm inox A2,FHC,3,10,A2,100,9.17
+FHC-03-010-A4,Vis à tête fraisée à six pans creux M3 × 10 mm inox A4,FHC,3,10,A4,50,6.88
+FHC-03-012-A2,Vis à tête fraisée à six pans creux M3 × 12 mm inox A2,FHC,3,12,A2,100,9.55
+FHC-03-012-A4,Vis à tête fraisée à six pans creux M3 × 12 mm inox A4,FHC,3,12,A4,50,7.16
+FHC-03-016-A2,Vis à tête fraisée à six pans creux M3 × 16 mm inox A2,FHC,3,16,A2,100,10.31
+FHC-03-016-A4,Vis à tête fraisée à six pans creux M3 × 16 mm inox A4,FHC,3,16,A4,50,7.74
+FHC-03-020-A2,Vis à tête fraisée à six pans creux M3 × 20 mm inox A2,FHC,3,20,A2,100,11.08
+FHC-03-020-A4,Vis à tête fraisée à six pans creux M3 × 20 mm inox A4,FHC,3,20,A4,50,8.31
+FHC-03-025-A2,Vis à tête fraisée à six pans creux M3 × 25 mm inox A2,FHC,3,25,A2,100,12.03
+FHC-03-025-A4,Vis à tête fraisée à six pans creux M3 × 25 mm inox A4,FHC,3,25,A4,50,9.02
+FHC-03-030-A2,Vis à tête fraisée à six pans creux M3 × 30 mm inox A2,FHC,3,30,A2,100,12.98
+FHC-03-030-A4,Vis à tête fraisée à six pans creux M3 × 30 mm inox A4,FHC,3,30,A4,50,9.74
+FHC-03-040-A2,Vis à tête fraisée à six pans creux M3 × 40 mm inox A2,FHC,3,40,A2,100,14.89
+FHC-03-040-A4,Vis à tête fraisée à six pans creux M3 × 40 mm inox A4,FHC,3,40,A4,50,11.17
+FHC-03-050-A2,Vis à tête fraisée à six pans creux M3 × 50 mm inox A2,FHC,3,50,A2,100,16.80
+FHC-03-050-A4,Vis à tête fraisée à six pans creux M3 × 50 mm inox A4,FHC,3,50,A4,50,12.60
+FHC-03-060-A2,Vis à tête fraisée à six pans creux M3 × 60 mm inox A2,FHC,3,60,A2,100,18.71
+FHC-03-060-A4,Vis à tête fraisée à six pans creux M3 × 60 mm inox A4,FHC,3,60,A4,50,14.03
+FHC-04-010-A2,Vis à tête fraisée à six pans creux M4 × 10 mm inox A2,FHC,4,10,A2,100,10.18
+FHC-04-010-A4,Vis à tête fraisée à six pans creux M4 × 10 mm inox A4,FHC,4,10,A4,50,7.63
+FHC-04-012-A2,Vis à tête fraisée à six pans creux M4 × 12 mm inox A2,FHC,4,12,A2,100,10.56
+FHC-04-012-A4,Vis à tête fraisée à six pans creux M4 × 12 mm inox A4,FHC,4,12,A4,50,7.92
+FHC-04-016-A2,Vis à tête fraisée à six pans creux M4 × 16 mm inox A2,FHC,4,16,A2,100,11.32
+FHC-04-016-A4,Vis à tête fraisée à six pans creux M4 × 16 mm inox A4,FHC,4,16,A4,50,8.49
+FHC-04-020-A2,Vis à tête fraisée à six pans creux M4 × 20 mm inox A2,FHC,4,20,A2,100,12.08
+FHC-04-020-A4,Vis à tête fraisée à six pans creux M4 × 20 mm inox A4,FHC,4,20,A4,50,9.06
+FHC-04-025-A2,Vis à tête fraisée à six pans creux M4 × 25 mm inox A2,FHC,4,25,A2,100,13.04
+FHC-04-025-A4,Vis à tête fraisée à six pans creux M4 × 25 mm inox A4,FHC,4,25,A4,50,9.78
+FHC-04-030-A2,Vis à tête fraisée à six pans creux M4 × 30 mm inox A2,FHC,4,30,A2,100,13.99
+FHC-04-030-A4,Vis à tête fraisée à six pans creux M4 × 30 mm inox A4,FHC,4,30,A4,50,10.49
+FHC-04-040-A2,Vis à tête fraisée à six pans creux M4 × 40 mm inox A2,FHC,4,40,A2,100,15.90
+FHC-04-040-A4,Vis à tête fraisée à six pans creux M4 × 40 mm inox A4,FHC,4,40,A4,50,11.92
+FHC-04-050-A2,Vis à tête fraisée à six pans creux M4 × 50 mm inox A2,FHC,4,50,A2,100,17.81
+FHC-04-050-A4,Vis à tête fraisée à six pans creux M4 × 50 mm inox A4,FHC,4,50,A4,50,13.36
+FHC-04-060-A2,Vis à tête fraisée à six pans creux M4 × 60 mm inox A2,FHC,4,60,A2,100,19.72
+FHC-04-060-A4,Vis à tête fraisée à six pans creux M4 × 60 mm inox A4,FHC,4,60,A4,50,14.79
+FHC-05-010-A2,Vis à tête fraisée à six pans creux M5 × 10 mm inox A2,FHC,5,10,A2,100,11.18
+FHC-05-010-A4,Vis à tête fraisée à six pans creux M5 × 10 mm inox A4,FHC,5,10,A4,50,8.39
+FHC-05-012-A2,Vis à tête fraisée à six pans creux M5 × 12 mm inox A2,FHC,5,12,A2,100,11.56
+FHC-05-012-A4,Vis à tête fraisée à six pans creux M5 × 12 mm inox A4,FHC,5,12,A4,50,8.67
+FHC-05-016-A2,Vis à tête fraisée à six pans creux M5 × 16 mm inox A2,FHC,5,16,A2,100,12.33
+FHC-05-016-A4,Vis à tête fraisée à six pans creux M5 × 16 mm inox A4,FHC,5,16,A4,50,9.25
+FHC-05-020-A2,Vis à tête fraisée à six pans creux M5 × 20 mm inox A2,FHC,5,20,A2,100,13.09
+FHC-05-020-A4,Vis à tête fraisée à six pans creux M5 × 20 mm inox A4,FHC,5,20,A4,50,9.82
+FHC-05-025-A2,Vis à tête fraisée à six pans creux M5 × 25 mm inox A2,FHC,5,25,A2,100,14.04
+FHC-05-025-A4,Vis à tête fraisée à six pans creux M5 × 25 mm inox A4,FHC,5,25,A4,50,10.53
+FHC-05-030-A2,Vis à tête fraisée à six pans creux M5 × 30 mm inox A2,FHC,5,30,A2,100,15.00
+FHC-05-030-A4,Vis à tête fraisée à six pans creux M5 × 30 mm inox A4,FHC,5,30,A4,50,11.25
+FHC-05-040-A2,Vis à tête fraisée à six pans creux M5 × 40 mm inox A2,FHC,5,40,A2,100,16.91
+FHC-05-040-A4,Vis à tête fraisée à six pans creux M5 × 40 mm inox A4,FHC,5,40,A4,50,12.68
+FHC-05-050-A2,Vis à tête fraisée à six pans creux M5 × 50 mm inox A2,FHC,5,50,A2,100,18.82
+FHC-05-050-A4,Vis à tête fraisée à six pans creux M5 × 50 mm inox A4,FHC,5,50,A4,50,14.11
+FHC-05-060-A2,Vis à tête fraisée à six pans creux M5 × 60 mm inox A2,FHC,5,60,A2,100,20.72
+FHC-05-060-A4,Vis à tête fraisée à six pans creux M5 × 60 mm inox A4,FHC,5,60,A4,50,15.54
+FHC-06-010-A2,Vis à tête fraisée à six pans creux M6 × 10 mm inox A2,FHC,6,10,A2,100,12.19
+FHC-06-010-A4,Vis à tête fraisée à six pans creux M6 × 10 mm inox A4,FHC,6,10,A4,50,9.14
+FHC-06-012-A2,Vis à tête fraisée à six pans creux M6 × 12 mm inox A2,FHC,6,12,A2,100,12.57
+FHC-06-012-A4,Vis à tête fraisée à six pans creux M6 × 12 mm inox A4,FHC,6,12,A4,50,9.43
+FHC-06-016-A2,Vis à tête fraisée à six pans creux M6 × 16 mm inox A2,FHC,6,16,A2,100,13.33
+FHC-06-016-A4,Vis à tête fraisée à six pans creux M6 × 16 mm inox A4,FHC,6,16,A4,50,10.00
+FHC-06-020-A2,Vis à tête fraisée à six pans creux M6 × 20 mm inox A2,FHC,6,20,A2,100,14.10
+FHC-06-020-A4,Vis à tête fraisée à six pans creux M6 × 20 mm inox A4,FHC,6,20,A4,50,10.57
+FHC-06-025-A2,Vis à tête fraisée à six pans creux M6 × 25 mm inox A2,FHC,6,25,A2,100,15.05
+FHC-06-025-A4,Vis à tête fraisée à six pans creux M6 × 25 mm inox A4,FHC,6,25,A4,50,11.29
+FHC-06-030-A2,Vis à tête fraisée à six pans creux M6 × 30 mm inox A2,FHC,6,30,A2,100,16.01
+FHC-06-030-A4,Vis à tête fraisée à six pans creux M6 × 30 mm inox A4,FHC,6,30,A4,50,12.00
+FHC-06-040-A2,Vis à tête fraisée à six pans creux M6 × 40 mm inox A2,FHC,6,40,A2,100,17.91
+FHC-06-040-A4,Vis à tête fraisée à six pans creux M6 × 40 mm inox A4,FHC,6,40,A4,50,13.44
+FHC-06-050-A2,Vis à tête fraisée à six pans creux M6 × 50 mm inox A2,FHC,6,50,A2,100,19.82
+FHC-06-050-A4,Vis à tête fraisée à six pans creux M6 × 50 mm inox A4,FHC,6,50,A4,50,14.87
+FHC-06-060-A2,Vis à tête fraisée à six pans creux M6 × 60 mm inox A2,FHC,6,60,A2,100,21.73
+FHC-06-060-A4,Vis à tête fraisée à six pans creux M6 × 60 mm inox A4,FHC,6,60,A4,50,16.30
+FHC-08-010-A2,Vis à tête fraisée à six pans creux M8 × 10 mm inox A2,FHC,8,10,A2,100,14.20
+FHC-08-010-A4,Vis à tête fraisée à six pans creux M8 × 10 mm inox A4,FHC,8,10,A4,50,10.65
+FHC-08-012-A2,Vis à tête fraisée à six pans creux M8 × 12 mm inox A2,FHC,8,12,A2,100,14.59
+FHC-08-012-A4,Vis à tête fraisée à six pans creux M8 × 12 mm inox A4,FHC,8,12,A4,50,10.94
+FHC-08-016-A2,Vis à tête fraisée à six pans creux M8 × 16 mm inox A2,FHC,8,16,A2,100,15.35
+FHC-08-016-A4,Vis à tête fraisée à six pans creux M8 × 16 mm inox A4,FHC,8,16,A4,50,11.51
+FHC-08-020-A2,Vis à tête fraisée à six pans creux M8 × 20 mm inox A2,FHC,8,20,A2,100,16.11
+FHC-08-020-A4,Vis à tête fraisée à six pans creux M8 × 20 mm inox A4,FHC,8,20,A4,50,12.08
+FHC-08-025-A2,Vis à tête fraisée à six pans creux M8 × 25 mm inox A2,FHC,8,25,A2,100,17.07
+FHC-08-025-A4,Vis à tête fraisée à six pans creux M8 × 25 mm inox A4,FHC,8,25,A4,50,12.80
+FHC-08-030-A2,Vis à tête fraisée à six pans creux M8 × 30 mm inox A2,FHC,8,30,A2,100,18.02
+FHC-08-030-A4,Vis à tête fraisée à six pans creux M8 × 30 mm inox A4,FHC,8,30,A4,50,13.52
+FHC-08-040-A2,Vis à tête fraisée à six pans creux M8 × 40 mm inox A2,FHC,8,40,A2,100,19.93
+FHC-08-040-A4,Vis à tête fraisée à six pans creux M8 × 40 mm inox A4,FHC,8,40,A4,50,14.95
+FHC-08-050-A2,Vis à tête fraisée à six pans creux M8 × 50 mm inox A2,FHC,8,50,A2,100,21.84
+FHC-08-050-A4,Vis à tête fraisée à six pans creux M8 × 50 mm inox A4,FHC,8,50,A4,50,16.38
+FHC-08-060-A2,Vis à tête fraisée à six pans creux M8 × 60 mm inox A2,FHC,8,60,A2,100,23.74
+FHC-08-060-A4,Vis à tête fraisée à six pans creux M8 × 60 mm inox A4,FHC,8,60,A4,50,17.81
+FHC-10-010-A2,Vis à tête fraisée à six pans creux M10 × 10 mm inox A2,FHC,10,10,A2,100,16.22
+FHC-10-010-A4,Vis à tête fraisée à six pans creux M10 × 10 mm inox A4,FHC,10,10,A4,50,12.16
+FHC-10-012-A2,Vis à tête fraisée à six pans creux M10 × 12 mm inox A2,FHC,10,12,A2,100,16.60
+FHC-10-012-A4,Vis à tête fraisée à six pans creux M10 × 12 mm inox A4,FHC,10,12,A4,50,12.45
+FHC-10-016-A2,Vis à tête fraisée à six pans creux M10 × 16 mm inox A2,FHC,10,16,A2,100,17.36
+FHC-10-016-A4,Vis à tête fraisée à six pans creux M10 × 16 mm inox A4,FHC,10,16,A4,50,13.02
+FHC-10-020-A2,Vis à tête fraisée à six pans creux M10 × 20 mm inox A2,FHC,10,20,A2,100,18.13
+FHC-10-020-A4,Vis à tête fraisée à six pans creux M10 × 20 mm inox A4,FHC,10,20,A4,50,13.59
+FHC-10-025-A2,Vis à tête fraisée à six pans creux M10 × 25 mm inox A2,FHC,10,25,A2,100,19.08
+FHC-10-025-A4,Vis à tête fraisée à six pans creux M10 × 25 mm inox A4,FHC,10,25,A4,50,14.31
+FHC-10-030-A2,Vis à tête fraisée à six pans creux M10 × 30 mm inox A2,FHC,10,30,A2,100,20.03
+FHC-10-030-A4,Vis à tête fraisée à six pans creux M10 × 30 mm inox A4,FHC,10,30,A4,50,15.03
+FHC-10-040-A2,Vis à tête fraisée à six pans creux M10 × 40 mm inox A2,FHC,10,40,A2,100,21.94
+FHC-10-040-A4,Vis à tête fraisée à six pans creux M10 × 40 mm inox A4,FHC,10,40,A4,50,16.46
+FHC-10-050-A2,Vis à tête fraisée à six pans creux M10 × 50 mm inox A2,FHC,10,50,A2,100,23.85
+FHC-10-050-A4,Vis à tête fraisée à six pans creux M10 × 50 mm inox A4,FHC,10,50,A4,50,17.89
+FHC-10-060-A2,Vis à tête fraisée à six pans creux M10 × 60 mm inox A2,FHC,10,60,A2,100,25.76
+FHC-10-060-A4,Vis à tête fraisée à six pans creux M10 × 60 mm inox A4,FHC,10,60,A4,50,19.32
+FHC-12-010-A2,Vis à tête fraisée à six pans creux M12 × 10 mm inox A2,FHC,12,10,A2,100,18.23
+FHC-12-010-A4,Vis à tête fraisée à six pans creux M12 × 10 mm inox A4,FHC,12,10,A4,50,13.67
+FHC-12-012-A2,Vis à tête fraisée à six pans creux M12 × 12 mm inox A2,FHC,12,12,A2,100,18.61
+FHC-12-012-A4,Vis à tête fraisée à six pans creux M12 × 12 mm inox A4,FHC,12,12,A4,50,13.96
+FHC-12-016-A2,Vis à tête fraisée à six pans creux M12 × 16 mm inox A2,FHC,12,16,A2,100,19.38
+FHC-12-016-A4,Vis à tête fraisée à six pans creux M12 × 16 mm inox A4,FHC,12,16,A4,50,14.53
+FHC-12-020-A2,Vis à tête fraisée à six pans creux M12 × 20 mm inox A2,FHC,12,20,A2,100,20.14
+FHC-12-020-A4,Vis à tête fraisée à six pans creux M12 × 20 mm inox A4,FHC,12,20,A4,50,15.10
+FHC-12-025-A2,Vis à tête fraisée à six pans creux M12 × 25 mm inox A2,FHC,12,25,A2,100,21.09
+FHC-12-025-A4,Vis à tête fraisée à six pans creux M12 × 25 mm inox A4,FHC,12,25,A4,50,15.82
+FHC-12-030-A2,Vis à tête fraisée à six pans creux M12 × 30 mm inox A2,FHC,12,30,A2,100,22.05
+FHC-12-030-A4,Vis à tête fraisée à six pans creux M12 × 30 mm inox A4,FHC,12,30,A4,50,16.54
+FHC-12-040-A2,Vis à tête fraisée à six pans creux M12 × 40 mm inox A2,FHC,12,40,A2,100,23.96
+FHC-12-040-A4,Vis à tête fraisée à six pans creux M12 × 40 mm inox A4,FHC,12,40,A4,50,17.97
+FHC-12-050-A2,Vis à tête fraisée à six pans creux M12 × 50 mm inox A2,FHC,12,50,A2,100,25.86
+FHC-12-050-A4,Vis à tête fraisée à six pans creux M12 × 50 mm inox A4,FHC,12,50,A4,50,19.40
+FHC-12-060-A2,Vis à tête fraisée à six pans creux M12 × 60 mm inox A2,FHC,12,60,A2,100,27.77
+FHC-12-060-A4,Vis à tête fraisée à six pans creux M12 × 60 mm inox A4,FHC,12,60,A4,50,20.83

@@ -6,7 +6,16 @@ from typing import Literal
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-MatchConfigName = Literal["baseline_a", "config_b", "config_c"]
+MatchConfigName = Literal[
+    "baseline_regex",
+    "ai_crf",
+    "ai_bilstm_crf",
+    "ai_camembert",
+    "ai_camembert_calibrated",
+    "baseline_a",
+    "config_b",
+    "config_c",
+]
 AIMode = Literal["off", "mock", "local"]
 
 
@@ -36,6 +45,8 @@ class Settings(BaseSettings):
     ai_mode: AIMode = "off"
     model_bundle_dir: str = ""
     published_reports_dir: str = ""
+    enable_email_intent_filter: bool = True
+    reranker_mode: Literal["semantic", "rapidfuzz", "off"] = "rapidfuzz"
     ai_max_retries: int = 1
     ai_max_calls_per_run: int = 50
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173"

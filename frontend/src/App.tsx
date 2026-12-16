@@ -4,16 +4,21 @@ import { BrandLogoIcon, ShieldCheckIcon, UserIcon } from "./components/Icons";
 import { LineReviewPage } from "./pages/LineReviewPage";
 import { NewRequestPage } from "./pages/NewRequestPage";
 import { QuoteExportPage } from "./pages/QuoteExportPage";
+import { ReportsPage } from "./pages/ReportsPage";
 import { DEMO_ACTORS, type DemoActor, type HealthResponse } from "./types";
 
 type AppRoute =
   | { name: "intake" }
   | { name: "review"; rfqId: number }
-  | { name: "quotes"; rfqId: number };
+  | { name: "quotes"; rfqId: number }
+  | { name: "reports" };
 
 const ACTOR_STORAGE_KEY = "devismatch_demo_actor_id";
 
 function parseRoute(pathname: string): AppRoute {
+  if (/^\/reports\/?$/.test(pathname)) {
+    return { name: "reports" };
+  }
   const quotesMatch = pathname.match(/^\/rfqs\/(\d+)\/quotes\/?$/);
   if (quotesMatch) {
     return { name: "quotes", rfqId: Number(quotesMatch[1]) };
@@ -40,7 +45,7 @@ export function App() {
   const [route, setRoute] = useState<AppRoute>(() => parseRoute(window.location.pathname));
   const [lastRfqId, setLastRfqId] = useState<number | null>(() => {
     const initial = parseRoute(window.location.pathname);
-    return initial.name === "intake" ? null : initial.rfqId;
+    return initial.name === "review" || initial.name === "quotes" ? initial.rfqId : null;
   });
   const [actor, setActor] = useState<DemoActor>(loadInitialActor);
   const [health, setHealth] = useState<HealthResponse | null>(null);
@@ -51,7 +56,7 @@ export function App() {
     }
     const next = parseRoute(path);
     setRoute(next);
-    if (next.name !== "intake") {
+    if (next.name === "review" || next.name === "quotes") {
       setLastRfqId(next.rfqId);
     }
   }, []);
@@ -60,7 +65,7 @@ export function App() {
     const onPopState = () => {
       const next = parseRoute(window.location.pathname);
       setRoute(next);
-      if (next.name !== "intake") {
+      if (next.name === "review" || next.name === "quotes") {
         setLastRfqId(next.rfqId);
       }
     };
@@ -85,7 +90,8 @@ export function App() {
     }
   };
 
-  const activeRfqId = route.name === "intake" ? lastRfqId : route.rfqId;
+  const activeRfqId =
+    route.name === "review" || route.name === "quotes" ? route.rfqId : lastRfqId;
 
   return (
     <div className="app-shell">
@@ -141,6 +147,15 @@ export function App() {
               <span className="step-index">3</span>
               <span>Quote &amp; Export</span>
             </button>
+            <button
+              type="button"
+              aria-label="4. AI Reports"
+              className={`nav-btn ${route.name === "reports" ? "active" : ""}`}
+              onClick={() => navigate("/reports")}
+            >
+              <span className="step-index">4</span>
+              <span>AI Reports</span>
+            </button>
           </nav>
 
           <div className="actor-box">
@@ -187,10 +202,12 @@ export function App() {
             onNavigateReview={() => navigate(`/rfqs/${route.rfqId}`)}
           />
         )}
+        {route.name === "reports" && <ReportsPage />}
       </main>
 
       <footer className="footer-note">
-        DevisMatch prototype · All customers, SKUs, and prices are synthetic (EUR excl. tax / HT) ·{" "}
+        DevisMatch AI v2.0 · Self-hosted CPU models (zero external LLM APIs) · Synthetic data (EUR
+        HT) ·{" "}
         {health?.erp_mode === "odoo"
           ? "Connected to Odoo 19 External JSON-2 API (draft quotations only)."
           : "Default ERP mode uses a local mock adapter (optional Odoo 19 sandbox supported)."}
