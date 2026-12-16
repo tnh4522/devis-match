@@ -1,10 +1,10 @@
 # Bằng chứng nghiệm thu Q01 · Tính toàn vẹn dữ liệu, nạp lặp và rollback
 
-- **Kết quả:** ĐẠT (trên DB đã chạy) — CHỜ XÁC MINH POSTGRESQL
-- **Thời điểm (UTC):** `2026-12-16T04:03:42.767123+00:00`
-- **Git commit:** `270bc5f` (dirty: `True`)
+- **Kết quả:** ĐẠT (trên DB đã chạy)
+- **Thời điểm (UTC):** `2026-12-16T04:05:44.473299+00:00`
+- **Git commit:** `462c2b1` (dirty: `False`)
 - **Python:** `3.14.5`
-- **Cơ sở dữ liệu đã chạy:** SQLite (`3.50.4`, `PRAGMA foreign_keys=ON`) — cần chạy lại với PostgreSQL khi bật Docker Desktop để chốt môi trường đích.
+- **Cơ sở dữ liệu đã chạy:** PostgreSQL (`PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit`)
 - **Chế độ tích hợp:** `ERP_MODE=mock`, `AI_MODE=off`
 - **Health check (`/health`):** HTTP `200`
 

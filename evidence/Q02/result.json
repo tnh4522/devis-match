@@ -1,18 +1,18 @@
 {
   "case": "Q02",
   "environment": {
-    "timestamp_utc": "2026-12-16T04:03:42.767123+00:00",
+    "timestamp_utc": "2026-12-16T04:05:44.473299+00:00",
     "python_version": "3.14.5",
-    "database_dialect": "sqlite",
-    "database_target": "sqlite:///<temp_file>",
-    "postgresql_verified": false,
+    "database_dialect": "postgresql",
+    "database_target": "postgresql+psycopg://devismatch:***@localhost:5432/devismatch",
+    "postgresql_verified": true,
     "erp_mode": "mock",
     "ai_mode": "off",
     "git": {
-      "commit": "270bc5f",
-      "dirty": true
+      "commit": "462c2b1",
+      "dirty": false
     },
-    "database_engine_version": "3.50.4"
+    "database_engine_version": "PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit"
   },
   "health_check": {
     "status_code": 200,
