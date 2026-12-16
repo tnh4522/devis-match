@@ -44,9 +44,16 @@ test.describe("DevisMatch Week 5 end-to-end workflow", () => {
 
     // 1. Atelier Nord -> PACK_REVIEW (300 pcs, 36.00 EUR, +50 pcs)
     await page.goto("/");
+    const favHref = await page.locator('link[rel="icon"]').first().getAttribute("href");
+    expect(favHref).toBe("/favicon.svg");
+    const favResp = await page.request.get("/favicon.svg");
+    expect(favResp.status()).toBe(200);
+    expect(favResp.headers()["content-type"]).toContain("svg");
+
     await page.selectOption("#customer-select", "cust_atelier_nord");
     await page.fill("#rfq-raw-text", v17);
     await expect(page.getByLabel("Preview line 1")).toHaveValue(v17);
+    await maybeShot(page, "Q14/ui_intake.png");
     await page.getByRole("button", { name: "Analyze Request" }).click();
 
     await expect(page.getByTestId("detail-route")).toHaveText("PACK_REVIEW");

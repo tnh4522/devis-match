@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { getHealth } from "./api";
+import { BrandLogoIcon, ShieldCheckIcon, UserIcon } from "./components/Icons";
 import { LineReviewPage } from "./pages/LineReviewPage";
 import { NewRequestPage } from "./pages/NewRequestPage";
 import { QuoteExportPage } from "./pages/QuoteExportPage";
@@ -89,58 +90,82 @@ export function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <div className="brand-group">
-          <button type="button" className="brand-link" onClick={() => navigate("/")}>
-            <span>DevisMatch</span>
-            <span className="brand-sub">French RFQ-to-Quote Workbench</span>
-          </button>
-          <div className="env-pills">
-            <span className="env-pill">Synthetic Data</span>
-            <span className="env-pill">ERP: {health?.erp_mode ?? "mock"}</span>
-            <span className="env-pill">AI: {health?.ai_mode ?? "off"}</span>
+        <div className="topbar-inner">
+          <div className="brand-group">
+            <button type="button" className="brand-link" onClick={() => navigate("/")}>
+              <BrandLogoIcon className="brand-logo" />
+              <span className="brand-text">
+                <span className="brand-name">DevisMatch</span>
+                <span className="brand-sub">French RFQ-to-Quote Workbench</span>
+              </span>
+            </button>
+            <div className="env-pills">
+              <span className="env-pill">
+                <span
+                  className={`status-dot ${health?.database === "ok" ? "status-dot-ok" : "status-dot-warn"}`}
+                />
+                Synthetic Data
+              </span>
+              <span className="env-pill">ERP: {health?.erp_mode ?? "mock"}</span>
+              <span className="env-pill">AI: {health?.ai_mode ?? "off"}</span>
+            </div>
           </div>
-        </div>
 
-        <nav className="nav-steps" aria-label="Workflow steps">
-          <button
-            type="button"
-            className={`nav-btn ${route.name === "intake" ? "active" : ""}`}
-            onClick={() => navigate("/")}
-          >
-            1. New Request
-          </button>
-          <button
-            type="button"
-            className={`nav-btn ${route.name === "review" ? "active" : ""}`}
-            disabled={activeRfqId === null}
-            onClick={() => activeRfqId !== null && navigate(`/rfqs/${activeRfqId}`)}
-          >
-            2. Line Review
-          </button>
-          <button
-            type="button"
-            className={`nav-btn ${route.name === "quotes" ? "active" : ""}`}
-            disabled={activeRfqId === null}
-            onClick={() => activeRfqId !== null && navigate(`/rfqs/${activeRfqId}/quotes`)}
-          >
-            3. Quote &amp; Export
-          </button>
-        </nav>
+          <nav className="nav-steps" aria-label="Workflow steps">
+            <button
+              type="button"
+              aria-label="1. New Request"
+              className={`nav-btn ${route.name === "intake" ? "active" : ""}`}
+              onClick={() => navigate("/")}
+            >
+              <span className="step-index">1</span>
+              <span>New Request</span>
+            </button>
+            <button
+              type="button"
+              aria-label="2. Line Review"
+              className={`nav-btn ${route.name === "review" ? "active" : ""}`}
+              disabled={activeRfqId === null}
+              onClick={() => activeRfqId !== null && navigate(`/rfqs/${activeRfqId}`)}
+            >
+              <span className="step-index">2</span>
+              <span>Line Review</span>
+            </button>
+            <button
+              type="button"
+              aria-label="3. Quote & Export"
+              className={`nav-btn ${route.name === "quotes" ? "active" : ""}`}
+              disabled={activeRfqId === null}
+              onClick={() => activeRfqId !== null && navigate(`/rfqs/${activeRfqId}/quotes`)}
+            >
+              <span className="step-index">3</span>
+              <span>Quote &amp; Export</span>
+            </button>
+          </nav>
 
-        <div className="actor-box">
-          <label htmlFor="actor-switcher">Demo role</label>
-          <select
-            id="actor-switcher"
-            className="actor-select"
-            value={actor.id}
-            onChange={(e) => handleActorChange(e.target.value)}
-          >
-            {DEMO_ACTORS.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.label}
-              </option>
-            ))}
-          </select>
+          <div className="actor-box">
+            <span className={`actor-role-pill ${actor.role}`}>
+              {actor.role === "approver" ? (
+                <ShieldCheckIcon className="icon" />
+              ) : (
+                <UserIcon className="icon" />
+              )}
+              {actor.role}
+            </span>
+            <select
+              id="actor-switcher"
+              aria-label="Demo role"
+              className="actor-select"
+              value={actor.id}
+              onChange={(e) => handleActorChange(e.target.value)}
+            >
+              {DEMO_ACTORS.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </header>
 

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <defs>
+    <linearGradient id="dm-bg" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f2942" />
+      <stop offset="100%" stop-color="#1e4976" />
+    </linearGradient>
+    <linearGradient id="dm-hex" x1="8" y1="5" x2="22" y2="23" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#cbd5e1" />
+    </linearGradient>
+  </defs>
+  <!-- Steel-navy rounded badge -->
+  <rect x="1.5" y="1.5" width="29" height="29" rx="7.5" fill="url(#dm-bg)" stroke="#3b6e9c" stroke-width="1.2" />
+  <!-- Hexagon fastener bolt head motif -->
+  <polygon
+    points="15,5.2 23.2,9.9 23.2,19.3 15,24 6.8,19.3 6.8,9.9"
+    fill="url(#dm-hex)"
+  />
+  <!-- Inner CHC hex socket -->
+  <polygon
+    points="15,9.6 19.4,12.1 19.4,17.1 15,19.6 10.6,17.1 10.6,12.1"
+    fill="#102a45"
+    stroke="#64748b"
+    stroke-width="0.9"
+  />
+  <!-- Verified match emerald badge -->
+  <circle cx="24" cy="23.5" r="6.4" fill="#10b981" stroke="#0f2942" stroke-width="1.8" />
+  <path
+    d="M21.2 23.5L23.1 25.4L27 21.5"
+    stroke="#ffffff"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

@@ -16,6 +16,9 @@ export default defineConfig({
     viewport: { width: 1360, height: 900 },
     acceptDownloads: true,
     trace: "retain-on-failure",
-    launchOptions: executablePath ? { executablePath } : undefined,
+    launchOptions: {
+      ...(executablePath ? { executablePath } : {}),
+      args: ["--disable-gpu", "--disable-dev-shm-usage"],
+    },
   },
 });

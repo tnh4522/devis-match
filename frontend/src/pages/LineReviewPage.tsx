@@ -11,6 +11,15 @@ import {
 } from "../api";
 import { EvidenceText } from "../components/EvidenceText";
 import {
+  AlertOctagonIcon,
+  AlertTriangleIcon,
+  ArrowRightIcon,
+  CheckCircleIcon,
+  CopyIcon,
+  InfoIcon,
+  RefreshIcon,
+} from "../components/Icons";
+import {
   consentBadgeClass,
   formatEurFromCents,
   formatInt,
@@ -163,10 +172,15 @@ export function LineReviewPage({
     });
   }, [rfq, filter]);
 
+  const blockedLines = useMemo(
+    () => (rfq ? rfq.lines.filter((ln) => !ln.ready_for_quote) : []),
+    [rfq],
+  );
+
   const countForFilter = (key: FilterKey): number => {
     if (!rfq) return 0;
     if (key === "ALL") return rfq.lines.length;
-    if (key === "BLOCKED") return rfq.lines.filter((ln) => !ln.ready_for_quote).length;
+    if (key === "BLOCKED") return blockedLines.length;
     return rfq.lines.filter((ln) => ln.effective_decision?.route === key).length;
   };
 
@@ -305,6 +319,15 @@ export function LineReviewPage({
     }
   };
 
+  const handleJumpNextBlocked = () => {
+    if (blockedLines.length === 0) return;
+    const idx = blockedLines.findIndex((ln) => ln.id === selectedLineId);
+    const next = blockedLines[(idx + 1) % blockedLines.length];
+    setFilter("ALL");
+    setSelectedLineId(next.id);
+    setErrorMsg(null);
+  };
+
   if (loading && !rfq) {
     return <div className="card">Loading RFQ #{rfqId}...</div>;
   }
@@ -312,7 +335,12 @@ export function LineReviewPage({
   if (!rfq) {
     return (
       <div className="card">
-        <div className="alert alert-error">{errorMsg || `RFQ #${rfqId} could not be loaded.`}</div>
+        <div className="alert alert-error">
+          <div className="alert-body">
+            <AlertOctagonIcon className="icon" />
+            <span>{errorMsg || `RFQ #${rfqId} could not be loaded.`}</span>
+          </div>
+        </div>
         <button type="button" className="btn" onClick={onNavigateHome}>
           Back to New Request
         </button>
@@ -324,6 +352,10 @@ export function LineReviewPage({
   const lineEvents = selectedLine
     ? events.filter((ev) => ev.rfq_line_id === selectedLine.id || ev.rfq_line_id === null)
     : events;
+  const showGradeHelpers =
+    isSales &&
+    dec !== null &&
+    (dec.missing_fields.includes("grade") || dec.conflicts.some((c) => c.field === "grade"));
 
   return (
     <div>
@@ -339,7 +371,13 @@ export function LineReviewPage({
           </p>
         </div>
         <div className="btn-row">
+          {blockedLines.length > 0 && (
+            <button type="button" className="btn btn-sm" onClick={handleJumpNextBlocked}>
+              Next Blocked ({blockedLines.length})
+            </button>
+          )}
           <button type="button" className="btn btn-sm" onClick={() => void loadAll()} disabled={busy}>
+            <RefreshIcon className="icon" />
             Reload
           </button>
           <button
@@ -352,33 +390,46 @@ export function LineReviewPage({
           </button>
           <button type="button" className="btn btn-primary" onClick={onNavigateQuotes}>
             Go to Quote &amp; Export
+            <ArrowRightIcon className="icon" />
           </button>
         </div>
       </div>
 
       {rfq.ready_for_quote ? (
         <div className="alert alert-success" data-testid="rfq-status-banner">
-          <span>
-            <strong>Ready for quote snapshot:</strong> All {rfq.lines.length} line
-            {rfq.lines.length === 1 ? "" : "s"} are resolved and valid against the active catalog.
-          </span>
+          <div className="alert-body">
+            <CheckCircleIcon className="icon" />
+            <span>
+              <strong>Ready for quote snapshot:</strong> All {rfq.lines.length} line
+              {rfq.lines.length === 1 ? "" : "s"} are resolved and valid against the active catalog.
+            </span>
+          </div>
+          <button type="button" className="btn btn-sm btn-success" onClick={onNavigateQuotes}>
+            Proceed to Quote
+          </button>
         </div>
       ) : (
         <div className="alert alert-warn" data-testid="rfq-status-banner">
-          <span>
-            <strong>Blocked:</strong> {rfq.blocked_lines_count} of {rfq.lines.length} line
-            {rfq.lines.length === 1 ? "" : "s"}{" "}
-            {rfq.blocked_lines_count === 1 ? "requires" : "require"} action before a quote snapshot
-            can be created.
-          </span>
+          <div className="alert-body">
+            <AlertTriangleIcon className="icon" />
+            <span>
+              <strong>Blocked:</strong> {rfq.blocked_lines_count} of {rfq.lines.length} line
+              {rfq.lines.length === 1 ? "" : "s"}{" "}
+              {rfq.blocked_lines_count === 1 ? "requires" : "require"} action before a quote
+              snapshot can be created.
+            </span>
+          </div>
         </div>
       )}
 
       {conflictBanner && (
         <div className="alert alert-error" role="alert" data-testid="version-conflict-banner">
-          <div>
-            <strong>Version conflict (HTTP 409):</strong> {conflictBanner} Your edits were not
-            saved. Reload the latest version before trying again.
+          <div className="alert-body">
+            <AlertOctagonIcon className="icon" />
+            <div>
+              <strong>Version conflict (HTTP 409):</strong> {conflictBanner} Your edits were not
+              saved. Reload the latest version before trying again.
+            </div>
           </div>
           <button type="button" className="btn btn-sm" onClick={() => void loadAll()}>
             Reload Latest Version
@@ -388,13 +439,35 @@ export function LineReviewPage({
 
       {errorMsg && (
         <div className="alert alert-error" role="alert" data-testid="review-error">
-          <span>{errorMsg}</span>
+          <div className="alert-body">
+            <AlertOctagonIcon className="icon" />
+            <span>{errorMsg}</span>
+          </div>
+          <button
+            type="button"
+            className="alert-close"
+            aria-label="Dismiss error"
+            onClick={() => setErrorMsg(null)}
+          >
+            ×
+          </button>
         </div>
       )}
 
       {successMsg && (
         <div className="alert alert-success" role="status" data-testid="review-success">
-          <span>{successMsg}</span>
+          <div className="alert-body">
+            <CheckCircleIcon className="icon" />
+            <span>{successMsg}</span>
+          </div>
+          <button
+            type="button"
+            className="alert-close"
+            aria-label="Dismiss message"
+            onClick={() => setSuccessMsg(null)}
+          >
+            ×
+          </button>
         </div>
       )}
 
@@ -416,49 +489,51 @@ export function LineReviewPage({
       </div>
 
       <div className="grid-review">
-        <div className="line-list" data-testid="line-list">
-          {filteredLines.length === 0 ? (
-            <div className="card muted">No lines match this filter.</div>
-          ) : (
-            filteredLines.map((line) => {
-              const d = line.effective_decision;
-              const isSelected = line.id === selectedLineId;
-              const tone = line.ready_for_quote
-                ? "ready"
-                : d?.route === "CONFLICT"
-                  ? "conflict"
-                  : "blocked";
-              return (
-                <button
-                  key={line.id}
-                  type="button"
-                  data-testid={`line-item-${line.line_no}`}
-                  className={`line-item ${tone} ${isSelected ? "selected" : ""}`}
-                  onClick={() => {
-                    setSelectedLineId(line.id);
-                    setErrorMsg(null);
-                  }}
-                >
-                  <div className="line-item-top">
-                    <strong className="mono">#{line.line_no}</strong>
-                    <div className="btn-row" style={{ gap: 4 }}>
-                      {d && <span className={routeBadgeClass(d.route)}>{d.route}</span>}
-                      {d?.route === "PACK_REVIEW" && (
-                        <span className={consentBadgeClass(line.consent_status)}>
-                          {line.consent_status}
-                        </span>
-                      )}
+        <div className="line-rail-sticky">
+          <div className="line-list" data-testid="line-list">
+            {filteredLines.length === 0 ? (
+              <div className="card muted">No lines match this filter.</div>
+            ) : (
+              filteredLines.map((line) => {
+                const d = line.effective_decision;
+                const isSelected = line.id === selectedLineId;
+                const tone = line.ready_for_quote
+                  ? "ready"
+                  : d?.route === "CONFLICT"
+                    ? "conflict"
+                    : "blocked";
+                return (
+                  <button
+                    key={line.id}
+                    type="button"
+                    data-testid={`line-item-${line.line_no}`}
+                    className={`line-item ${tone} ${isSelected ? "selected" : ""}`}
+                    onClick={() => {
+                      setSelectedLineId(line.id);
+                      setErrorMsg(null);
+                    }}
+                  >
+                    <div className="line-item-top">
+                      <strong className="mono">#{line.line_no}</strong>
+                      <div className="btn-row" style={{ gap: 4 }}>
+                        {d && <span className={routeBadgeClass(d.route)}>{d.route}</span>}
+                        {d?.route === "PACK_REVIEW" && (
+                          <span className={consentBadgeClass(line.consent_status)}>
+                            {line.consent_status}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                  <div className="line-item-text">{line.request_fr}</div>
-                  <div className="line-item-meta">
-                    <span className="mono">{d?.sku || "No SKU selected"}</span>
-                    <span>{formatEurFromCents(d?.total_cents)}</span>
-                  </div>
-                </button>
-              );
-            })
-          )}
+                    <div className="line-item-text">{line.request_fr}</div>
+                    <div className="line-item-meta">
+                      <span className="mono">{d?.sku || "No SKU selected"}</span>
+                      <strong>{formatEurFromCents(d?.total_cents)}</strong>
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </div>
         </div>
 
         <div>
@@ -486,12 +561,14 @@ export function LineReviewPage({
                 </div>
 
                 <div className="field-group">
-                  <span className="field-label">Original French text (verbatim, with evidence spans)</span>
+                  <span className="field-label">
+                    Original French text (verbatim, color-coded evidence spans)
+                  </span>
                   <EvidenceText text={selectedLine.request_fr} evidence={dec.evidence} />
                 </div>
 
                 <div className="grid-metrics" style={{ marginTop: 14 }}>
-                  <div className="metric-tile">
+                  <div className={`metric-tile ${dec.sku ? "metric-tile--accent" : ""}`}>
                     <div className="metric-label">Matched SKU</div>
                     <div className="metric-value mono" data-testid="detail-sku">
                       {dec.sku || "—"}
@@ -547,7 +624,7 @@ export function LineReviewPage({
                   <div className="alert alert-error" style={{ marginTop: 14 }} data-testid="conflict-panel">
                     <div style={{ width: "100%" }}>
                       <strong>Specification conflict against customer alias</strong>
-                      <div className="table-wrap" style={{ marginTop: 6 }}>
+                      <div className="table-wrap" style={{ marginTop: 8 }}>
                         <table>
                           <thead>
                             <tr>
@@ -577,14 +654,17 @@ export function LineReviewPage({
 
                 {dec.missing_fields.length > 0 && (
                   <div className="alert alert-info" style={{ marginTop: 14 }}>
-                    <span>
-                      <strong>Missing required attributes:</strong>{" "}
-                      {dec.missing_fields.map((f) => (
-                        <code key={f} className="mono" style={{ marginRight: 6 }}>
-                          {f}
-                        </code>
-                      ))}
-                    </span>
+                    <div className="alert-body">
+                      <InfoIcon className="icon" />
+                      <span>
+                        <strong>Missing required attributes:</strong>{" "}
+                        {dec.missing_fields.map((f) => (
+                          <code key={f} className="mono" style={{ marginRight: 6 }}>
+                            {f}
+                          </code>
+                        ))}
+                      </span>
+                    </div>
                   </div>
                 )}
 
@@ -600,58 +680,22 @@ export function LineReviewPage({
                           void handleCopyQuestion(selectedLine.id, dec.clarification_question_fr!)
                         }
                       >
+                        <CopyIcon className="icon" />
                         {copiedId === selectedLine.id ? "Copied" : "Copy"}
                       </button>
                     </div>
                   </div>
                 )}
 
-                <hr className="section-divider" />
-
-                <div className="card-title">
-                  <span>Extracted fields &amp; provenance</span>
-                </div>
-                {dec.evidence.length === 0 ? (
-                  <p className="muted">No structured attributes extracted.</p>
-                ) : (
-                  <div className="table-wrap">
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>Field</th>
-                          <th>Value</th>
-                          <th>Source span</th>
-                          <th>Method</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {dec.evidence.map((ev, idx) => (
-                          <tr key={`${ev.field}-${idx}`}>
-                            <td className="mono">{ev.field}</td>
-                            <td>
-                              <strong>{formatEvidenceValue(ev.value)}</strong>
-                            </td>
-                            <td>{ev.source_text || "—"}</td>
-                            <td>
-                              <span
-                                className={`badge ${
-                                  ev.method === "manual_override" ? "badge-amber" : "badge-slate"
-                                }`}
-                              >
-                                {ev.method}
-                              </span>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-
                 {dec.route === "PACK_REVIEW" && (
                   <>
                     <hr className="section-divider" />
-                    <div data-testid="pack-consent-panel">
+                    <div
+                      className={`action-panel ${
+                        selectedLine.consent_status === "ACCEPTED" ? "action-panel-accepted" : ""
+                      }`}
+                      data-testid="pack-consent-panel"
+                    >
                       <div className="card-title">
                         <span>Whole-box pack confirmation</span>
                         <span className={consentBadgeClass(selectedLine.consent_status)}>
@@ -669,21 +713,57 @@ export function LineReviewPage({
                       </p>
                       {selectedLine.consent_status === "INVALIDATED" && (
                         <div className="alert alert-warn">
-                          <span>
-                            Prior consent was invalidated (line or active catalog price/pack
-                            changed). Refresh catalog if needed and capture a new confirmation.
-                          </span>
+                          <div className="alert-body">
+                            <AlertTriangleIcon className="icon" />
+                            <span>
+                              Prior consent was invalidated (line or active catalog price/pack
+                              changed). Refresh catalog if needed and capture a new confirmation.
+                            </span>
+                          </div>
                         </div>
                       )}
                       {!isSales ? (
-                        <div className="alert alert-info">
-                          <span>
-                            Viewing as <strong>{actor.role}</strong>. Switch to a{" "}
-                            <strong>Sales</strong> actor in the top bar to record pack consent.
-                          </span>
+                        <div className="alert alert-info" style={{ marginBottom: 0 }}>
+                          <div className="alert-body">
+                            <InfoIcon className="icon" />
+                            <span>
+                              Viewing as <strong>{actor.role}</strong>. Switch to a{" "}
+                              <strong>Sales</strong> actor in the top bar to record pack consent.
+                            </span>
+                          </div>
                         </div>
                       ) : (
                         <>
+                          <div className="quick-chips">
+                            <button
+                              type="button"
+                              className="btn btn-sm"
+                              onClick={() => {
+                                setConsentSource("Email confirmation");
+                                if (!consentReason.trim()) {
+                                  setConsentReason(
+                                    `Customer accepted ${dec.proposed} pcs (${dec.boxes} boxes).`,
+                                  );
+                                }
+                              }}
+                            >
+                              Source: Email confirmation
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-sm"
+                              onClick={() => {
+                                setConsentSource("Phone confirmation");
+                                if (!consentReason.trim()) {
+                                  setConsentReason(
+                                    `Customer confirmed ${dec.proposed} pcs by phone.`,
+                                  );
+                                }
+                              }}
+                            >
+                              Source: Phone confirmation
+                            </button>
+                          </div>
                           <div className="grid-3">
                             <div className="field-group">
                               <label className="field-label" htmlFor="consent-source">
@@ -729,6 +809,7 @@ export function LineReviewPage({
                               disabled={busy}
                               onClick={() => void handlePackConsent(true)}
                             >
+                              <CheckCircleIcon className="icon" />
                               Accept {dec.proposed} pcs
                             </button>
                             <button
@@ -752,12 +833,47 @@ export function LineReviewPage({
                   <div className="card-title">
                     <span>Resolve exception / attribute override</span>
                   </div>
+                  {showGradeHelpers && (
+                    <div className="quick-chips">
+                      <span className="field-hint" style={{ alignSelf: "center" }}>
+                        Quick grade fill:
+                      </span>
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        onClick={() => {
+                          setOvGrade("A2");
+                          if (!reviewReason.trim()) {
+                            setReviewReason("Customer confirmed stainless grade A2.");
+                          }
+                        }}
+                      >
+                        Set grade A2
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        onClick={() => {
+                          setOvGrade("A4");
+                          if (!reviewReason.trim()) {
+                            setReviewReason("Customer confirmed stainless grade A4.");
+                          }
+                        }}
+                      >
+                        Set grade A4
+                      </button>
+                    </div>
+                  )}
                   {!isSales ? (
                     <div className="alert alert-info">
-                      <span>
-                        Viewing as <strong>{actor.role}</strong>. Switch to a <strong>Sales</strong>{" "}
-                        actor to submit attribute overrides or select a manual SKU.
-                      </span>
+                      <div className="alert-body">
+                        <InfoIcon className="icon" />
+                        <span>
+                          Viewing as <strong>{actor.role}</strong>. Switch to a{" "}
+                          <strong>Sales</strong> actor to submit attribute overrides or select a
+                          manual SKU.
+                        </span>
+                      </div>
                     </div>
                   ) : (
                     <>
@@ -886,6 +1002,51 @@ export function LineReviewPage({
                     </>
                   )}
                 </form>
+
+                <hr className="section-divider" />
+
+                <div className="card-title">
+                  <span>Extracted fields &amp; provenance</span>
+                  <span className="badge badge-slate">{dec.evidence.length} spans</span>
+                </div>
+                {dec.evidence.length === 0 ? (
+                  <p className="muted" style={{ margin: 0 }}>
+                    No structured attributes extracted.
+                  </p>
+                ) : (
+                  <div className="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Field</th>
+                          <th>Value</th>
+                          <th>Source span</th>
+                          <th>Method</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {dec.evidence.map((ev, idx) => (
+                          <tr key={`${ev.field}-${idx}`}>
+                            <td className="mono">{ev.field}</td>
+                            <td>
+                              <strong>{formatEvidenceValue(ev.value)}</strong>
+                            </td>
+                            <td>{ev.source_text || "—"}</td>
+                            <td>
+                              <span
+                                className={`badge ${
+                                  ev.method === "manual_override" ? "badge-amber" : "badge-slate"
+                                }`}
+                              >
+                                {ev.method}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
 
               <div className="card">
@@ -916,27 +1077,32 @@ export function LineReviewPage({
                           </tr>
                         </thead>
                         <tbody>
-                          {dec.candidates.map((cand) => (
-                            <tr key={cand.sku}>
-                              <td className="mono">{cand.sku}</td>
-                              <td>{cand.name_fr}</td>
-                              <td className="num">{cand.pack_qty}</td>
-                              <td className="num">{formatEurFromCents(cand.price_cents_box)}</td>
-                              <td className="num">{cand.score !== null ? cand.score.toFixed(1) : "—"}</td>
-                              <td className="mono">{cand.score_source}</td>
-                              {isSales && (
-                                <td>
-                                  <button
-                                    type="button"
-                                    className="btn btn-sm"
-                                    onClick={() => setForcedSku(cand.sku)}
-                                  >
-                                    Use SKU
-                                  </button>
+                          {dec.candidates.map((cand) => {
+                            const isPicked = cand.sku === forcedSku || cand.sku === dec.sku;
+                            return (
+                              <tr key={cand.sku} className={isPicked ? "row-selected" : ""}>
+                                <td className="mono">{cand.sku}</td>
+                                <td>{cand.name_fr}</td>
+                                <td className="num">{cand.pack_qty}</td>
+                                <td className="num">{formatEurFromCents(cand.price_cents_box)}</td>
+                                <td className="num">
+                                  {cand.score !== null ? cand.score.toFixed(1) : "—"}
                                 </td>
-                              )}
-                            </tr>
-                          ))}
+                                <td className="mono">{cand.score_source}</td>
+                                {isSales && (
+                                  <td>
+                                    <button
+                                      type="button"
+                                      className={`btn btn-sm ${cand.sku === forcedSku ? "btn-primary" : ""}`}
+                                      onClick={() => setForcedSku(cand.sku)}
+                                    >
+                                      {cand.sku === forcedSku ? "Selected" : "Use SKU"}
+                                    </button>
+                                  </td>
+                                )}
+                              </tr>
+                            );
+                          })}
                         </tbody>
                       </table>
                     </div>

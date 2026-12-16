@@ -9,6 +9,15 @@ import {
   listRfqs,
   previewRfqXlsx,
 } from "../api";
+import {
+  AlertOctagonIcon,
+  ArrowRightIcon,
+  CheckCircleIcon,
+  DownloadIcon,
+  FileSpreadsheetIcon,
+  RefreshIcon,
+  UploadCloudIcon,
+} from "../components/Icons";
 import { formatTimestamp } from "../format";
 import type {
   Customer,
@@ -21,24 +30,28 @@ interface NewRequestPageProps {
   onOpenRfq: (rfqId: number) => void;
 }
 
-const PRESETS: Array<{ label: string; customerId: string; text: string }> = [
+const PRESETS: Array<{ label: string; hint: string; customerId: string; text: string }> = [
   {
     label: "V-17 (Nord pack review)",
+    hint: "Atelier Nord · PACK_REVIEW · 36.00 EUR",
     customerId: "cust_atelier_nord",
     text: "Bonjour, merci de chiffrer 250 vis réf. V-17.",
   },
   {
     label: "V-17 (Sud exact draft)",
+    hint: "Atelier Sud · DRAFT · 45.00 EUR",
     customerId: "cust_atelier_sud",
     text: "Bonjour, merci de chiffrer 250 vis réf. V-17.",
   },
   {
     label: "V-17 + A4 (Nord conflict)",
+    hint: "Atelier Nord · CONFLICT (A4 vs A2)",
     customerId: "cust_atelier_nord",
     text: "Devis pour 250 vis réf. V-17 en inox A4, svp.",
   },
   {
     label: "Nord 2-line quote (60 EUR)",
+    hint: "2 lines · 5 boxes · 500 pcs · 60.00 EUR",
     customerId: "cust_atelier_nord",
     text: [
       "Bonjour, merci de chiffrer 250 vis réf. V-17.",
@@ -47,6 +60,7 @@ const PRESETS: Array<{ label: string; customerId: string; text: string }> = [
   },
   {
     label: "4-line mixed RFQ (1 blocked)",
+    hint: "4 lines · missing grade stops quote",
     customerId: "cust_atelier_nord",
     text: [
       "Merci de chiffrer 200 vis CHC M6 × 20 en inox A2.",
@@ -64,21 +78,36 @@ function splitPreviewLines(raw: string): string[] {
     .filter((line) => line.length > 0);
 }
 
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  return `${(bytes / 1024).toFixed(1)} KB`;
+}
+
 export function NewRequestPage({ onOpenRfq }: NewRequestPageProps) {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [recentRfqs, setRecentRfqs] = useState<RfqListItem[]>([]);
+  const [refreshingRecent, setRefreshingRecent] = useState(false);
   const [customerId, setCustomerId] = useState<string>("");
   const [mode, setMode] = useState<"text" | "xlsx">("text");
   const [rawText, setRawText] = useState<string>("");
   const [notes, setNotes] = useState<string>("");
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [dragging, setDragging] = useState(false);
   const [xlsxPreview, setXlsxPreview] = useState<XlsxPreviewResponse | null>(null);
   const [xlsxBusy, setXlsxBusy] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [rowErrors, setRowErrors] = useState<ValidationRowError[]>([]);
+
+  const fetchRecent = () => {
+    setRefreshingRecent(true);
+    listRfqs()
+      .then(setRecentRfqs)
+      .catch(() => setRecentRfqs([]))
+      .finally(() => setRefreshingRecent(false));
+  };
 
   useEffect(() => {
     listCustomers()
@@ -91,9 +120,7 @@ export function NewRequestPage({ onOpenRfq }: NewRequestPageProps) {
       .catch((err: unknown) => {
         setErrorMsg(err instanceof Error ? err.message : "Failed to load customers.");
       });
-    listRfqs()
-      .then(setRecentRfqs)
-      .catch(() => setRecentRfqs([]));
+    fetchRecent();
   }, []);
 
   const previewLines = splitPreviewLines(rawText);
@@ -124,6 +151,15 @@ export function NewRequestPage({ onOpenRfq }: NewRequestPageProps) {
       }
     } finally {
       setXlsxBusy(false);
+    }
+  };
+
+  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setDragging(false);
+    const file = event.dataTransfer.files?.[0] ?? null;
+    if (file) {
+      void handleFileSelected(file);
     }
   };
 
@@ -176,14 +212,16 @@ export function NewRequestPage({ onOpenRfq }: NewRequestPageProps) {
     }
   };
 
+  const readyLinesCount = mode === "text" ? previewLines.length : (xlsxPreview?.lines_count ?? 0);
+
   return (
     <div>
       <div className="page-header">
         <div>
           <h1 className="page-title">New Request (Intake)</h1>
           <p className="page-subtitle">
-            Scope each request to one customer. Paste French email lines or upload the two-column
-            XLSX template, review the split, and run deterministic matching.
+            Scope each request to one buyer, paste French email lines or upload the two-column XLSX
+            template, review the split, and run deterministic matching.
           </p>
         </div>
       </div>
@@ -191,7 +229,7 @@ export function NewRequestPage({ onOpenRfq }: NewRequestPageProps) {
       <div className="grid-intake">
         <form className="card" onSubmit={handleSubmit}>
           <div className="card-title">
-            <span>Request details</span>
+            <span>Request Intake</span>
             <div className="segmented" role="tablist" aria-label="Input mode">
               <button
                 type="button"
@@ -217,6 +255,7 @@ export function NewRequestPage({ onOpenRfq }: NewRequestPageProps) {
                   setRowErrors([]);
                 }}
               >
+                <FileSpreadsheetIcon className="icon" />
                 Upload XLSX Template
               </button>
             </div>
@@ -240,67 +279,101 @@ export function NewRequestPage({ onOpenRfq }: NewRequestPageProps) {
               ))}
             </select>
             <span className="field-hint">
-              Customer-specific references (such as V-17) are strictly scoped to the selected
-              customer and never reused across buyers.
+              Customer-specific references (such as <code className="mono">V-17</code>) are
+              strictly scoped to the selected buyer and never leak across accounts.
             </span>
           </div>
 
           {errorMsg && (
             <div className="alert alert-error" role="alert" data-testid="intake-error">
-              <div>
-                <strong>Validation or submission error:</strong> {errorMsg}
-                {rowErrors.length > 0 && (
-                  <div className="table-wrap" style={{ marginTop: 8 }}>
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>Row / Line</th>
-                          <th>Column / Token</th>
-                          <th>Details</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {rowErrors.map((err, idx) => (
-                          <tr key={idx}>
-                            <td className="mono">
-                              {err.row !== undefined && err.row !== null
-                                ? `Row ${err.row}`
-                                : err.line_no !== undefined && err.line_no !== null
-                                  ? `Line ${err.line_no}`
-                                  : "File"}
-                            </td>
-                            <td className="mono">{err.column || err.source_text || "—"}</td>
-                            <td>{err.message || err.reason || "Invalid value"}</td>
+              <div className="alert-body">
+                <AlertOctagonIcon className="icon" />
+                <div style={{ flex: 1 }}>
+                  <strong>Validation or submission error:</strong> {errorMsg}
+                  {rowErrors.length > 0 && (
+                    <div className="table-wrap" style={{ marginTop: 8 }}>
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>Row / Line</th>
+                            <th>Column / Token</th>
+                            <th>Details</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
+                        </thead>
+                        <tbody>
+                          {rowErrors.map((err, idx) => (
+                            <tr key={idx}>
+                              <td className="mono">
+                                {err.row !== undefined && err.row !== null
+                                  ? `Row ${err.row}`
+                                  : err.line_no !== undefined && err.line_no !== null
+                                    ? `Line ${err.line_no}`
+                                    : "File"}
+                              </td>
+                              <td className="mono">{err.column || err.source_text || "—"}</td>
+                              <td>{err.message || err.reason || "Invalid value"}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
               </div>
+              <button
+                type="button"
+                className="alert-close"
+                aria-label="Dismiss error"
+                onClick={() => {
+                  setErrorMsg(null);
+                  setRowErrors([]);
+                }}
+              >
+                ×
+              </button>
             </div>
           )}
 
           {mode === "text" ? (
             <>
               <div className="field-group">
-                <span className="field-label">Quick demo examples (synthetic)</span>
-                <div className="preset-row">
-                  {PRESETS.map((preset) => (
+                <div className="btn-row" style={{ justifyContent: "space-between" }}>
+                  <span className="field-label">Quick demo scenarios (synthetic)</span>
+                  {rawText && (
                     <button
-                      key={preset.label}
                       type="button"
-                      className="btn btn-sm"
+                      className="btn btn-sm btn-ghost"
                       onClick={() => {
-                        setCustomerId(preset.customerId);
-                        setRawText(preset.text);
+                        setRawText("");
                         setErrorMsg(null);
-                        setRowErrors([]);
                       }}
                     >
-                      {preset.label}
+                      Clear text
                     </button>
-                  ))}
+                  )}
+                </div>
+                <div className="preset-grid">
+                  {PRESETS.map((preset) => {
+                    const isActive =
+                      customerId === preset.customerId && rawText.trim() === preset.text.trim();
+                    return (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        aria-label={preset.label}
+                        className={`preset-chip ${isActive ? "active" : ""}`}
+                        onClick={() => {
+                          setCustomerId(preset.customerId);
+                          setRawText(preset.text);
+                          setErrorMsg(null);
+                          setRowErrors([]);
+                        }}
+                      >
+                        <span className="preset-chip-title">{preset.label}</span>
+                        <span className="preset-chip-meta">{preset.hint}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -315,8 +388,8 @@ export function NewRequestPage({ onOpenRfq }: NewRequestPageProps) {
                   onChange={(e) => setRawText(e.target.value)}
                 />
                 <span className="field-hint">
-                  Blank lines are ignored. Difficult lines are preserved verbatim and flagged during
-                  review instead of being silently dropped.
+                  Blank lines are ignored. Difficult or incomplete lines stay verbatim and are
+                  flagged during review instead of being silently dropped.
                 </span>
               </div>
 
@@ -330,7 +403,7 @@ export function NewRequestPage({ onOpenRfq }: NewRequestPageProps) {
                     <table data-testid="text-preview-table">
                       <thead>
                         <tr>
-                          <th style={{ width: 70 }}>Line #</th>
+                          <th style={{ width: 72 }}>Line #</th>
                           <th>Verbatim French text (editable before analysis)</th>
                         </tr>
                       </thead>
@@ -357,44 +430,71 @@ export function NewRequestPage({ onOpenRfq }: NewRequestPageProps) {
             </>
           ) : (
             <div className="field-group">
-              <div className="btn-row" style={{ marginBottom: 8 }}>
+              <div className="btn-row" style={{ marginBottom: 10 }}>
                 <a className="btn btn-sm" href={getRfqTemplateUrl()} download>
+                  <DownloadIcon className="icon" />
                   Download XLSX Template
                 </a>
                 <span className="field-hint">
-                  Required headers: <code className="mono">line_no</code>,{" "}
+                  Exact headers: <code className="mono">line_no</code>,{" "}
                   <code className="mono">request_fr</code> · Max 1 MB · Max 50 rows · Formula cells
                   rejected.
                 </span>
               </div>
-              <label className="field-label" htmlFor="rfq-xlsx-input">
-                Select .xlsx file
-              </label>
-              <input
-                id="rfq-xlsx-input"
-                type="file"
-                accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                onChange={(e) => {
-                  const file = e.target.files?.[0] ?? null;
-                  void handleFileSelected(file);
+
+              <div
+                className={`dropzone ${dragging ? "dragging" : ""}`}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragging(true);
                 }}
-              />
-              {xlsxBusy && <span className="field-hint">Validating workbook...</span>}
+                onDragLeave={() => setDragging(false)}
+                onDrop={handleDrop}
+              >
+                <UploadCloudIcon className="icon-lg" style={{ color: "var(--navy)" }} />
+                <div className="dropzone-title">
+                  {selectedFile
+                    ? `${selectedFile.name} (${formatFileSize(selectedFile.size)})`
+                    : "Drop your .xlsx workbook here or choose a file"}
+                </div>
+                <div className="dropzone-sub">
+                  Validates headers, duplicate line numbers, and formula cells before import.
+                </div>
+                <input
+                  id="rfq-xlsx-input"
+                  aria-label="Select .xlsx file"
+                  type="file"
+                  accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] ?? null;
+                    void handleFileSelected(file);
+                  }}
+                />
+              </div>
+
+              {xlsxBusy && (
+                <span className="field-hint" style={{ marginTop: 6 }}>
+                  Validating workbook structure and checking for formula cells...
+                </span>
+              )}
               {xlsxPreview && (
-                <div style={{ marginTop: 10 }}>
+                <div style={{ marginTop: 12 }}>
                   <div className="alert alert-success">
-                    <span>
-                      Validated <strong>{xlsxPreview.filename}</strong> ({xlsxPreview.lines_count}{" "}
-                      line{xlsxPreview.lines_count === 1 ? "" : "s"}, original line numbers
-                      preserved).
-                    </span>
+                    <div className="alert-body">
+                      <CheckCircleIcon className="icon" />
+                      <span>
+                        Validated <strong>{xlsxPreview.filename}</strong> ({xlsxPreview.lines_count}{" "}
+                        line{xlsxPreview.lines_count === 1 ? "" : "s"}, original line numbers
+                        preserved).
+                      </span>
+                    </div>
                   </div>
                   <div className="table-wrap">
                     <table data-testid="xlsx-preview-table">
                       <thead>
                         <tr>
-                          <th style={{ width: 90 }}>Excel Row</th>
-                          <th style={{ width: 80 }}>line_no</th>
+                          <th style={{ width: 95 }}>Excel Row</th>
+                          <th style={{ width: 85 }}>line_no</th>
                           <th>request_fr</th>
                         </tr>
                       </thead>
@@ -427,7 +527,12 @@ export function NewRequestPage({ onOpenRfq }: NewRequestPageProps) {
             />
           </div>
 
-          <div className="btn-row">
+          <div className="cta-bar">
+            <span className="field-hint">
+              {readyLinesCount > 0
+                ? `${readyLinesCount} line${readyLinesCount === 1 ? "" : "s"} staged for matching.`
+                : "Stage at least 1 line above to run matching."}
+            </span>
             <button
               type="submit"
               className="btn btn-primary"
@@ -438,21 +543,36 @@ export function NewRequestPage({ onOpenRfq }: NewRequestPageProps) {
               }
             >
               {submitting ? "Analyzing..." : "Analyze Request"}
+              <ArrowRightIcon className="icon" />
             </button>
           </div>
         </form>
 
         <aside className="card">
           <div className="card-title">
-            <span>Recent requests</span>
-            <span className="badge badge-slate">{recentRfqs.length}</span>
+            <span>Recent Requests</span>
+            <div className="btn-row">
+              <span className="badge badge-slate">{recentRfqs.length}</span>
+              <button
+                type="button"
+                className="btn btn-sm btn-ghost"
+                aria-label="Refresh recent requests"
+                disabled={refreshingRecent}
+                onClick={fetchRecent}
+              >
+                <RefreshIcon className="icon" />
+              </button>
+            </div>
           </div>
           {recentRfqs.length === 0 ? (
-            <p className="muted" style={{ margin: 0 }}>
-              No RFQs recorded yet. Pick a quick demo preset or paste a French request to begin.
-            </p>
+            <div className="sub-panel">
+              <p className="muted" style={{ margin: 0 }}>
+                No RFQs recorded yet. Pick a quick demo scenario or paste a French request to
+                begin.
+              </p>
+            </div>
           ) : (
-            <div>
+            <div className="recent-list">
               {recentRfqs.map((item) => (
                 <button
                   key={item.id}
@@ -483,7 +603,7 @@ export function NewRequestPage({ onOpenRfq }: NewRequestPageProps) {
                   <div className="line-item-meta">
                     <span>
                       {item.lines_count} line{item.lines_count === 1 ? "" : "s"} · v{item.version} ·{" "}
-                      {item.source}
+                      <span className="mono">{item.source}</span>
                     </span>
                     <span>{formatTimestamp(item.created_at).slice(0, 16)}</span>
                   </div>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   analyzeRfq,
   ApiError,
@@ -11,6 +11,16 @@ import {
   listQuoteErpExports,
   reconcileErpExport,
 } from "../api";
+import {
+  AlertOctagonIcon,
+  AlertTriangleIcon,
+  CheckCircleIcon,
+  DownloadIcon,
+  InfoIcon,
+  RefreshIcon,
+  SendIcon,
+  ShieldCheckIcon,
+} from "../components/Icons";
 import {
   erpBadgeClass,
   formatEurFromCents,
@@ -48,6 +58,8 @@ export function QuoteExportPage({
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const actorRef = useRef(actor);
+  actorRef.current = actor;
 
   const [quoteNotes, setQuoteNotes] = useState("");
   const [approveReason, setApproveReason] = useState("Verified quantities, consent, and pricing.");
@@ -74,21 +86,18 @@ export function QuoteExportPage({
     }
   }, [rfqId]);
 
-  const loadQuoteDetails = useCallback(
-    async (qid: number) => {
-      try {
-        const [qDetail, exportsList] = await Promise.all([
-          getQuote(qid),
-          listQuoteErpExports(qid, actor),
-        ]);
-        setQuote(qDetail);
-        setErpExports(exportsList);
-      } catch (err: unknown) {
-        setErrorMsg(err instanceof Error ? err.message : "Failed to load quote details.");
-      }
-    },
-    [actor],
-  );
+  const loadQuoteDetails = useCallback(async (qid: number) => {
+    try {
+      const [qDetail, exportsList] = await Promise.all([
+        getQuote(qid),
+        listQuoteErpExports(qid, actorRef.current),
+      ]);
+      setQuote(qDetail);
+      setErpExports(exportsList);
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : "Failed to load quote details.");
+    }
+  }, []);
 
   useEffect(() => {
     void loadRfq();
@@ -123,8 +132,11 @@ export function QuoteExportPage({
       );
       setQuoteNotes("");
       await loadRfq();
-      setSelectedQuoteId(created.id);
-      await loadQuoteDetails(created.id);
+      if (selectedQuoteId === created.id) {
+        await loadQuoteDetails(created.id);
+      } else {
+        setSelectedQuoteId(created.id);
+      }
       setSuccessMsg(`Created immutable quote snapshot ${created.quote_number} (PENDING_APPROVAL).`);
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : "Failed to create quote snapshot.");
@@ -265,7 +277,12 @@ export function QuoteExportPage({
   if (!rfq) {
     return (
       <div className="card">
-        <div className="alert alert-error">{errorMsg || `RFQ #${rfqId} not found.`}</div>
+        <div className="alert alert-error">
+          <div className="alert-body">
+            <AlertOctagonIcon className="icon" />
+            <span>{errorMsg || `RFQ #${rfqId} not found.`}</span>
+          </div>
+        </div>
       </div>
     );
   }
@@ -301,6 +318,7 @@ export function QuoteExportPage({
             onClick={() => void loadRfq()}
             disabled={busy}
           >
+            <RefreshIcon className="icon" />
             Reload
           </button>
         </div>
@@ -308,13 +326,35 @@ export function QuoteExportPage({
 
       {errorMsg && (
         <div className="alert alert-error" role="alert" data-testid="quote-error">
-          <span>{errorMsg}</span>
+          <div className="alert-body">
+            <AlertOctagonIcon className="icon" />
+            <span>{errorMsg}</span>
+          </div>
+          <button
+            type="button"
+            className="alert-close"
+            aria-label="Dismiss error"
+            onClick={() => setErrorMsg(null)}
+          >
+            ×
+          </button>
         </div>
       )}
 
       {successMsg && (
         <div className="alert alert-success" role="status" data-testid="quote-success">
-          <span>{successMsg}</span>
+          <div className="alert-body">
+            <CheckCircleIcon className="icon" />
+            <span>{successMsg}</span>
+          </div>
+          <button
+            type="button"
+            className="alert-close"
+            aria-label="Dismiss message"
+            onClick={() => setSuccessMsg(null)}
+          >
+            ×
+          </button>
         </div>
       )}
 
@@ -327,12 +367,15 @@ export function QuoteExportPage({
         </div>
         {!rfq.ready_for_quote ? (
           <div className="alert alert-warn" style={{ marginBottom: 0 }}>
-            <span>
-              Quote creation is blocked because {rfq.blocked_lines_count} line
-              {rfq.blocked_lines_count === 1 ? "" : "s"}{" "}
-              {rfq.blocked_lines_count === 1 ? "is" : "are"} still unresolved or awaiting whole-box
-              consent.
-            </span>
+            <div className="alert-body">
+              <AlertTriangleIcon className="icon" />
+              <span>
+                Quote creation is blocked because {rfq.blocked_lines_count} line
+                {rfq.blocked_lines_count === 1 ? "" : "s"}{" "}
+                {rfq.blocked_lines_count === 1 ? "is" : "are"} still unresolved or awaiting
+                whole-box consent.
+              </span>
+            </div>
             <button type="button" className="btn btn-sm" onClick={onNavigateReview}>
               Resolve in Line Review
             </button>
@@ -410,6 +453,44 @@ export function QuoteExportPage({
               </span>
             </div>
 
+            <div className="quote-stepper">
+              <div className="stepper-node done">
+                <span className="stepper-badge">1</span>
+                <div>
+                  <div className="stepper-title">Snapshot Created</div>
+                  <div className="stepper-sub">
+                    by {quote.created_by} (RFQ v{quote.rfq_version})
+                  </div>
+                </div>
+              </div>
+              <div
+                className={`stepper-node ${
+                  quote.status === "APPROVED"
+                    ? "done"
+                    : quote.status === "PENDING_APPROVAL"
+                      ? "current"
+                      : ""
+                }`}
+              >
+                <span className="stepper-badge">2</span>
+                <div>
+                  <div className="stepper-title">Approver Sign-off</div>
+                  <div className="stepper-sub">
+                    {quote.approved_by ? `Approved by ${quote.approved_by}` : "Separate approver required"}
+                  </div>
+                </div>
+              </div>
+              <div className={`stepper-node ${quote.can_export ? "done" : ""}`}>
+                <span className="stepper-badge">3</span>
+                <div>
+                  <div className="stepper-title">XLSX &amp; ERP Export</div>
+                  <div className="stepper-sub">
+                    {quote.can_export ? "Unlocked & price-verified" : "Locked until approved & current"}
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <div className="grid-metrics" style={{ marginBottom: 14 }}>
               <div className="metric-tile">
                 <div className="metric-label">Catalog snapshot</div>
@@ -439,7 +520,7 @@ export function QuoteExportPage({
                   {formatInt(quote.total_pieces, "pcs")}
                 </div>
               </div>
-              <div className="metric-tile">
+              <div className="metric-tile metric-tile--accent">
                 <div className="metric-label">Total (HT)</div>
                 <div className="metric-value" data-testid="quote-total-eur">
                   {formatEurFromCents(quote.total_cents)}
@@ -449,18 +530,21 @@ export function QuoteExportPage({
 
             {quote.catalog_drift.length > 0 && (
               <div className="alert alert-error" data-testid="catalog-drift-banner">
-                <div>
-                  <strong>Active catalog drift detected:</strong> Export and approval are blocked
-                  while prices or pack sizes differ from this snapshot.
-                  <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
-                    {quote.catalog_drift.map((d, idx) => (
-                      <li key={idx}>
-                        Line #{d.line_no} (<code className="mono">{d.sku}</code>) {d.field}:
-                        snapshot <strong>{String(d.snapshot_value)}</strong> vs active (
-                        {d.active_catalog_version}) <strong>{String(d.active_value)}</strong>
-                      </li>
-                    ))}
-                  </ul>
+                <div className="alert-body">
+                  <AlertOctagonIcon className="icon" />
+                  <div>
+                    <strong>Active catalog drift detected:</strong> Export and approval are blocked
+                    while prices or pack sizes differ from this snapshot.
+                    <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
+                      {quote.catalog_drift.map((d, idx) => (
+                        <li key={idx}>
+                          Line #{d.line_no} (<code className="mono">{d.sku}</code>) {d.field}:
+                          snapshot <strong>{String(d.snapshot_value)}</strong> vs active (
+                          {d.active_catalog_version}) <strong>{String(d.active_value)}</strong>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
                 <button
                   type="button"
@@ -475,14 +559,17 @@ export function QuoteExportPage({
 
             {quote.export_block_reason && quote.catalog_drift.length === 0 && (
               <div className="alert alert-info">
-                <span>
-                  <strong>Export guard:</strong> {quote.export_block_reason}
-                </span>
+                <div className="alert-body">
+                  <InfoIcon className="icon" />
+                  <span>
+                    <strong>Export guard:</strong> {quote.export_block_reason}
+                  </span>
+                </div>
               </div>
             )}
 
             <p className="field-hint" style={{ marginTop: 0 }}>
-              Customer-facing French quote columns below. Each source line is kept separate (same
+              Customer-facing French quote preview below. Each source line is kept separate (same
               SKUs are never merged).
             </p>
             <div className="table-wrap">
@@ -526,13 +613,21 @@ export function QuoteExportPage({
             <hr className="section-divider" />
 
             <div className="grid-2">
-              <div>
-                <h4 style={{ margin: "0 0 8px" }}>Approval (separation of duties)</h4>
+              <div className="sub-panel">
+                <h4 style={{ margin: "0 0 8px", display: "flex", alignItems: "center", gap: 6 }}>
+                  <ShieldCheckIcon className="icon" />
+                  Approval (separation of duties)
+                </h4>
                 {quote.status === "APPROVED" ? (
-                  <p className="muted" style={{ margin: 0 }}>
-                    Approved by <strong>{quote.approved_by}</strong> on{" "}
-                    {formatTimestamp(quote.approved_at)}.
-                  </p>
+                  <div className="alert alert-success" style={{ marginBottom: 0 }}>
+                    <div className="alert-body">
+                      <CheckCircleIcon className="icon" />
+                      <span>
+                        Approved by <strong>{quote.approved_by}</strong> on{" "}
+                        {formatTimestamp(quote.approved_at)}.
+                      </span>
+                    </div>
+                  </div>
                 ) : (
                   <>
                     <div className="field-group">
@@ -552,10 +647,11 @@ export function QuoteExportPage({
                       disabled={busy || !canApprove}
                       onClick={() => void handleApprove()}
                     >
+                      <ShieldCheckIcon className="icon" />
                       Approve Quote
                     </button>
                     {!canApprove && quote.status === "PENDING_APPROVAL" && (
-                      <p className="field-hint" style={{ marginTop: 6 }}>
+                      <p className="field-hint" style={{ marginTop: 8, marginBottom: 0 }}>
                         {actor.role !== "approver"
                           ? "Switch to Approver · bob.approver in the top bar to approve."
                           : actor.id === quote.created_by
@@ -567,8 +663,11 @@ export function QuoteExportPage({
                 )}
               </div>
 
-              <div>
-                <h4 style={{ margin: "0 0 8px" }}>Customer Excel export</h4>
+              <div className="sub-panel">
+                <h4 style={{ margin: "0 0 8px", display: "flex", alignItems: "center", gap: 6 }}>
+                  <DownloadIcon className="icon" />
+                  Customer Excel export
+                </h4>
                 <p className="field-hint" style={{ marginTop: 0 }}>
                   Generates sheet <code className="mono">Devis</code> with exact EUR totals,
                   escaped text cells (no formula injection), and zero internal notes.
@@ -579,6 +678,7 @@ export function QuoteExportPage({
                   disabled={busy || !quote.can_export}
                   onClick={() => void handleDownloadXlsx()}
                 >
+                  <DownloadIcon className="icon" />
                   Download Excel (.xlsx)
                 </button>
               </div>
@@ -593,9 +693,9 @@ export function QuoteExportPage({
               </span>
             </div>
             <p className="field-hint" style={{ marginTop: 0 }}>
-              ERP integration tested against a mock adapter. Every line is sent in{" "}
-              <strong>boxes</strong> with per-box pricing (never raw pieces against a box price)
-              and verified by read-back before marking <code className="mono">SUCCEEDED</code>.
+              Every line is transmitted in <strong>boxes</strong> with per-box pricing (never raw
+              pieces against a box price) and verified by read-back before marking{" "}
+              <code className="mono">SUCCEEDED</code>.
             </p>
 
             <div className="grid-3">
@@ -654,6 +754,7 @@ export function QuoteExportPage({
                 disabled={busy || !quote.can_export}
                 onClick={() => void handleErpExport()}
               >
+                <SendIcon className="icon" />
                 Create ERP Draft
               </button>
               <span className="field-hint">
@@ -664,9 +765,11 @@ export function QuoteExportPage({
 
             <h4 style={{ margin: "10px 0 8px" }}>Export ledger ({erpExports.length})</h4>
             {erpExports.length === 0 ? (
-              <p className="muted" style={{ margin: 0 }}>
-                No ERP export attempts recorded for this quote yet.
-              </p>
+              <div className="sub-panel">
+                <p className="muted" style={{ margin: 0 }}>
+                  No ERP export attempts recorded for this quote yet.
+                </p>
+              </div>
             ) : (
               <div className="table-wrap">
                 <table data-testid="erp-ledger-table">
@@ -715,6 +818,7 @@ export function QuoteExportPage({
                               disabled={busy}
                               onClick={() => void handleReconcile(exp.id)}
                             >
+                              <RefreshIcon className="icon" />
                               Reconcile
                             </button>
                           ) : (

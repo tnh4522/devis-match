@@ -5,6 +5,14 @@ interface EvidenceTextProps {
   evidence: EvidenceItem[];
 }
 
+function categoryClass(field: string): string {
+  if (field === "client_ref") return "ev-mark ev-mark--ref";
+  if (field === "requested" || field === "unit" || field === "boxes_requested") {
+    return "ev-mark ev-mark--qty";
+  }
+  return "ev-mark ev-mark--spec";
+}
+
 export function EvidenceText({ text, evidence }: EvidenceTextProps) {
   // Keep valid, non-overlapping spans inside [0, text.length] (skip synthetic 0-length manual spans).
   const valid = evidence
@@ -55,7 +63,7 @@ export function EvidenceText({ text, evidence }: EvidenceTextProps) {
         part.item ? (
           <mark
             key={part.key}
-            className="ev-mark"
+            className={categoryClass(part.item.field)}
             title={`${part.item.field} = ${
               typeof part.item.value === "object" && part.item.value !== null
                 ? JSON.stringify(part.item.value)
