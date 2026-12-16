@@ -1,0 +1,36 @@
+{
+  "case": "Q17",
+  "priority": "P0",
+  "passed": true,
+  "environment": {
+    "timestamp_utc": "2026-12-16T05:57:09.052127+00:00",
+    "git": {
+      "commit": "87eadea",
+      "dirty": false
+    },
+    "database_dialect": "postgresql",
+    "ai_mode": "off",
+    "erp_mode": "mock",
+    "api_keys_configured": false
+  },
+  "actual": {
+    "fresh_clone_contains_env_files": false,
+    "ingest_status": "SUCCEEDED",
+    "products_count": 120,
+    "aliases_count": 12,
+    "v17_nord": {
+      "route": "PACK_REVIEW",
+      "sku": "CHC-06-020-A2",
+      "total_cents": 3600
+    },
+    "v17_sud": {
+      "route": "DRAFT",
+      "sku": "CHC-06-020-A4",
+      "total_cents": 4500
+    },
+    "rebuilt_xlsx_status": 200,
+    "rebuilt_xlsx_total_eur": "60",
+    "mock_erp_export_status": 201,
+    "rescored_test_metrics_exact_match": true
+  }
+}
