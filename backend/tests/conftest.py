@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 import app.catalog.models  # noqa: F401 — ensure ORM metadata is registered
 import app.intake.models  # noqa: F401 — ensure ORM metadata is registered
+import app.quotes.models  # noqa: F401 — ensure ORM metadata is registered
 from app.core.config import Settings
 from app.db.base import Base
 from app.db.session import build_engine, build_session_factory, get_db
@@ -20,7 +21,8 @@ def _reset_schema(engine: Engine) -> None:
         with engine.begin() as conn:
             conn.execute(
                 text(
-                    "TRUNCATE TABLE line_decisions, match_runs, rfq_lines, rfqs, "
+                    "TRUNCATE TABLE quote_lines, review_events, quotes, "
+                    "line_decisions, match_runs, rfq_lines, rfqs, "
                     "customer_aliases, products, catalog_import_runs, "
                     "catalog_versions, customers RESTART IDENTITY CASCADE"
                 )

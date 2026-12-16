@@ -6,7 +6,9 @@ from pydantic import BaseModel, Field
 
 T = TypeVar("T")
 
-ExtractionMethod = Literal["regex", "dictionary", "computed_from_boxes", "ai_verified"]
+ExtractionMethod = Literal[
+    "regex", "dictionary", "computed_from_boxes", "ai_verified", "manual_override"
+]
 
 
 class ExtractedField(BaseModel, Generic[T]):

@@ -11,17 +11,21 @@ FORBIDDEN_RUNTIME_TOKENS = (
     "expected_test",
     "ground_truth",
     "rfq_test",
-    "openpyxl",
 )
+
+FORBIDDEN_OPENPYXL_PACKAGES = ("catalog", "extraction", "matching")
 
 
 def test_runtime_code_never_references_expected_or_raw_workbook() -> None:
     violations: list[str] = []
     for py_file in sorted(APP_DIR.rglob("*.py")):
+        rel = py_file.relative_to(APP_DIR)
         content = py_file.read_text(encoding="utf-8").lower()
         for token in FORBIDDEN_RUNTIME_TOKENS:
             if token in content:
                 violations.append(f"{py_file.relative_to(REPO_ROOT)} contains {token!r}")
+        if rel.parts and rel.parts[0] in FORBIDDEN_OPENPYXL_PACKAGES and "openpyxl" in content:
+            violations.append(f"{py_file.relative_to(REPO_ROOT)} imports forbidden 'openpyxl'")
     assert violations == []
 
 

@@ -7,12 +7,14 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.core.config import MatchConfigName
 from app.intake.splitter import MAX_DEMO_LINES
+from app.quotes.schemas import ConsentStatus, QuoteSummaryResponse
 
 
 class AnalyzeRfqRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     config_name: MatchConfigName | None = None
+    refresh_catalog: bool = False
 
 
 class CustomerResponse(BaseModel):
@@ -54,6 +56,13 @@ class RfqLineResponse(BaseModel):
     id: int
     line_no: int
     request_fr: str
+    version: int = 1
+    overrides: dict[str, Any] | None = None
+    consent_status: ConsentStatus = "NONE"
+    consented_qty: int | None = None
+    consent_source: str | None = None
+    ready_for_quote: bool = False
+    effective_decision: LineDecisionResponse | None = None
 
 
 class LineDecisionResponse(BaseModel):
@@ -122,8 +131,11 @@ class RfqDetailResponse(BaseModel):
     raw_text: str
     notes: str | None = None
     version: int
+    blocked_lines_count: int = 0
+    ready_for_quote: bool = False
     can_export: bool
     created_at: datetime
     updated_at: datetime
     lines: list[RfqLineResponse]
     latest_run: MatchRunResponse | None = None
+    quotes: list[QuoteSummaryResponse] = Field(default_factory=list)

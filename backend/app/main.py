@@ -13,7 +13,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app_settings = settings or get_settings()
     app = FastAPI(
         title=app_settings.app_name,
-        version="0.3.0",
+        version="0.4.0",
         description="French RFQ-to-ERP-SKU matching and quote approval API.",
     )
     app.state.settings = app_settings

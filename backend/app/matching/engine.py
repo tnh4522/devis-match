@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from pydantic import BaseModel, Field
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.catalog.models import CatalogVersion, Product
@@ -19,7 +20,7 @@ from app.extraction.ai_schemas import PROMPT_VERSION
 from app.extraction.ai_verifier import merge_verified_ai_extraction, should_invoke_ai
 from app.extraction.gemini_client import AIExtractor
 from app.extraction.rules import extract_line_attributes
-from app.extraction.schemas import ExtractionResult, InvalidQuantity
+from app.extraction.schemas import ExtractedField, ExtractionResult, InvalidQuantity
 from app.matching.pricing import compute_box_pricing
 from app.matching.questions import (
     build_clarify_question,
@@ -152,6 +153,65 @@ def _reason_for_missing(missing_fields: list[str]) -> str:
     return "AMBIGUOUS_CANDIDATES"
 
 
+def _apply_manual_overrides(
+    extraction: ExtractionResult,
+    overrides: dict[str, Any],
+) -> ExtractionResult:
+    """Apply explicit reviewer overrides while keeping original_text untouched."""
+    updated = extraction.model_copy(deep=True)
+    for key in ("client_ref", "head", "thread_mm", "length_mm", "grade", "requested"):
+        if key not in overrides:
+            continue
+        val = overrides[key]
+        if val is None or (isinstance(val, str) and not val.strip()):
+            setattr(updated, key, None)
+            if key == "client_ref":
+                updated.extra_client_refs = []
+            elif key == "head":
+                updated.conflicting_heads = []
+            elif key == "thread_mm":
+                updated.conflicting_threads = []
+            elif key == "length_mm":
+                updated.conflicting_lengths = []
+            elif key == "grade":
+                updated.conflicting_grades = []
+            continue
+
+        if key in {"client_ref", "head", "grade"}:
+            clean_val: Any = str(val).strip().upper()
+        else:
+            if isinstance(val, bool) or not isinstance(val, int) or val <= 0:
+                raise ValueError(f"Override '{key}' must be a strictly positive integer.")
+            clean_val = val
+
+        field = ExtractedField(
+            value=clean_val,
+            source_text=f"override:{clean_val}",
+            start=0,
+            end=0,
+            method="manual_override",
+        )
+        setattr(updated, key, field)
+        if key == "client_ref":
+            updated.extra_client_refs = []
+        elif key == "head":
+            updated.conflicting_heads = []
+        elif key == "thread_mm":
+            updated.conflicting_threads = []
+        elif key == "length_mm":
+            updated.conflicting_lengths = []
+        elif key == "grade":
+            updated.conflicting_grades = []
+        elif key == "requested":
+            updated.invalid_quantities = []
+            updated.unit_conflict = False
+            updated.unit_conflict_detail = None
+            updated.ambiguous_box_unit = False
+            updated.boxes_requested = None
+            updated.units_per_box = None
+    return updated
+
+
 def match_text_line(
     session: Session,
     *,
@@ -162,6 +222,8 @@ def match_text_line(
     config_name: MatchConfigName = "baseline_a",
     ai_extractor: AIExtractor | None = None,
     rank_scorer: ScorerFn | None = None,
+    overrides: dict[str, Any] | None = None,
+    forced_sku: str | None = None,
 ) -> LineMatchOutput:
     """Parse, match, optionally rank (B/C), and price a single French RFQ line."""
     if catalog_version_id is not None:
@@ -176,9 +238,110 @@ def match_text_line(
         raise LookupError(f"Unknown customer_id: {customer_id!r}")
 
     extraction = extract_line_attributes(request_fr)
+    if overrides:
+        extraction = _apply_manual_overrides(extraction, overrides)
 
     if extraction.invalid_quantities:
         raise InvalidQuantityError(line_no=line_no, errors=extraction.invalid_quantities)
+
+    # Manual SKU selection (never alters shared customer_aliases).
+    if forced_sku is not None and forced_sku.strip():
+        sku_clean = forced_sku.strip()
+        forced_product = session.scalar(
+            select(Product).where(
+                Product.catalog_version_id == version.id,
+                Product.sku == sku_clean,
+            )
+        )
+        if forced_product is None:
+            raise ValueError(
+                f"SKU {sku_clean!r} does not exist in catalog version {version.version_code!r}."
+            )
+        evidence = [
+            *extraction.evidence_list(),
+            {
+                "field": "forced_sku",
+                "value": forced_product.sku,
+                "source_text": f"manual_sku:{forced_product.sku}",
+                "method": "manual_override",
+                "catalog_version": version.version_code,
+            },
+        ]
+        requested_val = extraction.requested.value if extraction.requested is not None else None
+        if requested_val is None:
+            return LineMatchOutput(
+                customer=customer.display_name,
+                customer_id=customer.id,
+                catalog_version=version.version_code,
+                line_no=line_no,
+                request_fr=request_fr,
+                route="CLARIFY",
+                reason_code="MISSING_QUANTITY",
+                client_ref=extraction.client_ref.value if extraction.client_ref else None,
+                requested=None,
+                evidence=evidence,
+                candidates=[_to_candidate(forced_product, score_source="manual_override")],
+                clarification_question_fr=build_clarify_question(
+                    reason_code="MISSING_QUANTITY",
+                    missing_fields=[],
+                    candidates=[forced_product],
+                ),
+            )
+        pricing = compute_box_pricing(
+            requested=requested_val,
+            pack_qty=forced_product.pack_qty,
+            price_cents_box=forced_product.price_cents_box,
+        )
+        reason_code = (
+            "EXACT_BOX_MATCH" if pricing.route == "DRAFT" else "WHOLE_BOX_CONFIRMATION_REQUIRED"
+        )
+        question = (
+            build_pack_review_question(
+                pack_qty=pricing.pack_qty,
+                boxes=pricing.boxes,
+                proposed=pricing.proposed,
+                total_cents=pricing.total_cents,
+            )
+            if pricing.route == "PACK_REVIEW"
+            else None
+        )
+        evidence.append(
+            {
+                "field": "catalog_pricing",
+                "value": {
+                    "sku": forced_product.sku,
+                    "pack_qty": forced_product.pack_qty,
+                    "price_cents_box": forced_product.price_cents_box,
+                },
+                "source_text": forced_product.sku,
+                "method": "catalog",
+                "catalog_version": version.version_code,
+            }
+        )
+        return LineMatchOutput(
+            customer=customer.display_name,
+            customer_id=customer.id,
+            catalog_version=version.version_code,
+            line_no=line_no,
+            request_fr=request_fr,
+            route=pricing.route,
+            reason_code=reason_code,
+            client_ref=extraction.client_ref.value if extraction.client_ref else None,
+            sku=forced_product.sku,
+            requested=pricing.requested,
+            pack_qty=pricing.pack_qty,
+            boxes=pricing.boxes,
+            proposed=pricing.proposed,
+            extra=pricing.extra,
+            price_cents_box=pricing.price_cents_box,
+            total_cents=pricing.total_cents,
+            currency=pricing.currency,
+            approval_required=True,
+            can_export=False,
+            clarification_question_fr=question,
+            evidence=evidence,
+            candidates=[_to_candidate(forced_product, score_source="manual_override")],
+        )
 
     ai_suggestions: list[dict[str, Any]] = []
     ai_trace: dict[str, Any] | None = None

@@ -5,6 +5,7 @@ from sqlalchemy import engine_from_config, pool
 
 import app.catalog.models  # noqa: F401
 import app.intake.models  # noqa: F401
+import app.quotes.models  # noqa: F401
 from app.core.config import get_settings
 from app.db.base import Base
 

@@ -2,7 +2,7 @@
 
 French RFQ-to-ERP-SKU matching and quote approval prototype (synthetic data, offline-first MVP).
 
-> **Status:** Week 3 — RapidFuzz ranking, Gemini structured extraction (gated + verified), and A/B/C comparison (S13–S18). Locked offline MVP config: `config_b` (`AI_MODE=off`, `ERP_MODE=mock`).  
+> **Status:** Week 4 — Review overrides, pack consents, immutable quote snapshots, optimistic locking, approval, and safe Excel export (S19–S24). Locked offline MVP config: `config_b` (`AI_MODE=off`, `ERP_MODE=mock`).  
 > **ERP mode:** `ERP_MODE=mock` by default (Odoo 19 sandbox not yet provisioned).  
 > **AI mode:** `AI_MODE=off` by default (no external API keys required).
 
@@ -57,6 +57,13 @@ $env:TEST_DATABASE_URL = "postgresql+psycopg://devismatch:devismatch_local@local
 .\backend\.venv\Scripts\python.exe scripts/verify_week2.py --base-url http://localhost:8000
 ```
 
+### 6. Week 4 review, quote snapshot & verification (Q10–Q13)
+
+```powershell
+# Generate Q10–Q13 evidence and sample quote XLSX against PostgreSQL 16
+.\backend\.venv\Scripts\python.exe scripts/verify_week4.py --database-url "postgresql+psycopg://devismatch:devismatch_local@localhost:5432/devismatch"
+```
+
 ## Documentation
 
 - [docs/scope.md](docs/scope.md) — MVP scope, field groups, and ERP branch decision
@@ -65,5 +72,5 @@ $env:TEST_DATABASE_URL = "postgresql+psycopg://devismatch:devismatch_local@local
 - [docs/decision-policy.md](docs/decision-policy.md) — 5 decision routes, fail-closed pricing, blocking rules
 - [docs/evaluation.md](docs/evaluation.md) — Wrong-draft definition and scoring metrics
 - [docs/data-contract.md](docs/data-contract.md) — Isolation boundary, CSV contracts, and DB schema
-- [docs/api-contract.md](docs/api-contract.md) — HTTP endpoints and JSON schemas (Week 2–3)
+- [docs/api-contract.md](docs/api-contract.md) — HTTP endpoints and JSON schemas (Week 2–4)
 - [docs/ai-decision.md](docs/ai-decision.md) — A/B/C experiment results, failure examples, and locked MVP config

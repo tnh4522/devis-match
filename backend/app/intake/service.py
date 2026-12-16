@@ -5,6 +5,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
+from app.catalog.models import Product
 from app.catalog.repository import get_active_catalog_version, get_customer_by_id
 from app.core.config import MatchConfigName, Settings, get_settings
 from app.extraction.ai_extractor import build_ai_extractor
@@ -24,6 +25,14 @@ from app.matching.engine import (
     InvalidQuantityError,
     match_text_line,
 )
+from app.quotes.models import Quote, ReviewEvent
+from app.quotes.schemas import QuoteSummaryResponse
+from app.quotes.state import (
+    evaluate_quote_exportability,
+    get_line_consent_state,
+    latest_consent_event,
+    load_active_product_map,
+)
 
 
 class NotFoundError(LookupError):
@@ -36,6 +45,44 @@ class BatchValidationError(ValueError):
         self.errors = errors
 
 
+def serialize_decision(
+    rfq: Rfq, line: RfqLine, dec: LineDecision, catalog_version_code: str
+) -> LineDecisionResponse:
+    return LineDecisionResponse(
+        id=dec.id,
+        rfq_line_id=dec.rfq_line_id,
+        line_no=line.line_no,
+        request_fr=line.request_fr,
+        customer=rfq.customer.display_name,
+        customer_id=rfq.customer_id,
+        catalog_version=catalog_version_code,
+        route=dec.route,
+        reason_code=dec.reason_code,
+        client_ref=dec.client_ref,
+        sku=dec.sku,
+        requested=dec.requested,
+        pack_qty=dec.pack_qty,
+        boxes=dec.boxes,
+        proposed=dec.proposed,
+        extra=dec.extra,
+        price_cents_box=dec.price_cents_box,
+        total_cents=dec.total_cents,
+        currency=dec.currency,
+        approval_required=dec.approval_required,
+        can_export=dec.can_export,
+        clarification_question_fr=dec.clarification_question_fr,
+        evidence=list(dec.evidence_json),
+        candidates=list(dec.candidates_json),
+        rejected_candidates=list(dec.rejected_candidates_json or []),
+        conflicts=list(dec.conflicts_json),
+        missing_fields=list(dec.missing_fields_json),
+        ai_suggestions=list(dec.ai_suggestions_json or []),
+        ai_trace=dec.ai_trace_json,
+        error_code=dec.error_code,
+        error_message=dec.error_message,
+    )
+
+
 def _serialize_run(rfq: Rfq, run: MatchRun) -> MatchRunResponse:
     line_map = {line.id: line for line in rfq.lines}
     decisions_sorted = sorted(run.decisions, key=lambda d: line_map[d.rfq_line_id].line_no)
@@ -45,42 +92,7 @@ def _serialize_run(rfq: Rfq, run: MatchRun) -> MatchRunResponse:
         line = line_map[dec.rfq_line_id]
         if dec.route != "DRAFT":
             blocked += 1
-        items.append(
-            LineDecisionResponse(
-                id=dec.id,
-                rfq_line_id=dec.rfq_line_id,
-                line_no=line.line_no,
-                request_fr=line.request_fr,
-                customer=rfq.customer.display_name,
-                customer_id=rfq.customer_id,
-                catalog_version=run.catalog_version.version_code,
-                route=dec.route,
-                reason_code=dec.reason_code,
-                client_ref=dec.client_ref,
-                sku=dec.sku,
-                requested=dec.requested,
-                pack_qty=dec.pack_qty,
-                boxes=dec.boxes,
-                proposed=dec.proposed,
-                extra=dec.extra,
-                price_cents_box=dec.price_cents_box,
-                total_cents=dec.total_cents,
-                currency=dec.currency,
-                approval_required=dec.approval_required,
-                can_export=dec.can_export,
-                clarification_question_fr=dec.clarification_question_fr,
-                evidence=list(dec.evidence_json),
-                candidates=list(dec.candidates_json),
-                rejected_candidates=list(dec.rejected_candidates_json or []),
-                conflicts=list(dec.conflicts_json),
-                missing_fields=list(dec.missing_fields_json),
-                ai_suggestions=list(dec.ai_suggestions_json or []),
-                ai_trace=dec.ai_trace_json,
-                error_code=dec.error_code,
-                error_message=dec.error_message,
-            )
-        )
-    # Quotes can only be exported after explicit approval (Week 4).
+        items.append(serialize_decision(rfq, line, dec, run.catalog_version.version_code))
     return MatchRunResponse(
         id=run.id,
         rfq_id=rfq.id,
@@ -105,15 +117,19 @@ def _serialize_run(rfq: Rfq, run: MatchRun) -> MatchRunResponse:
     )
 
 
-def _load_rfq(session: Session, rfq_id: int) -> Rfq:
+def load_rfq(session: Session, rfq_id: int) -> Rfq:
     stmt = (
         select(Rfq)
         .options(
             selectinload(Rfq.customer),
             selectinload(Rfq.catalog_version),
-            selectinload(Rfq.lines),
+            selectinload(Rfq.lines)
+            .selectinload(RfqLine.effective_decision)
+            .selectinload(LineDecision.match_run)
+            .selectinload(MatchRun.catalog_version),
             selectinload(Rfq.match_runs).selectinload(MatchRun.decisions),
             selectinload(Rfq.match_runs).selectinload(MatchRun.catalog_version),
+            selectinload(Rfq.quotes).selectinload(Quote.lines),
         )
         .where(Rfq.id == rfq_id)
         .execution_options(populate_existing=True)
@@ -124,8 +140,96 @@ def _load_rfq(session: Session, rfq_id: int) -> Rfq:
     return rfq
 
 
-def _serialize_rfq(rfq: Rfq) -> RfqDetailResponse:
+def _line_matches_active_catalog(
+    decision: LineDecision, active_products: dict[str, Product]
+) -> bool:
+    if decision.sku is None:
+        return False
+    prod = active_products.get(decision.sku)
+    if prod is None:
+        return False
+    return (
+        prod.pack_qty == decision.pack_qty and prod.price_cents_box == decision.price_cents_box
+    )
+
+
+def serialize_rfq(session: Session, rfq: Rfq) -> RfqDetailResponse:
     latest = rfq.match_runs[-1] if rfq.match_runs else None
+    active_version, active_products = load_active_product_map(session)
+
+    line_responses: list[RfqLineResponse] = []
+    blocked_count = 0
+    for line in sorted(rfq.lines, key=lambda ln: ln.line_no):
+        dec = line.effective_decision
+        if dec is None and latest is not None:
+            dec = next((d for d in latest.decisions if d.rfq_line_id == line.id), None)
+
+        consent = get_line_consent_state(
+            session, line=line, decision=dec, active_products=active_products
+        )
+        ready = False
+        dec_resp: LineDecisionResponse | None = None
+        if dec is not None:
+            cv_code = (
+                dec.match_run.catalog_version.version_code
+                if dec.match_run is not None
+                else rfq.catalog_version.version_code
+            )
+            dec_resp = serialize_decision(rfq, line, dec, cv_code)
+            if (
+                dec.route == "DRAFT"
+                or (dec.route == "PACK_REVIEW" and consent.status == "ACCEPTED")
+            ) and _line_matches_active_catalog(dec, active_products):
+                ready = True
+        if not ready:
+            blocked_count += 1
+
+        line_responses.append(
+            RfqLineResponse(
+                id=line.id,
+                line_no=line.line_no,
+                request_fr=line.request_fr,
+                version=line.version,
+                overrides=dict(line.overrides_json) if line.overrides_json else None,
+                consent_status=consent.status,
+                consented_qty=consent.consented_qty,
+                consent_source=consent.consent_source,
+                ready_for_quote=ready,
+                effective_decision=dec_resp,
+            )
+        )
+
+    quote_summaries: list[QuoteSummaryResponse] = []
+    any_exportable = False
+    for q in sorted(rfq.quotes, key=lambda item: item.version):
+        can_exp, _reason, _drift = evaluate_quote_exportability(
+            q,
+            current_rfq_version=rfq.version,
+            active_version=active_version,
+            active_products=active_products,
+        )
+        if can_exp:
+            any_exportable = True
+        quote_summaries.append(
+            QuoteSummaryResponse(
+                id=q.id,
+                quote_number=q.quote_number,
+                version=q.version,
+                rfq_version=q.rfq_version,
+                status=q.status,
+                catalog_version_code=q.catalog_version_code,
+                total_boxes=q.total_boxes,
+                total_pieces=q.total_pieces,
+                total_cents=q.total_cents,
+                currency=q.currency,
+                created_by=q.created_by,
+                created_at=q.created_at,
+                approved_by=q.approved_by,
+                approved_at=q.approved_at,
+                can_export=can_exp,
+            )
+        )
+
     return RfqDetailResponse(
         id=rfq.id,
         customer_id=rfq.customer_id,
@@ -135,14 +239,14 @@ def _serialize_rfq(rfq: Rfq) -> RfqDetailResponse:
         raw_text=rfq.raw_text,
         notes=rfq.notes,
         version=rfq.version,
-        can_export=False,
+        blocked_lines_count=blocked_count,
+        ready_for_quote=bool(line_responses) and blocked_count == 0,
+        can_export=any_exportable,
         created_at=rfq.created_at,
         updated_at=rfq.updated_at,
-        lines=[
-            RfqLineResponse(id=line.id, line_no=line.line_no, request_fr=line.request_fr)
-            for line in rfq.lines
-        ],
+        lines=line_responses,
         latest_run=_serialize_run(rfq, latest) if latest is not None else None,
+        quotes=quote_summaries,
     )
 
 
@@ -176,16 +280,26 @@ def create_rfq(session: Session, payload: CreateRfqRequest) -> RfqDetailResponse
 
     session.add_all(
         [
-            RfqLine(rfq_id=rfq.id, line_no=idx, request_fr=text)
+            RfqLine(rfq_id=rfq.id, line_no=idx, request_fr=text, version=1)
             for idx, text in enumerate(line_texts, start=1)
         ]
     )
     session.commit()
-    return _serialize_rfq(_load_rfq(session, rfq.id))
+    return serialize_rfq(session, load_rfq(session, rfq.id))
 
 
 def get_rfq(session: Session, rfq_id: int) -> RfqDetailResponse:
-    return _serialize_rfq(_load_rfq(session, rfq_id))
+    return serialize_rfq(session, load_rfq(session, rfq_id))
+
+
+def split_stored_overrides(
+    raw_overrides: dict[str, Any] | None,
+) -> tuple[dict[str, Any] | None, str | None]:
+    if not raw_overrides:
+        return None, None
+    copied = dict(raw_overrides)
+    forced = copied.pop("_forced_sku", None)
+    return (copied or None), (str(forced) if forced else None)
 
 
 def analyze_rfq(
@@ -193,6 +307,7 @@ def analyze_rfq(
     rfq_id: int,
     *,
     config_name: MatchConfigName | None = None,
+    refresh_catalog: bool = False,
     settings: Settings | None = None,
     ai_extractor: AIExtractor | None = None,
 ) -> MatchRunResponse:
@@ -214,20 +329,32 @@ def analyze_rfq(
                 else ("mock" if app_settings.ai_mode == "mock" else "off")
             )
 
-    rfq = _load_rfq(session, rfq_id)
+    rfq = load_rfq(session, rfq_id)
+    target_catalog_version_id = rfq.catalog_version_id
+    if refresh_catalog:
+        active = get_active_catalog_version(session)
+        if active is None:
+            raise LookupError("No active catalog version found.")
+        if active.id != rfq.catalog_version_id:
+            rfq.catalog_version_id = active.id
+            rfq.version += 1
+            target_catalog_version_id = active.id
 
     outputs = []
     validation_errors: list[dict[str, Any]] = []
     for line in rfq.lines:
+        attr_overrides, forced_sku = split_stored_overrides(line.overrides_json)
         try:
             out = match_text_line(
                 session,
                 customer_id=rfq.customer_id,
                 request_fr=line.request_fr,
                 line_no=line.line_no,
-                catalog_version_id=rfq.catalog_version_id,
+                catalog_version_id=target_catalog_version_id,
                 config_name=chosen_config,
                 ai_extractor=extractor,
+                overrides=attr_overrides,
+                forced_sku=forced_sku,
             )
             outputs.append((line, out))
         except InvalidQuantityError as exc:
@@ -244,6 +371,7 @@ def analyze_rfq(
                 )
 
     if validation_errors:
+        session.rollback()
         raise BatchValidationError(
             "Invalid quantity detected in RFQ line(s).", validation_errors
         )
@@ -284,7 +412,7 @@ def analyze_rfq(
     )
     run = MatchRun(
         rfq_id=rfq.id,
-        catalog_version_id=rfq.catalog_version_id,
+        catalog_version_id=target_catalog_version_id,
         config_name=chosen_config,
         config_version=config_version,
         is_initial=(prior_runs == 0),
@@ -302,42 +430,83 @@ def analyze_rfq(
     session.add(run)
     session.flush()
 
-    session.add_all(
-        [
-            LineDecision(
-                match_run_id=run.id,
-                rfq_line_id=line.id,
-                route=out.route,
-                reason_code=out.reason_code,
-                client_ref=out.client_ref,
-                sku=out.sku,
-                requested=out.requested,
-                pack_qty=out.pack_qty,
-                boxes=out.boxes,
-                proposed=out.proposed,
-                extra=out.extra,
-                price_cents_box=out.price_cents_box,
-                total_cents=out.total_cents,
-                currency=out.currency,
-                approval_required=out.approval_required,
-                can_export=out.can_export,
-                clarification_question_fr=out.clarification_question_fr,
-                evidence_json=out.evidence,
-                candidates_json=[c.model_dump() for c in out.candidates],
-                rejected_candidates_json=[c.model_dump() for c in out.rejected_candidates],
-                conflicts_json=[c.model_dump() for c in out.conflicts],
-                missing_fields_json=out.missing_fields,
-                ai_suggestions_json=out.ai_suggestions,
-                ai_trace_json=out.ai_trace,
-                error_code=out.error_code,
-                error_message=out.error_message,
+    created_pairs: list[tuple[RfqLine, LineDecision]] = []
+    for line, out in outputs:
+        dec = LineDecision(
+            match_run_id=run.id,
+            rfq_line_id=line.id,
+            route=out.route,
+            reason_code=out.reason_code,
+            client_ref=out.client_ref,
+            sku=out.sku,
+            requested=out.requested,
+            pack_qty=out.pack_qty,
+            boxes=out.boxes,
+            proposed=out.proposed,
+            extra=out.extra,
+            price_cents_box=out.price_cents_box,
+            total_cents=out.total_cents,
+            currency=out.currency,
+            approval_required=out.approval_required,
+            can_export=out.can_export,
+            clarification_question_fr=out.clarification_question_fr,
+            evidence_json=out.evidence,
+            candidates_json=[c.model_dump() for c in out.candidates],
+            rejected_candidates_json=[c.model_dump() for c in out.rejected_candidates],
+            conflicts_json=[c.model_dump() for c in out.conflicts],
+            missing_fields_json=out.missing_fields,
+            ai_suggestions_json=out.ai_suggestions,
+            ai_trace_json=out.ai_trace,
+            error_code=out.error_code,
+            error_message=out.error_message,
+        )
+        session.add(dec)
+        created_pairs.append((line, dec))
+    session.flush()
+
+    # Point effective_decision_id and emit invalidation events if prior consent drifted.
+    for line, dec in created_pairs:
+        prev_consent = latest_consent_event(session, line.id)
+        if prev_consent is not None and prev_consent.event_type == "PACK_CONSENT_ACCEPTED":
+            changed = (
+                dec.route != "PACK_REVIEW"
+                or prev_consent.consented_sku != dec.sku
+                or prev_consent.consented_qty != dec.proposed
+                or prev_consent.consented_price_cents_box != dec.price_cents_box
+                or prev_consent.consented_total_cents != dec.total_cents
+                or prev_consent.consented_catalog_version_id != target_catalog_version_id
             )
-            for line, out in outputs
-        ]
-    )
+            if changed:
+                session.add(
+                    ReviewEvent(
+                        rfq_id=rfq.id,
+                        rfq_line_id=line.id,
+                        event_type="PACK_CONSENT_INVALIDATED",
+                        actor="system",
+                        actor_role="system",
+                        reason="Re-analysis updated SKU, quantity, price, or catalog version.",
+                        before_json={
+                            "sku": prev_consent.consented_sku,
+                            "proposed": prev_consent.consented_qty,
+                            "price_cents_box": prev_consent.consented_price_cents_box,
+                            "total_cents": prev_consent.consented_total_cents,
+                        },
+                        after_json={
+                            "route": dec.route,
+                            "sku": dec.sku,
+                            "proposed": dec.proposed,
+                            "price_cents_box": dec.price_cents_box,
+                            "total_cents": dec.total_cents,
+                        },
+                        consented_line_version=line.version,
+                        consented_catalog_version_id=target_catalog_version_id,
+                    )
+                )
+        line.effective_decision_id = dec.id
+
     run_id = run.id
     session.commit()
 
-    refreshed = _load_rfq(session, rfq.id)
+    refreshed = load_rfq(session, rfq.id)
     saved_run = next(r for r in refreshed.match_runs if r.id == run_id)
     return _serialize_run(refreshed, saved_run)

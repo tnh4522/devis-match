@@ -15,6 +15,9 @@ EXPECTED_TABLES = {
     "line_decisions",
     "match_runs",
     "products",
+    "quote_lines",
+    "quotes",
+    "review_events",
     "rfq_lines",
     "rfqs",
 }

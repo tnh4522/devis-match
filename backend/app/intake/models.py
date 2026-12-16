@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import (
     JSON,
@@ -20,6 +20,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.catalog.models import CatalogVersion, Customer, utcnow
 from app.db.base import Base
+
+if TYPE_CHECKING:
+    from app.quotes.models import Quote
 
 JSON_TYPE = JSON().with_variant(JSONB(), "postgresql")
 
@@ -61,6 +64,10 @@ class Rfq(Base):
         cascade="all, delete-orphan",
         order_by="MatchRun.id.asc()",
     )
+    quotes: Mapped[list[Quote]] = relationship(
+        back_populates="rfq",
+        order_by="Quote.version.asc()",
+    )
 
 
 class RfqLine(Base):
@@ -68,6 +75,7 @@ class RfqLine(Base):
     __table_args__ = (
         UniqueConstraint("rfq_id", "line_no", name="uq_rfq_lines_rfq_line_no"),
         CheckConstraint("line_no >= 1", name="positive_line_no"),
+        CheckConstraint("version >= 1", name="positive_version"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -76,8 +84,24 @@ class RfqLine(Base):
     )
     line_no: Mapped[int] = mapped_column(Integer, nullable=False)
     request_fr: Mapped[str] = mapped_column(Text, nullable=False)
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    overrides_json: Mapped[dict[str, Any] | None] = mapped_column(JSON_TYPE, nullable=True)
+    effective_decision_id: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey(
+            "line_decisions.id",
+            ondelete="SET NULL",
+            use_alter=True,
+            name="fk_rfq_lines_effective_decision_id",
+        ),
+        nullable=True,
+    )
 
     rfq: Mapped[Rfq] = relationship(back_populates="lines")
+    effective_decision: Mapped[LineDecision | None] = relationship(
+        foreign_keys=[effective_decision_id],
+        post_update=True,
+    )
 
 
 class MatchRun(Base):
@@ -167,4 +191,4 @@ class LineDecision(Base):
     )
 
     match_run: Mapped[MatchRun] = relationship(back_populates="decisions")
-    rfq_line: Mapped[RfqLine] = relationship()
+    rfq_line: Mapped[RfqLine] = relationship(foreign_keys=[rfq_line_id])
