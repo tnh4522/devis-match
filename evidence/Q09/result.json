@@ -1,0 +1,74 @@
+{
+  "case": "Q09",
+  "passed": true,
+  "environment": {
+    "timestamp_utc": "2026-12-16T04:49:44.524638+00:00",
+    "git": {
+      "commit": "34c4de3",
+      "dirty": false
+    },
+    "database_dialect": "postgresql"
+  },
+  "scenarios": [
+    {
+      "scenario": "malformed_json",
+      "route": "CLARIFY",
+      "sku": null,
+      "total_cents": null,
+      "calls_made": 1,
+      "ai_status": "invalid_json",
+      "error_code": "INVALID_JSON",
+      "unverified_suggestions_count": 0
+    },
+    {
+      "scenario": "schema_extra_sku",
+      "route": "CLARIFY",
+      "sku": null,
+      "total_cents": null,
+      "calls_made": 1,
+      "ai_status": "schema_error",
+      "error_code": "SCHEMA_VALIDATION_ERROR",
+      "unverified_suggestions_count": 0
+    },
+    {
+      "scenario": "hallucinated_grade",
+      "route": "CLARIFY",
+      "sku": null,
+      "total_cents": null,
+      "calls_made": 1,
+      "ai_status": "ok",
+      "error_code": null,
+      "unverified_suggestions_count": 1
+    },
+    {
+      "scenario": "rate_limit_429",
+      "route": "CLARIFY",
+      "sku": null,
+      "total_cents": null,
+      "calls_made": 2,
+      "ai_status": "rate_limited",
+      "error_code": "_Fake429",
+      "unverified_suggestions_count": 0
+    },
+    {
+      "scenario": "timeout_8s",
+      "route": "CLARIFY",
+      "sku": null,
+      "total_cents": null,
+      "calls_made": 2,
+      "ai_status": "timeout",
+      "error_code": "TimeoutError",
+      "unverified_suggestions_count": 0
+    },
+    {
+      "scenario": "prompt_injection_on_alias",
+      "route": "CONFLICT",
+      "sku": null,
+      "total_cents": null,
+      "calls_made": 0,
+      "ai_status": "skipped",
+      "error_code": null,
+      "unverified_suggestions_count": 0
+    }
+  ]
+}

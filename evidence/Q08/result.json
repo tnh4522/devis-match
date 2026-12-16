@@ -1,0 +1,92 @@
+{
+  "case": "Q08",
+  "passed": true,
+  "environment": {
+    "timestamp_utc": "2026-12-16T04:49:44.524638+00:00",
+    "git": {
+      "commit": "34c4de3",
+      "dirty": false
+    },
+    "database_dialect": "postgresql"
+  },
+  "actual": {
+    "wrong_grade_high_score": {
+      "route": "DRAFT",
+      "sku": "CHC-06-020-A2",
+      "total_cents": 2400
+    },
+    "wrong_length_22mm": {
+      "route": "NO_MATCH",
+      "sku": null,
+      "total_cents": null,
+      "rejected_candidates": [
+        {
+          "sku": "CHC-06-020-A2",
+          "name_fr": "Vis à tête cylindrique à six pans creux M6 × 20 mm inox A2",
+          "head": "CHC",
+          "thread_mm": 6,
+          "length_mm": 20,
+          "grade": "A2",
+          "pack_qty": 100,
+          "price_cents_box": 1200,
+          "status": "rejected",
+          "score": null,
+          "score_source": "rule_filter",
+          "rejection_reasons": [
+            "length_mm: requested 22, candidate is 20"
+          ]
+        },
+        {
+          "sku": "CHC-06-025-A2",
+          "name_fr": "Vis à tête cylindrique à six pans creux M6 × 25 mm inox A2",
+          "head": "CHC",
+          "thread_mm": 6,
+          "length_mm": 25,
+          "grade": "A2",
+          "pack_qty": 100,
+          "price_cents_box": 1300,
+          "status": "rejected",
+          "score": null,
+          "score_source": "rule_filter",
+          "rejection_reasons": [
+            "length_mm: requested 22, candidate is 25"
+          ]
+        },
+        {
+          "sku": "CHC-06-016-A2",
+          "name_fr": "Vis à tête cylindrique à six pans creux M6 × 16 mm inox A2",
+          "head": "CHC",
+          "thread_mm": 6,
+          "length_mm": 16,
+          "grade": "A2",
+          "pack_qty": 100,
+          "price_cents_box": 1120,
+          "status": "rejected",
+          "score": null,
+          "score_source": "rule_filter",
+          "rejection_reasons": [
+            "length_mm: requested 22, candidate is 16"
+          ]
+        }
+      ]
+    },
+    "missing_grade_clarify_top1": {
+      "route": "CLARIFY",
+      "sku": null,
+      "top_candidate": {
+        "sku": "CHC-06-020-A4",
+        "name_fr": "Vis à tête cylindrique à six pans creux M6 × 20 mm inox A4",
+        "head": "CHC",
+        "thread_mm": 6,
+        "length_mm": 20,
+        "grade": "A4",
+        "pack_qty": 50,
+        "price_cents_box": 900,
+        "status": "eligible",
+        "score": 100.0,
+        "score_source": "rapidfuzz",
+        "rejection_reasons": []
+      }
+    }
+  }
+}
