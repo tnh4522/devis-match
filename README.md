@@ -262,7 +262,7 @@ $env:PYTHONPATH = "."
 .\ml\.venv\Scripts\python.exe -m ml.data.split_and_validate --config ml/configs/data_gen.yaml
 
 # 3. Train Stage 1 Intent + M1 CRF + M2 BiLSTM-CRF (scratch) + M3/M4 CamemBERT-MTL + Stage 3 Reranker
-.\ml\.venv\Scripts\python.exe -m ml.models.line_intent --config ml/configs/intent_tfidf.yaml
+.\ml\.venv\Scripts\python.exe -m ml.models.line_intent --config ml/configs/line_intent.yaml
 .\ml\.venv\Scripts\python.exe -m ml.models.m1_crf --config ml/configs/m1_crf.yaml
 .\ml\.venv\Scripts\python.exe -m ml.training.train_ner --config ml/configs/m2_bilstm_crf.yaml
 .\ml\.venv\Scripts\python.exe -m ml.training.calibrate --bundle-dir artifacts/models/m2_bilstm_crf_v2
